@@ -15,5 +15,5 @@ Only the `public_html/` folder is uploaded to the web server. Everything else in
 
 ## Notes
 
-- This repository is public on GitHub, so everything committed here is visible to anyone, whether or not it is uploaded.
+- This repository is private on GitHub, but everyone with access to it (collaborators, anyone you add) can see everything committed here, including what is not uploaded.
 - Do not commit secrets (passwords, API keys, `.env` files). Keep them on the server only.
