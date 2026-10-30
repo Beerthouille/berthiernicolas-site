@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Nicolas Berthier · Site en construction</title>
+<meta name="description" content="Nicolas Berthier, élève pilote de ligne chez FlyBy à Burgos et créateur de Navlog Maker et SOP Trainer, des outils pour élèves pilotes. Le site complet revient très bientôt." />
+<link rel="canonical" href="https://berthiernicolas.fr/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://berthiernicolas.fr/" />
+<meta property="og:site_name" content="Nicolas Berthier" />
+<meta property="og:title" content="Nicolas Berthier · Élève pilote de ligne" />
+<meta property="og:description" content="Élève pilote de ligne chez FlyBy à Burgos, créateur de Navlog Maker et SOP Trainer. Le site complet revient très bientôt." />
+<meta property="og:image" content="https://berthiernicolas.fr/assets/img/og-image.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<!-- Page servie par le .htaccess quand le mode « en construction » est actif :
+     code 200 sur l'accueil (Google l'indexe), 503 sur les autres pages.
+     Le titre exact sert aussi à admin/mode-site.php pour reconnaître la page : ne pas le changer.
+     Chemins absolus (/assets/...) : la page peut s'afficher à n'importe quelle adresse. -->
+<!-- Pour Google : même bloc que index.html (nom du site, qui je suis, mes profils) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://berthiernicolas.fr/#site",
+      "url": "https://berthiernicolas.fr/",
+      "name": "Nicolas Berthier",
+      "inLanguage": ["fr", "en", "es"],
+      "publisher": { "@id": "https://berthiernicolas.fr/#entreprise" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://berthiernicolas.fr/#nicolas",
+      "name": "Nicolas Berthier",
+      "url": "https://berthiernicolas.fr/",
+      "jobTitle": "Élève pilote de ligne",
+      "description": "Élève pilote de ligne chez FlyBy à Burgos depuis mars 2026, ancien PNC chez Luxair, fondateur de Berthier Flight Digital.",
+      "image": "https://berthiernicolas.fr/assets/img/og-image.jpg",
+      "worksFor": { "@id": "https://berthiernicolas.fr/#entreprise" },
+      "sameAs": [
+        "https://www.linkedin.com/in/nicolas-berthier",
+        "https://www.instagram.com/beerthouille/",
+        "https://www.tiktok.com/@beerthouille",
+        "https://github.com/Beerthouille"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://berthiernicolas.fr/#entreprise",
+      "name": "Berthier Flight Digital",
+      "url": "https://berthiernicolas.fr/",
+      "founder": { "@id": "https://berthiernicolas.fr/#nicolas" }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #182430; --bg: #EFE8D6; --accent: #C67A26; --sky-ink: #F6F1E4;
+    --head: "Space Grotesk", "Segoe UI", sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: #1d3550; color: var(--sky-ink); font: 400 1rem/1.6 var(--body);
+    display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh;
+    padding: max(1.2rem, env(safe-area-inset-top)) clamp(1rem, 4vw, 2.5rem) max(1.2rem, env(safe-area-inset-bottom));
+    position: relative; overflow-x: hidden;
+  }
+  .sky { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(16,30,46,.55) 0%, rgba(16,30,46,.35) 40%, rgba(16,30,46,.85) 100%); }
+
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .logo { font: 700 1.5rem/1 var(--head); letter-spacing: -.02em; color: var(--sky-ink); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  .lang { display: inline-flex; gap: .2rem; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: .2rem; backdrop-filter: blur(6px); }
+  .lang button { border: 0; background: none; color: var(--sky-ink); font: 600 .78rem/1 var(--mono); letter-spacing: .06em; padding: .5rem .7rem; border-radius: 999px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--sky-ink); color: var(--ink); }
+
+  /* Texte à gauche, cartes Navlog Maker et SOP Trainer à droite (dessous sur téléphone) */
+  .tools { display: grid; gap: 1rem; }
+  .tools .navlog { padding: 1.15rem 1.3rem 1.25rem; }
+  .tools .navlog .tag { margin-bottom: .7rem; }
+  .tools .navlog h2 { font-size: clamp(1.35rem, 2.6vw, 1.65rem); margin-bottom: .4rem; }
+  .tools .navlog p { margin-bottom: .7rem; font-size: .95rem; line-height: 1.5; }
+  .tools .navlog ul { margin-bottom: .9rem; gap: .3rem; }
+  .tools .btn.accent { padding-block: .75rem; }
+  .navlog.sop { border-color: rgba(143,211,168,.6); box-shadow: 0 0 0 4px rgba(143,211,168,.12), 0 18px 50px rgba(0,0,0,.35); }
+  .navlog.sop .tag { background: #8FD3A8; }
+  .navlog.sop .btn.accent { background: #8FD3A8; }
+  .navlog.sop .btn.accent:hover { background: #B4E3C4; }
+  .navlog .price { font: 600 .8rem/1.4 var(--mono); letter-spacing: .04em; color: #F2C48D; }
+  .stage { align-self: center; display: grid; grid-template-columns: minmax(0, 44rem) minmax(18rem, 25rem); justify-content: space-between; align-items: center; gap: 2rem clamp(2rem, 6vw, 6rem); padding-block: clamp(1.2rem, 4vh, 3rem); }
+  @media (max-width: 960px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+  main { max-width: 44rem; }
+
+  .navlog { position: relative; padding: 1.5rem 1.5rem 1.6rem; border-radius: 16px; background: rgba(16,30,46,.62); border: 1.5px solid rgba(232,174,72,.75);
+    box-shadow: 0 0 0 4px rgba(198,122,38,.18), 0 18px 50px rgba(0,0,0,.35); backdrop-filter: blur(10px); }
+  .navlog .tag { display: inline-block; font: 600 .7rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: #E8AE48; padding: .4rem .6rem; border-radius: 999px; margin: 0 0 1rem; }
+  .navlog h2 { font: 700 clamp(1.5rem, 3vw, 1.9rem)/1.1 var(--head); letter-spacing: -.02em; margin: 0 0 .6rem; }
+  .navlog p { margin: 0 0 1rem; color: rgba(246,241,228,.88); }
+  .navlog ul { list-style: none; margin: 0 0 1.3rem; padding: 0; display: grid; gap: .45rem; }
+  .navlog li { display: flex; gap: .6rem; align-items: baseline; font-size: .95rem; }
+  .navlog li::before { content: "✓"; color: #8FD3A8; font-weight: 700; }
+  .btn.accent { background: #E8AE48; color: var(--ink); width: 100%; justify-content: center; font-size: 1rem; }
+  .btn.accent:hover { background: #F2C48D; }
+  .kicker { font: 600 .78rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #F2C48D; margin: 0 0 1rem; display: flex; align-items: center; gap: .6rem; }
+  .kicker::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(198,122,38,.7); animation: pulse 1.8s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 .6rem rgba(198,122,38,0); } 100% { box-shadow: 0 0 0 0 rgba(198,122,38,0); } }
+  h1 { font: 700 clamp(2.4rem, 7vw, 4.4rem)/1.02 var(--head); letter-spacing: -.03em; margin: 0 0 1.1rem; text-wrap: balance; }
+  .intro { font-size: clamp(1.05rem, 2.2vw, 1.2rem); max-width: 34rem; margin: 0 0 2.2rem; color: rgba(246,241,228,.9); }
+
+  .checklist { list-style: none; margin: 0 0 clamp(1.4rem, 4vh, 2.4rem); padding: 1rem 1.2rem; max-width: 26rem; background: rgba(16,30,46,.45); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; backdrop-filter: blur(8px); }
+  .checklist .title { font: 600 .7rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(246,241,228,.65); padding-bottom: .7rem; margin-bottom: .4rem; border-bottom: 1px dashed rgba(255,255,255,.22); }
+  .checklist li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; font-size: .98rem; }
+  .checklist li b { font: 600 .74rem/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #8FD3A8; white-space: nowrap; }
+  .checklist li.now b { color: #F2C48D; }
+  .checklist li.next { color: rgba(246,241,228,.6); }
+  .checklist li.next b { color: rgba(246,241,228,.45); }
+
+  .contact { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+  .contact p { flex-basis: 100%; margin: 0 0 .2rem; color: rgba(246,241,228,.75); font-size: .95rem; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; font: 600 .95rem/1 var(--body); border-radius: 999px; padding: .9rem 1.3rem; transition: transform .15s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.main { background: var(--sky-ink); color: var(--ink); }
+  .btn.ghost { color: var(--sky-ink); border: 1.5px solid rgba(246,241,228,.5); }
+
+  footer { font: 500 .75rem/1.4 var(--mono); letter-spacing: .06em; color: rgba(246,241,228,.6); }
+  @media (prefers-reduced-motion: reduce) { .kicker::before { animation: none; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+  <img class="sky" src="/assets/img/vol-burgos.jpg" alt="" />
+
+  <header>
+    <span class="logo">NB<span>.</span></span>
+    <div class="lang" role="group" aria-label="Langue">
+      <button data-lang="fr" aria-pressed="true">FR</button>
+      <button data-lang="en" aria-pressed="false">EN</button>
+      <button data-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </header>
+
+  <div class="stage">
+  <main>
+    <p class="kicker" data-t="kicker">Préparation au vol</p>
+    <h1 data-t="title">Le site revient très vite.</h1>
+    <p class="intro" data-t="intro">Je prépare la nouvelle version de mon site : ma formation de pilote de ligne, mon parcours et mes projets. Encore quelques vérifications avant le décollage.</p>
+
+    <ul class="checklist" aria-label="Check-list">
+      <li class="title" data-t="list">Check-list avant vol</li>
+      <li><span data-t="c1">Visite pré-vol</span><b data-t="ok">Fait</b></li>
+      <li><span data-t="c2">Briefing</span><b data-t="ok2">Fait</b></li>
+      <li class="now"><span data-t="c3">Mise en route</span><b data-t="now">En cours</b></li>
+      <li class="next"><span data-t="c4">Décollage</span><b data-t="soon">Bientôt</b></li>
+    </ul>
+
+    <div class="contact">
+      <p data-t="contact">En attendant, vous pouvez me joindre ici :</p>
+      <a class="btn main" href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>
+      <a class="btn ghost" href="https://www.instagram.com/beerthouille/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/nicolas-berthier" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+    </div>
+  </main>
+
+  <!-- Navlog Maker et SOP Trainer : restent ouverts pendant la construction du site -->
+  <div class="tools">
+  <aside class="navlog" aria-labelledby="navlogTitle">
+    <p class="tag" data-t="nTag">Élèves pilotes</p>
+    <h2 id="navlogTitle" data-t="nTitle">Navlog Maker</h2>
+    <p data-t="nText">Préparez votre navigation VFR en quelques minutes : navlogs et fiches de masse et centrage prêtes à imprimer.</p>
+    <ul>
+      <li data-t="n1">Route tracée sur la carte, point par point</li>
+      <li data-t="n2">Cap, temps et carburant calculés</li>
+      <li data-t="n3">Fiches M&amp;B avec le TAF du jour</li>
+    </ul>
+    <a class="btn accent" href="/navlog/" data-t="nGo">Ouvrir le Navlog Maker →</a>
+  </aside>
+
+  <aside class="navlog sop" aria-labelledby="sopTitle">
+    <p class="tag" data-t="sTag">LEBG · FlyBy</p>
+    <h2 id="sopTitle" data-t="sTitle">SOP Trainer</h2>
+    <p data-t="sText">Révisez les SOP de Burgos, puis testez-vous : aérodrome, flotte, départs et arrivées, radio, urgences.</p>
+    <ul>
+      <li data-t="s1">Chapitres illustrés, cartes redessinées</li>
+      <li data-t="s2">Entraînement par thème et mode examen</li>
+    </ul>
+    <p class="price" data-t="sPrice">10 € à vie, ou inclus avec Navlog Maker</p>
+    <a class="btn accent" href="/sop/" data-t="sGo">Ouvrir SOP Trainer →</a>
+  </aside>
+  </div>
+  </div>
+
+  <footer>© Nicolas Berthier · berthiernicolas.fr</footer>
+
+<script src="/assets/js/copy-email.js"></script>
+<script>
+  const T = {
+    fr: { kicker: "Préparation au vol", title: "Le site revient très vite.", intro: "Je prépare la nouvelle version de mon site : ma formation de pilote de ligne, mon parcours et mes projets. Encore quelques vérifications avant le décollage.", list: "Check-list avant vol", c1: "Visite pré-vol", c2: "Briefing", c3: "Mise en route", c4: "Décollage", ok: "Fait", ok2: "Fait", now: "En cours", soon: "Bientôt", contact: "En attendant, vous pouvez me joindre ici :", doc: "Nicolas Berthier · Site en construction",
+          nTag: "Élèves pilotes", nTitle: "Navlog Maker", nText: "Préparez votre navigation VFR en quelques minutes : navlogs et fiches de masse et centrage prêtes à imprimer.", n1: "Route tracée sur la carte, point par point", n2: "Cap, temps et carburant calculés", n3: "Fiches M&B avec le TAF du jour", nGo: "Ouvrir le Navlog Maker →",
+          sTag: "LEBG · FlyBy", sTitle: "SOP Trainer", sText: "Révisez les SOP de Burgos, puis testez-vous : aérodrome, flotte, départs et arrivées, radio, urgences.", s1: "Chapitres illustrés, cartes redessinées", s2: "Entraînement par thème et mode examen", sPrice: "10 € à vie, ou inclus avec Navlog Maker", sGo: "Ouvrir SOP Trainer →" },
+    en: { kicker: "Pre-flight", title: "The site will be back very soon.", intro: "I'm preparing the new version of my website: my airline pilot training, my background and my projects. Just a few more checks before take-off.", list: "Pre-flight checklist", c1: "Walk-around", c2: "Briefing", c3: "Engine start", c4: "Take-off", ok: "Done", ok2: "Done", now: "In progress", soon: "Soon", contact: "In the meantime, you can reach me here:", doc: "Nicolas Berthier · Under construction",
+          nTag: "Student pilots", nTitle: "Navlog Maker", nText: "Prepare your VFR navigation in minutes: navlogs and mass & balance sheets, ready to print.", n1: "Route drawn on the map, point by point", n2: "Headings, times and fuel computed", n3: "W&B sheets with the latest TAF", nGo: "Open Navlog Maker →",
+          sTag: "LEBG · FlyBy", sTitle: "SOP Trainer", sText: "Learn the Burgos SOPs, then test yourself: airport, fleet, departures and arrivals, radio, emergencies.", s1: "Illustrated chapters, maps redrawn", s2: "Practice by topic and exam mode", sPrice: "10 € for life, or included with Navlog Maker", sGo: "Open SOP Trainer →" },
+    es: { kicker: "Preparación del vuelo", title: "La web vuelve muy pronto.", intro: "Estoy preparando la nueva versión de mi web: mi formación como piloto de línea, mi trayectoria y mis proyectos. Solo faltan unas últimas comprobaciones antes del despegue.", list: "Lista de comprobación prevuelo", c1: "Inspección exterior", c2: "Briefing", c3: "Puesta en marcha", c4: "Despegue", ok: "Hecho", ok2: "Hecho", now: "En curso", soon: "Próximamente", contact: "Mientras tanto, puede escribirme aquí:", doc: "Nicolas Berthier · Web en construcción",
+          nTag: "Alumnos piloto", nTitle: "Navlog Maker", nText: "Prepara tu navegación VFR en pocos minutos: navlogs y hojas de peso y centrado listas para imprimir.", n1: "Ruta trazada en el mapa, punto por punto", n2: "Rumbos, tiempos y combustible calculados", n3: "Hojas de peso y centrado con el TAF del día", nGo: "Abrir Navlog Maker →",
+          sTag: "LEBG · FlyBy", sTitle: "SOP Trainer", sText: "Estudia los SOP de Burgos y ponte a prueba: aeródromo, flota, salidas y llegadas, radio, emergencias.", s1: "Capítulos ilustrados, mapas redibujados", s2: "Práctica por temas y modo examen", sPrice: "10 € para siempre, o incluido con Navlog Maker", sGo: "Abrir SOP Trainer →" }
+  };
+  function setLang(l, remember) {
+    const t = T[l] ? T[l] : T.fr; l = T[l] ? l : 'fr';
+    document.documentElement.lang = l;
+    document.title = t.doc;
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t[el.dataset.t]; });
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+    if (remember) try { localStorage.setItem('nb-lang', l); } catch (e) {}
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
+  let saved = null; try { saved = localStorage.getItem('nb-lang'); } catch (e) {}
+  setLang(saved || (navigator.language || 'fr').slice(0, 2), false);
+</script>
+</body>
+</html>

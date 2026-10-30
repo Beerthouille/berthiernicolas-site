@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+      <div class="site-signature">
+  ✈️ It's tiiiiiiiiiiime ☃️🎁 – Mariah Carey
+</div>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" sizes="192x192" href="Icons/icons-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="Icons/icons-512.png" />
+    <link rel="apple-touch-icon" href="Icons/icons-192.png" />
+    <meta name="theme-color" content="#1a1a1a" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Briefing Sheet</title>
+    <script type="module" crossorigin src="assets/index-2c7517f8.js?v=3"></script>
+    <link rel="stylesheet" href="assets/index-ea452350.css?v=3">
+    <script type="module">
+  window.onerror = (message, source, lineno, colno, errorObj) => {
+    window.parent.postMessage({
+      type: 'horizons-runtime-error',
+      message,
+      source,
+      lineno,
+      colno,
+      error: errorObj && errorObj.stack
+    }, '*');
+  };
+  </script>
+    <script type="module">
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      for (const addedNode of mutation.addedNodes) {
+        if (
+          addedNode.nodeType === Node.ELEMENT_NODE &&
+          (
+            addedNode.tagName?.toLowerCase() === 'vite-error-overlay' ||
+            addedNode.classList?.contains('backdrop')
+          )
+        ) {
+          handleViteOverlay(addedNode);
+        }
+      }
+    }
+  });
+
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+
+  function handleViteOverlay(node) {
+    if (!node.shadowRoot) {
+      return;
+    }
+
+    const backdrop = node.shadowRoot.querySelector('.backdrop');
+
+    if (backdrop) {
+      const overlayHtml = backdrop.outerHTML;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(overlayHtml, 'text/html');
+      const messageBodyElement = doc.querySelector('.message-body');
+      const fileElement = doc.querySelector('.file');
+      const messageText = messageBodyElement ? messageBodyElement.textContent.trim() : '';
+      const fileText = fileElement ? fileElement.textContent.trim() : '';
+      const error = messageText + (fileText ? ' File:' + fileText : '');
+
+      window.parent.postMessage({
+        type: 'horizons-vite-error',
+        error,
+      }, '*');
+    }
+  }
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('howToUse');
+    modal.style.display='none';
+    const btn = document.getElementById('howToUseModal');
+    const closeModal = document.getElementById('closeModal');
+    btn.addEventListener('click', () => {
+      modal.style.display = 'flex';
+    });
+    closeModal.addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+    window.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+    });
+  </script>
+  </head>
+  <body>
+    <header class="header"> 
+      <nav>
+        <button class="headerbutton1" id="howToUseModal">How to use</button>
+        <button class="headerbutton2" onclick="window.open('http://bit.ly/4iA12xV','_blank');">Cabin Crew Portal</button>
+        <button class="headerbutton3" onclick="window.open('assets/CSB.pdf', '_blank');">Safety Briefing</button>
+      </nav>
+     </header>
+     <div id="howToUse" class="ModalUse">
+      <div class="modal-content-use">
+        <span id="closeModal" class="close">&times;</span>
+          <h1 style="color: #003366; text-align: center;">✈️ Welcome to the Briefing Sheet Application!</h1>
+        
+          <p>This tool is designed to build our pre-flight preparation process, making it faster, easier, and more reliable. Please take a moment to read through the instructions below to get the most out of it.</p>
+        
+          <hr style="margin: 20px 0;">
+        
+          <h2 style="color: #205d99;">🌐 Navigation & Access to Resources</h2>
+          <p>While using the application, you'll notice action buttons in the header:</p>
+          <ul>
+            <li><strong>Cabin Crew Portal Access:</strong> Instantly open our official Cabin Crew portal to review any operational updates, procedures, or memos.</li>
+            <li><strong>Cabin Safety Briefing (CSB):</strong> Open the latest Cabin Safety Briefing briefing to outsmart the purser thinking you're playing on the tablet</li>
+          </ul>
+          <p style="background-color: #000000; padding: 10px; border-radius: 5px;"><em>Note: These buttons are external links for your convenience and do not affect your work within the Briefing Sheet app itself.</em></p>
+        
+          <h2 style="color: #205d99;">📝 Creating Your Briefing Sheet</h2>
+          <ol>
+            <li><strong>Complete the briefing fields carefully:</strong> The input fields follow the logical flow of the paper version you’re already familiar with.</li>
+            <li><strong>Leg Count Accuracy:</strong> Ensure you input the correct number of legs for your flight. The application relies on this data to structure your briefing properly.</li>
+            <li><strong>Generate Your Briefing:</strong> Once all required information is entered, click the <strong>"Generate Sheet"</strong> button. Your briefing sheet will be compiled and displayed, ready for review or printing.</li>
+          </ol>
+        
+          <h2 style="color: #205d99;">✏️ Modifying an Existing Briefing</h2>
+          <ol>
+            <li>Click the <strong>"Modify Sheet"</strong> button to return to the editable form.</li>
+            <li>Make your updates as needed — you can change any field freely.</li>
+            <li>Click <strong>"Generate Briefing"</strong> again to apply the updates and regenerate your briefing sheet instantly.</li>
+          </ol>
+          <p>Your modifications will be immediately reflected in the new version.</p>
+        
+          <h2 style="color: #205d99;">✅ Tips for Efficient Use</h2>
+          <ul>
+            <li><strong>Double-check critical entries</strong> such as flight numbers, crew information, and timing.</li>
+            <li><strong>Use the quick-access buttons</strong> to stay up to date with operational documents without leaving your workflow.</li>
+            <li><strong>Treat this application as your personal assistant:</strong> it's here to help you avoid manual errors and save time.</li>
+          </ul>
+        
+          <h2 style="color: #205d99;">💬 Feedback & Support</h2>
+          <p>Your input is invaluable! If you encounter any issues, spot potential improvements, or simply want to share feedback:</p>
+          <ul>
+            <li>Contact me using the email icon at the bottom on the website, or on Instagram.</li>
+            <li>Or catch me in the crew room for a quick chat.</li>
+          </ul>
+          <p>Continuous improvement is my goal, and your feedbacks helps make this tool even better for everyone.</p>
+        
+          <hr style="margin: 20px 0;">
+        
+          <h2 style="text-align: center; color: #205d99;">🚀 Thank you for using the Briefing Sheet Website!</h2>
+          <p style="text-align: center;">Wishing you safe flights and smooth operations ahead.</p>     
+      </div>
+    </div>
+    <div id="content" class="container"></div>
+    <div id="root"></div>
+  </body>
+</html>

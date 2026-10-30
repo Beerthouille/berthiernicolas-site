@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legal notice · Navlog Maker</title>
+  <script>try { localStorage.removeItem('nb-theme'); const t = sessionStorage.getItem('nb-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=cd87cd8a" />
+</head>
+<body>
+  <header class="top"><div class="wrap"><a href="./" class="back">← Navlog Maker</a></div></header>
+  <main class="wrap legal">
+    <p class="label accent">Navlog Maker</p>
+    <h1>Legal notice</h1>
+
+    <h2>Publisher</h2>
+    <p>This site is published by <strong>Berthier Flight Digital</strong>, Calle Coimbra 5, 09001 Burgos, Spain.<br />
+      Email: <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a><br />
+      Founder: Nicolas Berthier.</p>
+
+    <h2>Hosting</h2>
+    <p>IONOS SARL, 7 place de la Gare, BP 70109, 57201 Sarreguemines Cedex, France · <a href="https://www.ionos.fr">www.ionos.fr</a></p>
+
+    <h2>Intellectual property</h2>
+    <p>The Navlog Maker tool, its texts and its code belong to Berthier Flight Digital. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors;
+      relief map © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA). Aircraft manufacturer and operator names, logos and forms
+      belong to their respective owners.</p>
+
+    <h2>Aviation safety</h2>
+    <p>Navlog Maker is a flight planning aid. It does not replace official aeronautical information (AIP, charts, NOTAM, weather) nor the
+      aircraft flight manual. The pilot in command remains responsible for checking every value before flight.</p>
+
+    <p class="hint">See also the <a href="terms.html">Terms of sale</a> and the <a href="privacy.html">Privacy policy</a>.</p>
+  </main>
+  <script>{ const t = document.documentElement.dataset.theme; document.documentElement.classList.toggle('is-dark', t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches); }</script>
+</body>
+</html>

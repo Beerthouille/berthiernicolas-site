@@ -1,0 +1,58 @@
+[
+    {
+        "icao": "LEBG",
+        "name": "BURGOS/Villafría",
+        "elevation": 2962.0,
+        "freq": "AFIS 125.430",
+        "taf": "LEBG"
+    },
+    {
+        "icao": "LEVD",
+        "name": "VALLADOLID/Villanubla",
+        "elevation": 2775.0,
+        "freq": "TWR 122.205",
+        "taf": "LEVD"
+    },
+    {
+        "icao": "LELN",
+        "name": "LEÓN",
+        "elevation": 3006.0,
+        "freq": "APP 121.280 TWR/GND 122.105",
+        "taf": "LELN"
+    },
+    {
+        "icao": "LERJ",
+        "name": "LOGROÑO",
+        "elevation": 1156.0,
+        "freq": "TWR 118.580 GND 121.705",
+        "taf": "LELO"
+    },
+    {
+        "icao": "LEVT",
+        "name": "VITORIA",
+        "elevation": 1682.0,
+        "freq": "TWR 118.450 ATIS 119.355",
+        "taf": "LEVT"
+    },
+    {
+        "icao": "LEPP",
+        "name": "PAMPLONA",
+        "elevation": 1506.0,
+        "freq": "TWR 118.200 GND 121.705",
+        "taf": "LEPP"
+    },
+    {
+        "icao": "LEXJ",
+        "name": "SANTANDER",
+        "elevation": 16.0,
+        "freq": "APP 118.375 TWR 118.105 GND 121.705 ATIS 127.530",
+        "taf": "LEXJ"
+    },
+    {
+        "icao": "LEBB",
+        "name": "BILBAO",
+        "elevation": 136.0,
+        "freq": "APP 127.450 TWR 118.500 GND 121.705 ATIS 118.830",
+        "taf": "LEBB"
+    }
+]

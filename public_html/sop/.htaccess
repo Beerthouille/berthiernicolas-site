@@ -1,0 +1,8 @@
+# SOP Trainer : en-têtes de protection posés par le .htaccess du site ; ici, pas de liste de dossier
+# et pages toujours revérifiées après une mise à jour (sop.js / sop.css en ?v=… posés par deploy.php).
+Options -Indexes -MultiViews
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

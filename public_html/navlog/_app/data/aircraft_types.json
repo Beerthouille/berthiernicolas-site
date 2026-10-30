@@ -1,0 +1,139 @@
+{
+    "P208 (P2008 JC)": {
+        "model": "P2008JC",
+        "unit": "m",
+        "mtow": 650.0,
+        "maxFuelKg": 86.4,
+        "arms": {
+            "pilot": 1.8,
+            "copilot": 1.8,
+            "baggage": 2.417,
+            "fuel": 2.209
+        },
+        "cg": {
+            "kind": "arm",
+            "min": 1.841,
+            "max": 1.978
+        },
+        "landing": true,
+        "sheets": [
+            "MB p208 outB",
+            "MB p208 InB"
+        ]
+    },
+    "CRUZ (PS28 CRUISER)": {
+        "model": "PS-28 Cruiser",
+        "unit": "mm",
+        "mtow": 600.0,
+        "maxFuelKg": 81.36,
+        "arms": {
+            "pilot": 700.0,
+            "copilot": 700.0,
+            "baggage": 1310.0,
+            "wingLockers": 600.0,
+            "fuel": 180.0
+        },
+        "cg": {
+            "kind": "mac",
+            "macMm": 1500.0,
+            "minPct": 28.0,
+            "maxPct": 35.0
+        },
+        "landing": false,
+        "sheets": [
+            "MB CRUZ OutB1",
+            "MB CRUZ OutB2",
+            "MB CRUZ InB1",
+            "MB CRUZ InB2"
+        ]
+    },
+    "SIRA (P2002JF)": {
+        "model": "P2002JF",
+        "unit": "m",
+        "mtow": 620.0,
+        "maxFuelKg": 71.28,
+        "arms": {
+            "pilot": 1.8,
+            "copilot": 1.8,
+            "baggage": 2.26,
+            "fuel": 1.53
+        },
+        "cg": null,
+        "landing": true,
+        "sheets": [
+            "MB p202 OutB",
+            "MB p202 InB"
+        ]
+    },
+    "SIRA (P-MENTOR)": {
+        "model": "P-Mentor",
+        "unit": "m",
+        "mtow": 720.0,
+        "maxFuelKg": 94.75,
+        "arms": {
+            "pilot": 1.804,
+            "copilot": 1.804,
+            "baggage": 2.26,
+            "fuel": 2.139
+        },
+        "cg": null,
+        "landing": true,
+        "sheets": [
+            "MB Pmentor OutB",
+            "MB Pmentor InB"
+        ]
+    },
+    "P206 (P2006)": {
+        "model": "P2006 NG",
+        "unit": "m",
+        "massUnit": "kg",
+        "registrations": [
+            "EC-OON",
+            "EC-OPL"
+        ],
+        "mtow": 1290.0,
+        "mlw": 1290.0,
+        "mzfw": 1195.0,
+        "maxFuelKg": 139.68,
+        "arms": {
+            "pilot": -0.893,
+            "copilot": -0.893,
+            "baggage": 1.215,
+            "fuel": 0.755
+        },
+        "cg": null,
+        "landing": true,
+        "sheets": [
+            "MB p2006 OutB",
+            "MB p2006 InB"
+        ]
+    },
+    "PA28": {
+        "model": "PA-28-181",
+        "unit": "in",
+        "massUnit": "lb",
+        "mtow": 2550.0,
+        "maxFuelKg": 130.32,
+        "arms": {
+            "pilot": 80.5,
+            "copilot": 80.5,
+            "baggage": 142.8,
+            "fuel": 95.0
+        },
+        "cg": {
+            "kind": "envelope",
+            "forward": [
+                [2050.0, 82.0],
+                [2550.0, 88.6]
+            ],
+            "aft": [
+                [2550.0, 93.0]
+            ]
+        },
+        "landing": true,
+        "sheets": [
+            "MB PA28 OutB",
+            "MB PA28 InB"
+        ]
+    }
+}

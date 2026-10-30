@@ -1,0 +1,34 @@
+{
+    "kind": "overlay",
+    "comment": "Fiche Flybai ATO-166 PA-28-181 WB (Contexte/M&B/PA28.pdf), page 1 seulement (la page 2 = performances). Positions en mm depuis le coin haut gauche.",
+    "source": "forms/pa28-181.pdf",
+    "pages": [1],
+    "footer": {"y": 292.0, "size": 6.5},
+    "fields": {
+        "studentName":     {"page": 1, "x": 58.0,  "y": 14.2,  "w": 124.0, "h": 4.5, "align": "L", "size": 10},
+        "studentCode":     {"page": 1, "x": 58.0,  "y": 19.3,  "w": 124.0, "h": 4.5, "align": "L", "size": 10},
+        "date":            {"page": 1, "x": 58.0,  "y": 24.4,  "w": 124.0, "h": 4.5, "align": "L", "size": 10},
+        "registration":    {"page": 1, "x": 58.0,  "y": 29.5,  "w": 124.0, "h": 4.5, "align": "L", "size": 10},
+
+        "emptyMass":       {"page": 1, "x": 65.9,  "y": 55.3,  "w": 21.1, "h": 7.6, "align": "C", "size": 9},
+        "emptyArm":        {"page": 1, "x": 87.0,  "y": 55.3,  "w": 22.2, "h": 7.6, "align": "C", "size": 9},
+        "emptyMoment":     {"page": 1, "x": 109.2, "y": 55.3,  "w": 19.8, "h": 7.6, "align": "C", "size": 9},
+        "pilotMass":       {"page": 1, "x": 65.9,  "y": 63.0,  "w": 21.1, "h": 7.7, "align": "C", "size": 9},
+        "pilotMoment":     {"page": 1, "x": 109.2, "y": 63.0,  "w": 19.8, "h": 7.7, "align": "C", "size": 9},
+        "fuelMass":        {"page": 1, "x": 65.9,  "y": 78.1,  "w": 21.1, "h": 7.5, "align": "C", "size": 9},
+        "fuelMoment":      {"page": 1, "x": 109.2, "y": 78.1,  "w": 19.8, "h": 7.5, "align": "C", "size": 9},
+        "baggageMass":     {"page": 1, "x": 65.9,  "y": 85.7,  "w": 21.1, "h": 7.5, "align": "C", "size": 9},
+        "baggageMoment":   {"page": 1, "x": 109.2, "y": 85.7,  "w": 19.8, "h": 7.5, "align": "C", "size": 9},
+        "totalMass":       {"page": 1, "x": 65.9,  "y": 93.3,  "w": 21.1, "h": 7.7, "align": "C", "size": 9, "bold": true},
+        "totalArm":        {"page": 1, "x": 87.0,  "y": 93.3,  "w": 22.2, "h": 7.7, "align": "C", "size": 9, "bold": true},
+        "totalMoment":     {"page": 1, "x": 109.2, "y": 93.3,  "w": 19.8, "h": 7.7, "align": "C", "size": 9, "bold": true},
+        "landing":         {"page": 1, "x": 3.0,   "y": 102.6, "w": 126.0, "h": 4.6, "align": "L", "size": 7.5}
+    },
+    "chart": {
+        "comment": "Enveloppe du bas : x = 57,5 mm à 82 in puis 7,27 mm par pouce ; y = 240,6 mm à 1200 lb puis 0,07075 mm par livre.",
+        "page": 1,
+        "x0": 57.5, "xAt": 82.0, "xPerUnit": 7.27,
+        "y0": 240.6, "yAt": 1200.0, "yPerUnit": 0.07075,
+        "clip": [50.2, 127.4, 166.5, 240.6]
+    }
+}

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <!-- Version du site (posée par tools/deploy.php, comparée à version.json au retour sur la page) -->
+  <meta name="app-version" content="b1fb538c8776" />
+  <!-- Numéro de version affiché (pied de page, fenêtre de mise à jour) : à augmenter à chaque mise en ligne -->
+  <meta name="app-release" content="1.3.4" />
+  <title>Navlog Maker · Nicolas Berthier</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23182430'/%3E%3Ctext x='14' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%23EFE8D6'%3ENB%3C/text%3E%3Ccircle cx='52' cy='40' r='4' fill='%23C67A26'/%3E%3C/svg%3E" />
+  <!-- Thème de l'appareil ; le bouton ne le change que pour l'onglet en cours -->
+  <script>try { localStorage.removeItem('nb-theme'); const t = sessionStorage.getItem('nb-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=c02c12fe" />
+  <link rel="stylesheet" href="style.css?v=cd87cd8a" />
+</head>
+<body class="booting">
+  <!-- Chargement : rien de l'app ni de la connexion tant que la page n'a pas choisi (app.js retire « booting ») -->
+  <div class="boot" aria-hidden="true"><span class="boot-ring"></span><span class="boot-name">Navlog Maker</span></div>
+  <header class="top">
+    <div class="wrap">
+      <a href="/" class="back">← NB<span>.</span></a>
+      <div class="prefs">
+        <a href="/sop/" class="top-link" id="sopLink" hidden>SOP Trainer</a>
+        <button type="button" class="ghost small" id="accountLink" hidden>My account</button>
+        <button type="button" class="ghost small" id="logout" hidden>Lock</button>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme">
+          <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.35 15.35A9 9 0 0 1 8.65 3.65 9 9 0 1 0 20.35 15.35z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Accueil avant connexion : avion en vol au coucher du soleil, l'app sur iPad et iPhone,
+       connexion / abonnement / mot de passe oublié (un seul panneau visible à la fois) -->
+  <section id="gate" class="hero" hidden>
+    <img class="hero-photo" src="img/bg-flight.jpg" alt="" />
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Your VFR navlog, ready to fly.</h1>
+        <p class="lead">Navlog Maker turns the route you click on the map into your navlog and mass &amp; balance sheets: headings, times, fuel and today's TAF, ready to print.</p>
+      </div>
+
+      <div class="hero-side">
+      <div class="devices">
+        <figure class="device ipad">
+          <img src="img/preview-ipad.jpg?v=3"width="1640" height="1140" alt="Navlog Maker on iPad: route from Burgos to Valladolid via Lerma, Aranda de Duero and Peñafiel drawn on the map, León as alternate" />
+        </figure>
+        <figure class="device iphone">
+          <img src="img/preview-iphone.jpg?v=3"width="780" height="1688" alt="Navlog Maker on iPhone: the altitude of each leg, with its magnetic track and the semicircular rule" />
+        </figure>
+      </div>
+      <!-- Tableau des départs : chiffres réels (api ?action=info), lettres à palettes, heure de Burgos -->
+      <section class="fids" id="heroStats" aria-label="Navlog Maker in numbers" hidden>
+        <div class="fids-head">
+          <div class="fids-title">
+            <span class="fids-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 19h19M3.4 11.6l2-.9 3 2.3 3.6-1.6L7.2 6l2.4-1 7.2 4.6 3.5-1.6c.9-.4 2 0 2.4.9.4.9 0 2-.9 2.4L6.5 16.4a2 2 0 0 1-2.3-.5z" fill="currentColor"/></svg></span>
+            <div><h2>Departures</h2><p>Navlog Maker · Burgos</p></div>
+          </div>
+          <p class="fids-clock"><time id="fidsTime">--:--</time><span id="fidsDate"></span></p>
+        </div>
+        <div class="fids-table" role="table" aria-label="Navlog Maker in numbers">
+          <div class="fids-row fids-cols" role="row"><span role="columnheader">Flight</span><span role="columnheader">Destination</span><span role="columnheader">Count</span><span role="columnheader">Status</span></div>
+          <div class="fids-row" role="row"><span class="fids-code" role="cell">NM 101</span><span class="fids-dest" role="cell">Flight documents issued</span><span class="fids-val" role="cell" data-stat="docs"></span><span class="fids-status on-time" role="cell">On time</span></div>
+          <div class="fids-row" role="row"><span class="fids-code" role="cell">NM 202</span><span class="fids-dest" role="cell">Students on board</span><span class="fids-val" role="cell" data-stat="students"></span><span class="fids-status boarding" role="cell">Boarding</span></div>
+          <div class="fids-row" role="row"><span class="fids-code" role="cell">NM 303</span><span class="fids-dest" role="cell">Available airports</span><span class="fids-val" role="cell" data-stat="airports"></span><span class="fids-status gate" role="cell">Gate open</span></div>
+        </div>
+        <p class="fids-foot">Prepare your navlogs the day before · M&amp;B sheets on the day, with the latest TAF</p>
+      </section>
+      </div>
+
+      <div class="hero-forms">
+      <p class="gate-msg" id="gateMsg" aria-live="polite" hidden></p>
+
+      <form id="loginForm" class="card gate">
+        <h2>Sign in</h2>
+        <div class="grid two">
+          <label>Student code<input id="loginStudent" autocapitalize="characters" autocomplete="username" maxlength="10" required /></label>
+          <label>Password<input type="password" id="loginPassword" autocomplete="current-password" maxlength="64" required /></label>
+        </div>
+        <label class="check remember"><input type="checkbox" id="loginRemember" /> <span>Keep me signed in on this device for 30 days. Leave unticked on a shared computer.</span></label>
+        <div class="row gate-actions">
+          <button type="submit" class="primary">Sign in</button>
+          <button type="button" class="link" data-show="forgotForm">Forgot password?</button>
+        </div>
+        <p class="error-text" id="loginError" hidden></p>
+      </form>
+
+      <form id="subscribeForm" class="card gate" hidden>
+        <h2 id="subTitle">Subscribe</h2>
+        <p class="hint" id="subIntro"></p>
+        <!-- Formules (mensuelle, 6 mois), lues sur le serveur -->
+        <fieldset class="plans" id="subPlans" hidden><legend class="visually-hidden">Plan</legend></fieldset>
+        <div class="grid two">
+          <label>Student code<input id="subStudent" autocapitalize="characters" autocomplete="username" maxlength="6" required placeholder="e.g. 26201" /></label>
+          <label>Email<input type="email" id="subEmail" autocomplete="email" maxlength="120" required /></label>
+          <label>Password<input type="password" id="subPassword" autocomplete="new-password" maxlength="64" placeholder="8 characters minimum" required /></label>
+          <label>Confirm password<input type="password" id="subPassword2" autocomplete="new-password" maxlength="64" required /></label>
+        </div>
+        <!-- Nouveau compte : code reçu par e-mail, demandé par le serveur avant PayPal -->
+        <label class="sub-code" id="subEmailCodeRow" hidden>Code sent to your email
+          <input id="subEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digits" /></label>
+        <!-- Code SOP Trainer (acheteurs) : premier mois à moitié prix, formule mensuelle -->
+        <label class="sub-code" id="subCodeRow" hidden>SOP Trainer code <small>optional · half price on your first month</small>
+          <input id="subCode" autocomplete="off" spellcheck="false" maxlength="20" placeholder="SOP-XXXX-XXXX" /></label>
+        <label class="check"><input type="checkbox" id="subTerms" required /> <span>I accept the <a href="terms.html" target="_blank">Terms of sale</a> and the <a href="privacy.html" target="_blank">Privacy policy</a>, and I ask for immediate access to the service, which ends my 14-day right of withdrawal.</span></label>
+        <div class="row gate-actions">
+          <button type="submit" class="accent" id="subGo">Continue to PayPal</button>
+          <button type="button" class="link" data-show="loginForm">I already have an account</button>
+        </div>
+        <p class="error-text" id="subError" hidden></p>
+      </form>
+
+      <form id="forgotForm" class="card gate" hidden>
+        <h2>Forgot password?</h2>
+        <p class="hint">Enter your student code: we send a link to the email address of your account. No email linked to your account yet? Ask Nicolas.</p>
+        <div class="row">
+          <input id="forgotStudent" autocapitalize="characters" maxlength="10" aria-label="Student code" placeholder="Student code" required />
+          <button type="submit" class="primary">Send the link</button>
+        </div>
+        <button type="button" class="link back-link" data-show="loginForm">Back to sign in</button>
+      </form>
+
+      <form id="resetForm" class="card gate" hidden>
+        <h2>New password</h2>
+        <p class="hint" id="resetFor"></p>
+        <div class="grid two">
+          <label>New password<input type="password" id="resetPassword" autocomplete="new-password" maxlength="64" placeholder="8 characters minimum" required /></label>
+          <label>Confirm password<input type="password" id="resetPassword2" autocomplete="new-password" maxlength="64" required /></label>
+        </div>
+        <div class="row gate-actions"><button type="submit" class="primary">Save the password</button></div>
+        <p class="error-text" id="resetError" hidden></p>
+      </form>
+
+      <!-- Abonnement : proposé sous la connexion (prix lu sur le serveur) -->
+      <div class="subscribe-teaser" id="subTeaser" hidden>
+        <p class="teaser-kicker">New to Navlog Maker?</p>
+        <p class="teaser-title" id="teaserTitle">Get full access</p>
+        <div class="teaser-prices" id="teaserPrices"></div>
+        <ul class="teaser-points" id="teaserPoints"></ul>
+        <button type="button" class="accent" data-show="subscribeForm" id="teaserGo">Subscribe</button>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <!-- En-tête de l'app : bandeau photo (avion de l'école au parking de Burgos), titre, My flights -->
+    <div id="appHead" class="app-head">
+      <img class="app-head-photo" src="img/bg-walkaround.jpg" alt="" />
+      <div class="app-head-text">
+        <h1>Navlog Maker</h1>
+        <p class="intro">Click your route on the map, fill in the flight, download your navlogs. The M&amp;B sheets can wait until the day of the flight, for the latest TAF.</p>
+      </div>
+      <!-- Vols gardés sur le serveur : rouvrir, dupliquer, retélécharger -->
+      <div class="routefile">
+        <div class="routefile-buttons">
+          <button type="button" class="accent" id="flightsOpen" title="Your saved flights: open, duplicate, download the PDFs again">My flights</button>
+          <button type="button" class="accent" data-flight-save title="Save this flight in My flights">Save flight</button>
+        </div>
+        <p class="hint route-msg" id="flightMsg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- Les 2 derniers jours de l'essai gratuit (fermé : revient à la connexion suivante) -->
+    <div class="trial-banner" id="trialBanner" role="status" hidden>
+      <span class="trial-icon" aria-hidden="true">⏳</span>
+      <p id="trialText"></p>
+      <div class="trial-actions">
+        <button type="button" class="accent small" id="trialManage">My subscription</button>
+        <button type="button" class="trial-close" id="trialClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <form id="app" novalidate hidden>
+    <div class="app-layout">
+    <div class="app-col">
+      <!-- Accueil : de quoi l'élève a besoin aujourd'hui -->
+      <section class="card start-panel" id="startPanel" hidden>
+        <p class="label accent">Let's go</p>
+        <h2>What do you need today?</h2>
+        <div class="choices">
+          <button type="button" class="choice" id="startFlight">
+            <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 19h19M3.4 11.6l2-.9 3 2.3 3.6-1.6L7.2 6l2.4-1 7.2 4.6 3.5-1.6c.9-.4 2 0 2.4.9.4.9 0 2-.9 2.4L6.5 16.4a2 2 0 0 1-2.3-.5z" fill="currentColor"/></svg></span>
+            <strong>Prepare a flight</strong>
+            <span>Navlogs and M&amp;B sheets, step by step: route on the map, wind, altitudes.</span>
+          </button>
+          <button type="button" class="choice" id="startStd">
+            <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6zM8 21h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <strong>Standard M&amp;B only</strong>
+            <span>No navigation: one M&amp;B sheet with 1h30 of fuel, in 10 seconds.</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Retour d'un élève : le vol en cours, et ce qu'il veut en faire -->
+      <section class="back-panel" id="backPanel" hidden>
+        <h2 class="back-hello">Welcome back</h2>
+        <p class="back-flight" id="backTitle">Your flight</p>
+        <p class="back-route" id="backRoute"></p>
+        <p class="back-status" id="backStatus"></p>
+        <div class="back-actions">
+          <button type="button" class="bact bact-go" id="backGo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Get my PDFs</span>
+          </button>
+          <button type="button" class="bact bact-edit" id="backEdit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Make changes</span>
+          </button>
+          <button type="button" class="bact bact-new" id="backNew">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <span>New flight</span>
+          </button>
+        </div>
+        <!-- Vol sans nav : la fiche M&B standard, aussi visible qu'un nouveau vol -->
+        <div class="back-std">
+          <p><b>Your flight only needs an M&amp;B?</b> <span>No navigation: 1h30 of fuel, ready in 10 seconds.</span></p>
+          <button type="button" class="bact bact-std" id="backStd">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6zM8 21h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Standard M&amp;B</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- M&B standard : son propre parcours (1 h 30 de carburant, sans nav) -->
+      <section class="card standard" id="stdCard" hidden>
+        <button type="button" class="link back-link" data-home>← Back</button>
+        <h2>Standard Mass and Balance</h2>
+        <p class="hint">No navigation: the M&amp;B sheet with 1h30 of fuel consumption, with the TAF of the aerodrome you choose.</p>
+        <div id="stdPanel" class="std-panel">
+          <div class="grid">
+            <label>Date of flight<input type="date" data-path="flight.date" /></label>
+            <label>Aircraft<select data-path="flight.registration"></select></label>
+            <label>Aerodrome <small>for the TAF</small><select data-path="standard.aerodrome"></select></label>
+            <label>Student code<input data-path="flight.studentCode" maxlength="20" autocapitalize="characters" /></label>
+            <label>NOTAM number<input data-path="flight.notam" maxlength="40" /></label>
+            <label>Signature<input data-path="flight.signature" maxlength="40" autocomplete="name" placeholder="Your name" /></label>
+          </div>
+          <!-- Même bulletin NOTAM que la nav : numéro rempli, NOTAM de l'aérodrome choisi listés dessous -->
+          <div class="notam-up">
+            <p class="notam-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              NOTAM bulletin <small>required</small></p>
+            <label class="accent file-btn"><span class="notam-label">Add your ICARO NOTAM bulletin (PDF)</span>
+              <input type="file" class="notam-file visually-hidden" accept="application/pdf,.pdf" /></label>
+            <p class="hint notam-status"></p>
+            <div class="std-notam" id="stdNotam" aria-live="polite"></div>
+          </div>
+          <div class="grid four std-weights">
+            <label>Pilot <small>kg</small><input type="number" inputmode="decimal" min="30" max="160" step="0.1" data-path="flight.pilotKg" /></label>
+            <label>Instructor <small>kg</small><input type="number" inputmode="decimal" min="0" max="160" step="0.1" data-path="flight.instructorKg" placeholder="0" /></label>
+            <label>Baggage <small>kg</small><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-path="flight.baggageKg" placeholder="0" /></label>
+            <label class="lockers" hidden>Wing lockers <small>kg</small><input type="number" inputmode="decimal" min="0" max="20" step="0.1" data-path="flight.wingLockersKg" placeholder="0" /></label>
+          </div>
+          <p class="hint">Fuel: maximum under MTOW. Landing condition after 1h30 at the standard fuel flow.</p>
+          <div class="row end">
+            <button type="button" class="primary" id="stdDownload">Download standard M&amp;B sheet</button>
+          </div>
+          <p class="hint right" id="stdNote" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- Parcours guidé : une étape à la fois ; les étapes faites se replient en une ligne -->
+      <div id="wizard" hidden>
+        <div class="wz-progress">
+          <div class="wz-progress-top">
+            <span id="wzCount">Step 1</span>
+            <button type="button" class="link" data-home>Home</button>
+          </div>
+          <div class="wz-bar" aria-hidden="true"><span id="wzFill"></span></div>
+        </div>
+
+        <section class="wz" data-step="flight">
+          <header class="wz-head"><span class="wz-n"></span><div><h2>Your flight</h2><p class="wz-sum"></p></div></header>
+          <div class="wz-body">
+            <div class="grid">
+              <label>Date of flight<input type="date" data-path="flight.date" /></label>
+              <label>Aircraft<select data-path="flight.registration"></select></label>
+              <label>Callsign outbound<input data-path="flight.callsignOut" placeholder="e.g. FBY626S" maxlength="12" autocapitalize="characters" /></label>
+              <label>Callsign inbound<input data-path="flight.callsignIn" placeholder="e.g. FBY627S" maxlength="12" autocapitalize="characters" /></label>
+              <label>Student code<input data-path="flight.studentCode" maxlength="20" autocapitalize="characters" /></label>
+              <label>NOTAM number<input data-path="flight.notam" maxlength="40" /></label>
+            </div>
+            <!-- Bulletin NOTAM ICARO (PDF de l'élève) : lu par le serveur, numéro rempli ici, NOTAM triés à « Almost done » -->
+            <div class="notam-up" id="notamUp">
+              <p class="notam-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                NOTAM bulletin <small>required</small></p>
+              <label class="accent file-btn"><span class="notam-label">Add your ICARO NOTAM bulletin (PDF)</span>
+                <input type="file" class="notam-file visually-hidden" accept="application/pdf,.pdf" /></label>
+              <p class="hint notam-status"></p>
+            </div>
+            <p class="hint" id="aircraftHint"></p>
+          </div>
+        </section>
+
+        <section class="wz" data-step="weights">
+          <header class="wz-head"><span class="wz-n"></span><div><h2>Weights <small>kg</small></h2><p class="wz-sum"></p></div></header>
+          <div class="wz-body">
+            <div class="grid four">
+              <label>Pilot<input type="number" inputmode="decimal" min="30" max="160" step="0.1" data-path="flight.pilotKg" /></label>
+              <label>Instructor<input type="number" inputmode="decimal" min="0" max="160" step="0.1" data-path="flight.instructorKg" placeholder="0" /><span class="hint">0 if solo · 75 standard</span></label>
+              <label>Baggage<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-path="flight.baggageKg" placeholder="0" /></label>
+              <label class="lockers" hidden>Wing lockers<input type="number" inputmode="decimal" min="0" max="20" step="0.1" data-path="flight.wingLockersKg" placeholder="0" /></label>
+            </div>
+            <p class="hint">Fuel is the maximum possible under MTOW, as on the M&amp;B sheets.</p>
+          </div>
+        </section>
+
+        <!-- Aller puis retour : route, vent, altitudes, dégagement (modèles plus bas, copiés par app.js) -->
+        <div id="dirSteps"></div>
+
+        <section class="wz" data-step="check">
+          <header class="wz-head"><span class="wz-n"></span><div><h2>Almost done!</h2><p class="wz-sum"></p></div></header>
+          <div class="wz-body" aria-live="polite">
+            <!-- Vérification finale : barre qui se remplit, l'avion la parcourt, les étapes du contrôle défilent (app.js) -->
+            <div class="checking" id="checking">
+              <div class="ck-track" aria-hidden="true">
+                <span class="ck-fill"></span>
+                <span class="ck-plane"><svg viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" fill="currentColor"/></svg></span>
+              </div>
+              <p class="ck-step" id="ckStep" aria-live="off">Checking that everything is filled in and looks as it should…</p>
+            </div>
+            <!-- Résultat : une ligne par contrôle, verte ou ambre (app.js, renderChecks) -->
+            <div id="checkResult" hidden>
+              <section class="ck-row" id="ckFlight">
+                <h3>Flight details</h3>
+                <div id="fixList" class="fix-list"></div>
+                <p class="hint" id="pending"></p>
+              </section>
+              <section class="ck-row" id="ckFuel">
+                <h3>Fuel, mass and balance</h3>
+                <ul id="alerts" class="alerts"></ul>
+              </section>
+              <section class="ck-row" id="ckWind">
+                <h3>Winds</h3>
+                <div class="ck-body"></div>
+                <button type="button" class="ghost small" id="ckWindUpdate">Update winds from the forecast</button>
+              </section>
+              <section class="ck-row" id="ckWeather">
+                <h3>Weather (TAF)</h3>
+                <div class="ck-body"></div>
+              </section>
+              <section class="ck-row" id="ckNotam">
+                <h3>NOTAM</h3>
+                <div class="ck-body"></div>
+                <label class="ghost small file-btn"><span class="notam-label">Add your ICARO bulletin (PDF)</span>
+                  <input type="file" class="notam-file visually-hidden" accept="application/pdf,.pdf" /></label>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="wz" data-step="download">
+          <header class="wz-head"><span class="wz-n"></span><div><h2>Sign and download</h2><p class="wz-sum"></p></div></header>
+          <div class="wz-body">
+            <p class="wz-q">Your file is about to get ready, all you need is to sign the Mass and Balance!</p>
+            <div class="signature-row">
+              <label>Signature on the M&amp;B sheets
+                <input data-path="flight.signature" maxlength="40" autocomplete="name" placeholder="Your name" />
+                <span class="hint">Written as a signature in the Signature box (P2008, PS-28, P-Mentor). Optional.</span>
+              </label>
+              <div class="signature-preview" id="signaturePreview" aria-hidden="true"></div>
+            </div>
+            <!-- Signature à la main (doigt, Apple Pencil, souris) : remplace le nom dans la case Signature -->
+            <div class="sign-pad">
+              <p class="hint">Or sign by hand with your finger or Apple Pencil: your drawing goes in the Signature box instead of your name.</p>
+              <canvas id="signPad" width="600" height="180" role="img" aria-label="Signature pad"></canvas>
+              <div class="row"><button type="button" class="ghost small" id="signClear">Clear</button><span class="hint" id="signState"></span></div>
+            </div>
+            <div class="dl-plan" id="dlPlan"></div>
+            <!-- Avertissement : à cocher avant de télécharger (gardé 24 h sur l'appareil) -->
+            <div class="disclaimer" id="disclaimer">
+              <p><b>⚠ Double-check your documents.</b> Navlog Maker is a planning aid: its navlogs, M&amp;B sheets, weather and NOTAM checks may not be 100&nbsp;% accurate.
+                Check every value against the school SOPs, the aircraft flight manual, the official charts, the current weather and the NOTAM before you fly.
+                As pilot, you stay responsible for your flight planning.</p>
+              <label class="check"><input type="checkbox" id="dlAgree" /> <span>I understand, and I will check my documents before the flight.</span></label>
+            </div>
+            <div class="dl-grid">
+              <div class="dl" data-dl="all">
+                <button type="button" class="primary" data-parts="all" disabled>Download everything</button>
+                <p class="hint">Navlogs and M&amp;B sheets, one PDF per document: ready to send to your instructor.</p>
+              </div>
+              <div class="dl" data-dl="nav">
+                <button type="button" class="primary" data-parts="nav" disabled>Download navlogs</button>
+                <p class="hint">Outbound, and inbound if any. Can be prepared the day before.</p>
+              </div>
+              <div class="dl" data-dl="wb">
+                <button type="button" class="primary" data-parts="wb" disabled>Download M&amp;B sheets</button>
+                <p class="hint" id="wbHint">With the TAF published at the time you download: get them on the day of the flight.</p>
+              </div>
+            </div>
+            <p class="hint" id="generateNote" aria-live="polite"></p>
+            <div class="dl-foot">
+              <button type="button" class="ghost small" data-flight-save>Save to My flights</button>
+              <button type="button" class="ghost small" id="dlNew">New flight</button>
+            </div>
+            <p class="saved" id="savedNote">
+              Your inputs are kept in this browser, and in <strong>My flights</strong> as soon as you download PDFs or save
+              the flight: open it again on any device. <span id="savedAt"></span>
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Mon compte, sa propre page (comme sur SOP Trainer) : code, e-mail, formule et résiliation, SOP Trainer, mot de passe -->
+      <section class="account" id="accountCard" hidden>
+        <button type="button" class="link back-link" data-home>← Back</button>
+        <p class="label accent" id="accStudentLabel"></p>
+        <h2 class="acc-title">My account</h2>
+        <div class="card acc-card">
+          <div class="acc-row"><span class="acc-label">Student code</span><span id="accStudent"></span></div>
+          <div class="acc-row"><span class="acc-label">Email</span><span id="accEmail"></span></div>
+          <div class="acc-row"><span class="acc-label">Navlog Maker</span>
+            <span><span id="accountText"></span>
+              <span class="account-actions"><button type="button" class="ghost small" id="cancelSub" hidden>Cancel subscription</button></span></span></div>
+          <div class="acc-row" id="accSopRow"><span class="acc-label">SOP Trainer</span><span><span id="accSop"></span> <a href="/sop/">Open SOP Trainer</a></span></div>
+        </div>
+        <!-- Pas de <form> ici : la page entière (#app) en est déjà un -->
+        <div class="card acc-form" id="accPw">
+          <h2>Change password</h2>
+          <p class="hint">One password for Navlog Maker and SOP Trainer. Your other devices are signed out.</p>
+          <div class="acc-fields">
+            <label>Current password<input type="password" name="current" autocomplete="current-password" maxlength="64" /></label>
+            <label>New password<input type="password" name="password" autocomplete="new-password" maxlength="64" placeholder="8 characters minimum" /></label>
+            <label>Confirm new password<input type="password" name="password2" autocomplete="new-password" maxlength="64" /></label>
+            <label id="accEmailField">Email <small>to reset your password if you forget it</small><input type="email" name="email" autocomplete="email" maxlength="120" /></label>
+          </div>
+          <button type="button" class="primary" id="changePw">Change password</button>
+          <p class="error-text" id="accPwError" hidden></p>
+          <p class="gate-msg ok" id="accPwDone" hidden></p>
+        </div>
+        <p class="hint">Forgot your password? Lock the page, then use <b>Forgot password?</b> on the sign-in page. To change your email address, write to <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>.</p>
+      </section>
+    </div>
+
+    <!-- Grand écran : colonne fixe, carte + résumé du vol toujours visibles -->
+    <aside class="side">
+      <div id="dockSlot">
+        <section id="mapDock" class="map-dock" aria-label="Route map">
+          <div class="dock-head">
+            <h2 id="mapTitle">Route map</h2>
+            <div class="map-tools">
+              <button type="button" class="ghost small map-undo" disabled>Undo</button>
+              <button type="button" class="ghost small map-clear">Clear</button>
+              <button type="button" class="ghost small map-terrain" aria-pressed="false">Terrain</button>
+              <button type="button" class="ghost small map-full" aria-pressed="false" aria-label="Show the map full screen">⤢ Full screen</button>
+            </div>
+          </div>
+          <div class="map" aria-label="Map of the published points"></div>
+          <p class="hint map-msg" aria-live="polite"></p>
+        </section>
+      </div>
+      <section class="summary" id="summary" aria-live="polite">
+        <div class="sum-head">
+          <h2>Flight summary</h2>
+          <button type="button" class="sum-status" id="sumStatus"></button>
+        </div>
+        <div id="summaryBody"><p class="hint">Choose the aircraft, your weight and the route to see distance, time, fuel and mass.</p></div>
+      </section>
+    </aside>
+    </div>
+    </form>
+    <!-- Bug ou souci : message envoyé dans l'admin (onglet Messages) -->
+    <p class="report-line" id="reportLine" hidden>Found a bug? Something not working? <button type="button" class="link" id="reportBtn">Click here</button></p>
+    <!-- Temps gagné avec l'outil (20 min par nav + 3 min par fiche M&B − 5 min par vol), et partage -->
+    <section class="time-saved" id="timeSaved" aria-live="polite" hidden>
+      <p><span class="ts-icon" aria-hidden="true">⏱</span> Time saved with Navlog Maker: <strong id="savedValue">—</strong>
+        <span class="hint" id="savedHint"></span></p>
+      <button type="button" class="ghost small" id="shareBtn">Share Navlog Maker</button>
+    </section>
+    <!-- Carte cachée (téléphone, étape sans carte) -->
+    <div id="mapPark" hidden></div>
+    <!-- Téléphone : les chiffres clés restent en bas de l'écran -->
+    <a class="sum-bar" id="sumBar" href="#summary" hidden></a>
+  </main>
+  <footer class="site-foot">
+    <div class="wrap"><a href="legal.html">Legal notice</a> · <a href="terms.html">Terms of sale</a> · <a href="privacy.html">Privacy policy</a><span id="sopFoot" hidden> · <a href="/sop/">SOP Trainer</a></span>
+      <span class="release" id="release">Navlog Maker</span></div>
+  </footer>
+
+  <!-- Étapes d'un sens de vol (aller, retour) : copiées par app.js, data-dir posé sur chaque étape -->
+  <template id="dirTemplate">
+    <section class="wz" data-kind="route">
+      <header class="wz-head"><span class="wz-n"></span><div><h2 class="wz-title"></h2><p class="wz-sum"></p></div></header>
+      <div class="wz-body">
+        <div class="same-back" hidden>
+          <p>Coming back the same way?</p>
+          <button type="button" class="accent small" data-same-route>Same route back</button>
+        </div>
+        <p class="wz-q route-q"></p>
+        <div class="map-slot"></div>
+        <div class="chips" data-chips="trip"></div>
+        <div class="proc-pick" data-proc-block="trip"></div>
+        <label class="inline-field">Take-off time <small>UTC</small><input type="time" step="300" data-field="departureTime" /></label>
+        <details class="as-list">
+          <summary>Edit as a list</summary>
+          <div class="route" data-block="trip">
+            <label>Departure<select data-field="trip.departure" data-kind="aerodrome"></select></label>
+            <label>CTR exit<select data-field="trip.exit" data-kind="exit"></select></label>
+            <div class="points" data-field="trip.points"></div>
+            <label>CTR entry<select data-field="trip.entry" data-kind="entry"></select></label>
+            <label>Arrival<select data-field="trip.arrival" data-kind="aerodrome"></select></label>
+          </div>
+        </details>
+        <p class="map-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z M12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span><b>Click anywhere on the map</b> to add a waypoint at any town or village, or use the recommended points (green dots).</span></p>
+        <p class="hint">Something missing or wrong? <button type="button" class="link" data-suggest>Tell us</button>.</p>
+      </div>
+    </section>
+    <section class="wz" data-kind="wind">
+      <header class="wz-head"><span class="wz-n"></span><div><h2 class="wz-title"></h2><p class="wz-sum"></p></div></header>
+      <div class="wz-body">
+        <div class="same-back" hidden>
+          <p>Same wind as on the way out?</p>
+          <button type="button" class="accent small" data-same-wind>Same wind</button>
+        </div>
+        <p class="wz-q">What's the wind aloft for your flight?</p>
+        <div class="wind-all">
+          <span class="wind-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Wind aloft</span>
+          <div class="wind-fields">
+            <span class="unit"><input type="number" min="0" max="360" inputmode="numeric" class="w-dir" placeholder="270" aria-label="Wind direction" /><i>°</i></span>
+            <span class="unit"><input type="number" min="0" max="99" inputmode="numeric" class="w-spd" placeholder="15" aria-label="Wind speed" /><i>kt</i></span>
+          </div>
+        </div>
+        <div class="wind-auto">
+          <p class="hint wind-src"></p>
+          <button type="button" class="ghost small" data-wind-update>Update from the forecast</button>
+        </div>
+        <label class="check"><input type="checkbox" data-per-leg /> <span>Different wind on some legs: I set it leg by leg at the next step.</span></label>
+      </div>
+    </section>
+    <section class="wz" data-kind="alt">
+      <header class="wz-head"><span class="wz-n"></span><div><h2 class="wz-title"></h2><p class="wz-sum"></p></div></header>
+      <div class="wz-body">
+        <p class="wz-q">Choose the altitude of each leg. Double-check with your charts and the semicircular rule.</p>
+        <!-- Règle semi-circulaire espagnole : nord / sud (et non est / ouest) -->
+        <p class="semi"><span><b>090°–269°</b> southbound: odd thousands + 500 (3500, 5500…)</span><span><b>270°–089°</b> northbound: even thousands + 500 (4500, 6500…)</span></p>
+        <div class="legs" data-legs="trip"></div>
+      </div>
+    </section>
+    <section class="wz" data-kind="alternate">
+      <header class="wz-head"><span class="wz-n"></span><div><h2 class="wz-title"></h2><p class="wz-sum"></p></div></header>
+      <div class="wz-body">
+        <div class="alt-ask" hidden>
+          <p class="wz-q">Do you need an alternate for your inbound flight too?</p>
+          <div class="yes-no">
+            <button type="button" class="ghost" data-alt-answer="yes">Yes</button>
+            <button type="button" class="ghost" data-alt-answer="no">No</button>
+          </div>
+        </div>
+        <div class="alt-content">
+          <p class="wz-q route-q"></p>
+          <div class="map-slot"></div>
+          <div class="chips" data-chips="alternate"></div>
+          <div class="proc-pick" data-proc-block="alternate"></div>
+          <details class="as-list">
+            <summary>Edit as a list</summary>
+            <div class="route" data-block="alternate">
+              <label>From<input data-kind="alt-from" disabled /></label>
+              <label>CTR exit<select data-field="alternate.exit" data-kind="alt-exit"></select></label>
+              <div class="points" data-field="alternate.points"></div>
+              <label>CTR entry<select data-field="alternate.entry" data-kind="alt-entry"></select></label>
+              <label>Alternate aerodrome<select data-field="alternate.arrival" data-kind="aerodrome-optional"></select></label>
+            </div>
+          </details>
+          <div class="alt-legs" hidden>
+            <p class="wz-q">Altitude of each alternate leg:</p>
+            <div class="legs" data-legs="alternate"></div>
+          </div>
+          <p class="hint skip-alt"><button type="button" class="link" data-alt-answer="no">No alternate for this flight</button></p>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <!-- Suggestion d'un waypoint / d'une ville manquant (fenêtre, lu dans l'admin, onglet Messages) -->
+  <template id="suggestTemplate">
+    <div class="suggest-form">
+      <div class="grid">
+        <label>Waypoint or town<input id="sgPlace" maxlength="80" placeholder="e.g. Aranda de Duero" /></label>
+        <label>Near <small>aerodrome or area, optional</small><input id="sgNear" maxlength="80" placeholder="e.g. LEBG, 20 NM south" /></label>
+      </div>
+      <label class="sg-note">Comment <small>optional: coordinates, what it is used for…</small><textarea id="sgNote" rows="2" maxlength="300"></textarea></label>
+      <p class="hint" id="sgNoteMsg" aria-live="polite"></p>
+    </div>
+  </template>
+
+  <!-- Bug ou souci signalé (fenêtre, lu dans l'admin, onglet Messages) -->
+  <template id="reportTemplate">
+    <div class="suggest-form">
+      <label>About<select id="rpTopic">
+        <option value="bug">Something does not work</option>
+        <option value="sop">A value does not match the SOPs or the school sheets</option>
+      </select></label>
+      <label class="sg-note">What happened? <small>what you did, what you expected, what you got</small><textarea id="rpMessage" rows="5" maxlength="1000" placeholder="e.g. The M&amp;B sheet of EC-OLA shows the wrong fuel."></textarea></label>
+      <p class="hint" id="rpMsg" aria-live="polite"></p>
+    </div>
+  </template>
+
+  <datalist id="altChoices"></datalist>
+  <script src="vendor/leaflet/leaflet.js?v=35b48eb9" defer></script>
+  <script src="modal.js?v=fa6e9c96" defer></script>
+  <script src="app.js?v=aa9edb0e" defer></script>
+</body>
+</html>

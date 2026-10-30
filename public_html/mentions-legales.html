@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mentions légales · Nicolas Berthier</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23182430'/%3E%3Ctext x='14' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%23EFE8D6'%3ENB%3C/text%3E%3Ccircle cx='52' cy='40' r='4' fill='%23C67A26'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <!-- Thème de l'appareil ; le bouton ne le change que pour l'onglet en cours -->
+  <script>try { localStorage.removeItem('nb-theme'); const t = sessionStorage.getItem('nb-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #EFE8D6; --panel: #FBF8EF; --ink: #182430; --ink-soft: #46515E; --accent: #C67A26;
+      --line: rgba(24, 36, 48, .16); --line-strong: rgba(24, 36, 48, .34);
+      --head: "Space Grotesk", "Segoe UI", sans-serif;
+      --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      --bg: #16202E; --panel: #1F2B3C; --ink: #F1ECDF; --ink-soft: #BDB7A8; --accent: #E8AE48;
+      --line: rgba(241, 236, 223, .15); --line-strong: rgba(241, 236, 223, .32);
+      color-scheme: dark;
+    }    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #16202E; --panel: #1F2B3C; --ink: #F1ECDF; --ink-soft: #BDB7A8; --accent: #E8AE48;
+        --line: rgba(241, 236, 223, .15); --line-strong: rgba(241, 236, 223, .32);
+        color-scheme: dark;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 106.25%; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.7 var(--body); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-underline-offset: 3px; }
+    .wrap { max-width: 760px; margin: 0 auto; padding-inline: clamp(1.1rem, 4vw, 2.5rem); }
+    .label { font: 500 .76rem/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); }
+
+    .top { border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; }
+    .back { font: 700 1.1rem/1 var(--head); text-decoration: none; }
+    .back span { color: var(--accent); }
+
+    .prefs { display: flex; align-items: center; gap: .5rem; }
+    .lang { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 999px; }
+    .lang button { font: 600 .7rem/1 var(--mono); letter-spacing: .04em; color: inherit; background: transparent; border: 0; border-radius: 999px; padding: .42rem .5rem; cursor: pointer; opacity: .75; }
+    .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); opacity: 1; }
+    .theme-toggle { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: inherit; cursor: pointer; padding: 0; }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .theme-toggle .sun { display: none; }
+    .is-dark .theme-toggle .sun { display: block; }
+    .is-dark .theme-toggle .moon { display: none; }
+
+    main { padding-block: clamp(2.5rem, 7vw, 4.5rem) clamp(3rem, 8vw, 5rem); }
+    h1 { font: 700 clamp(2.2rem, 6vw, 3.2rem)/1.05 var(--head); letter-spacing: -.015em; margin: .6rem 0 2.5rem; }
+    section { padding-block: 1.6rem; border-top: 1px solid var(--line); }
+    h2 { font: 600 1.25rem/1.3 var(--head); margin: 0 0 .7rem; }
+    p { margin: 0 0 .8rem; color: var(--ink-soft); }
+    p:last-child { margin-bottom: 0; }
+    p strong { color: var(--ink); font-weight: 600; }
+    .updated { margin-top: 2rem; }
+  </style>
+  <!-- Statistiques de visite anonymes, sans cookie (GoatCounter) -->
+  <script data-goatcounter="https://beerthouille.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a href="./" class="back" id="backLink">← NB<span>.</span></a>
+      <div class="prefs">
+        <div class="lang" role="group" aria-label="Langue">
+          <button type="button" data-lang="fr" lang="fr">FR</button>
+          <button type="button" data-lang="en" lang="en">EN</button>
+          <button type="button" data-lang="es" lang="es">ES</button>
+        </div>
+        <button type="button" class="theme-toggle" aria-label="Changer de thème" data-i18n-aria="themeAria">
+          <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.35 15.35A9 9 0 0 1 8.65 3.65 9 9 0 1 0 20.35 15.35z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="label" data-i18n="kicker">berthiernicolas.fr</p>
+    <h1 data-i18n="title">Mentions légales</h1>
+
+    <section>
+      <h2 data-i18n="h1">Éditeur du site</h2>
+      <p data-i18n="p1">Le site berthiernicolas.fr est édité par <strong>Berthier Flight Digital</strong>.</p>
+      <p data-i18n="p1b">Adresse : 5 calle Coimbra, 09001 Burgos, Espagne<br />Contact : <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a><br />Fondateur : Nicolas Berthier</p>
+    </section>
+
+    <section>
+      <h2 data-i18n="h2">Hébergement</h2>
+      <p data-i18n="p2">IONOS SARL, 7 place de la Gare, BP 70109, 57201 Sarreguemines Cedex, France<br /><a href="https://www.ionos.fr" target="_blank" rel="noopener noreferrer">www.ionos.fr</a></p>
+    </section>
+
+    <section>
+      <h2 data-i18n="h3">Propriété intellectuelle</h2>
+      <p data-i18n="p3">Les textes, photos et visuels de ce site appartiennent à Nicolas Berthier, sauf mention contraire. Toute reproduction sans autorisation est interdite.</p>
+      <p data-i18n="p3b">Les logos Luxair, FlyBy et Skyden appartiennent à leurs propriétaires respectifs. Ils sont utilisés uniquement pour illustrer mon parcours et mes partenariats.</p>
+    </section>
+
+    <section>
+      <h2 data-i18n="h4">Données personnelles</h2>
+      <p data-i18n="p4">Ce site ne dépose aucun cookie et ne collecte aucune donnée permettant de vous identifier.</p>
+      <p data-i18n="p4e">Pour savoir combien de personnes le consultent, il utilise GoatCounter, un outil de statistiques anonymes : pas de cookie, pas de suivi d'un site à l'autre, et votre adresse IP n'est pas conservée. Seules des informations générales sont comptées : page consultée, site d'origine, type de navigateur et d'appareil, pays.</p>
+      <p data-i18n="p4b">Vos préférences de langue et de thème sont enregistrées uniquement dans votre navigateur (stockage local). Elles ne me sont jamais transmises.</p>
+      <p data-i18n="p4c">Les polices de caractères sont chargées depuis les serveurs de Google Fonts, qui reçoivent à cette occasion votre adresse IP.</p>
+      <p data-i18n="p4d">Si vous m'écrivez par e-mail, vos coordonnées servent uniquement à vous répondre et ne sont jamais transmises à des tiers. Conformément au RGPD, vous pouvez demander l'accès, la rectification ou la suppression de vos données en écrivant à <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>.</p>
+    </section>
+
+    <section>
+      <h2 data-i18n="h5">Liens externes</h2>
+      <p data-i18n="p5">Ce site contient des liens vers des sites tiers (LinkedIn, Instagram, TikTok, GitHub, PayPal, Skyden). Je ne suis pas responsable de leur contenu ni de leur politique de confidentialité.</p>
+    </section>
+
+    <p class="label updated" data-i18n="updated">Dernière mise à jour : 23 octobre 2026</p>
+  </main>
+
+  <script src="assets/js/copy-email.js"></script>
+  <script>
+    const MAIL ='<a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>';
+    const HOST = 'IONOS SARL, 7 place de la Gare, BP 70109, 57201 Sarreguemines Cedex, France<br /><a href="https://www.ionos.fr" target="_blank" rel="noopener noreferrer">www.ionos.fr</a>';
+    const I18N = {
+      fr: {
+        doc: "Mentions légales · Nicolas Berthier", themeAria: "Changer de thème", kicker: "berthiernicolas.fr",
+        title: "Mentions légales",
+        h1: "Éditeur du site",
+        p1: "Le site berthiernicolas.fr est édité par <strong>Berthier Flight Digital</strong>.",
+        p1b: `Adresse : 5 calle Coimbra, 09001 Burgos, Espagne<br />Contact : ${MAIL}<br />Fondateur : Nicolas Berthier`,
+        h2: "Hébergement", p2: HOST,
+        h3: "Propriété intellectuelle",
+        p3: "Les textes, photos et visuels de ce site appartiennent à Nicolas Berthier, sauf mention contraire. Toute reproduction sans autorisation est interdite.",
+        p3b: "Les logos Luxair, FlyBy et Skyden appartiennent à leurs propriétaires respectifs. Ils sont utilisés uniquement pour illustrer mon parcours et mes partenariats.",
+        h4: "Données personnelles",
+        p4: "Ce site ne dépose aucun cookie et ne collecte aucune donnée permettant de vous identifier.",
+        p4e: "Pour savoir combien de personnes le consultent, il utilise GoatCounter, un outil de statistiques anonymes : pas de cookie, pas de suivi d'un site à l'autre, et votre adresse IP n'est pas conservée. Seules des informations générales sont comptées : page consultée, site d'origine, type de navigateur et d'appareil, pays.",
+        p4b: "Vos préférences de langue et de thème sont enregistrées uniquement dans votre navigateur (stockage local). Elles ne me sont jamais transmises.",
+        p4c: "Les polices de caractères sont chargées depuis les serveurs de Google Fonts, qui reçoivent à cette occasion votre adresse IP.",
+        p4d: `Si vous m'écrivez par e-mail, vos coordonnées servent uniquement à vous répondre et ne sont jamais transmises à des tiers. Conformément au RGPD, vous pouvez demander l'accès, la rectification ou la suppression de vos données en écrivant à ${MAIL}.`,
+        h5: "Liens externes",
+        p5: "Ce site contient des liens vers des sites tiers (LinkedIn, Instagram, TikTok, GitHub, PayPal, Skyden). Je ne suis pas responsable de leur contenu ni de leur politique de confidentialité.",
+        updated: "Dernière mise à jour : 23 octobre 2026"
+      },
+      en: {
+        doc: "Legal notice · Nicolas Berthier", themeAria: "Switch theme", kicker: "berthiernicolas.fr",
+        title: "Legal notice",
+        h1: "Site publisher",
+        p1: "berthiernicolas.fr is published by <strong>Berthier Flight Digital</strong>.",
+        p1b: `Address: 5 calle Coimbra, 09001 Burgos, Spain<br />Contact: ${MAIL}<br />Founder: Nicolas Berthier`,
+        h2: "Hosting", p2: HOST,
+        h3: "Intellectual property",
+        p3: "The text, photos and visuals on this site belong to Nicolas Berthier unless stated otherwise. Reproduction without permission is prohibited.",
+        p3b: "The Luxair, FlyBy and Skyden logos belong to their respective owners. They are used only to illustrate my background and partnerships.",
+        h4: "Personal data",
+        p4: "This site sets no cookies and collects no data that can identify you.",
+        p4e: "To count visitors, it uses GoatCounter, an anonymous analytics tool: no cookies, no cross-site tracking, and your IP address is not stored. Only general information is counted: page viewed, referring site, browser and device type, country.",
+        p4b: "Your language and theme preferences are stored only in your browser (local storage). They are never sent to me.",
+        p4c: "Fonts are loaded from Google Fonts servers, which receive your IP address in the process.",
+        p4d: `If you email me, your details are used only to reply and are never shared with third parties. Under the GDPR, you can request access to, correction or deletion of your data by writing to ${MAIL}.`,
+        h5: "External links",
+        p5: "This site links to third-party sites (LinkedIn, Instagram, TikTok, GitHub, PayPal, Skyden). I am not responsible for their content or privacy policies.",
+        updated: "Last updated: 23 October 2026"
+      },
+      es: {
+        doc: "Aviso legal · Nicolas Berthier", themeAria: "Cambiar tema", kicker: "berthiernicolas.fr",
+        title: "Aviso legal",
+        h1: "Titular del sitio",
+        p1: "El responsable del sitio web berthiernicolas.fr es <strong>Berthier Flight Digital</strong>.",
+        p1b: `Dirección: Calle Coimbra 5, 09001 Burgos, España<br />Contacto: ${MAIL}<br />Fundador: Nicolas Berthier`,
+        h2: "Alojamiento web", p2: HOST,
+        h3: "Propiedad intelectual",
+        p3: "Los textos, fotografías y elementos visuales de este sitio pertenecen a Nicolas Berthier, salvo indicación contraria. Queda prohibida su reproducción sin autorización.",
+        p3b: "Los logotipos de Luxair, FlyBy y Skyden pertenecen a sus respectivos titulares. Se utilizan únicamente para ilustrar mi trayectoria y mis colaboraciones.",
+        h4: "Datos personales",
+        p4: "Este sitio no instala cookies ni recoge datos que permitan identificarle.",
+        p4e: "Para saber cuántas personas lo visitan, utiliza GoatCounter, una herramienta de estadísticas anónimas: sin cookies, sin seguimiento entre sitios y sin conservar su dirección IP. Solo se cuentan datos generales: página visitada, sitio de procedencia, tipo de navegador y dispositivo, país.",
+        p4b: "Sus preferencias de idioma y tema se guardan únicamente en su navegador (almacenamiento local). En ningún caso se me transmiten.",
+        p4c: "Las fuentes tipográficas se cargan desde los servidores de Google Fonts, que, al hacerlo, reciben su dirección IP.",
+        p4d: `Si me escribe por correo electrónico, sus datos se utilizan únicamente para responderle y nunca se comparten con terceros. De acuerdo con el RGPD, puede solicitar el acceso, la rectificación o la supresión de sus datos escribiendo a ${MAIL}.`,
+        h5: "Enlaces externos",
+        p5: "Este sitio contiene enlaces a sitios de terceros (LinkedIn, Instagram, TikTok, GitHub, PayPal, Skyden). No me hago responsable de su contenido ni de sus políticas de privacidad.",
+        updated: "Última actualización: 23 de octubre de 2026"
+      }
+    };
+
+    const root = document.documentElement;
+
+    function setLang(lang, remember) {
+      if (!I18N[lang]) lang = 'fr';
+      const t = I18N[lang];
+      root.lang = lang;
+      document.title = t.doc;
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t[el.dataset.i18n]; });
+      document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t[el.dataset.i18nAria]); });
+      document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+      if (remember) { try { localStorage.setItem('nb-lang', lang); } catch (e) {} }
+    }
+
+    function initialLang() {
+      const fromUrl = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+      if (I18N[fromUrl]) { try { localStorage.setItem('nb-lang', fromUrl); } catch (e) {} return fromUrl; }
+      try { const saved = localStorage.getItem('nb-lang'); if (saved && I18N[saved]) return saved; } catch (e) {}
+      const nav = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+      return I18N[nav] ? nav : 'fr';
+    }
+
+    setLang(initialLang(), false);
+    if (new URLSearchParams(location.search).has('lang')) history.replaceState(null, '', location.pathname + location.hash);
+    document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
+
+    // Thème : celui de l'appareil, le bouton ne vaut que pour l'onglet
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : darkQuery.matches);
+    const syncTheme = () => root.classList.toggle('is-dark', isDark());
+    syncTheme();
+    darkQuery.addEventListener('change', syncTheme);
+    document.querySelector('.theme-toggle').addEventListener('click', () => {
+      root.dataset.theme = isDark() ? 'light' : 'dark';
+      try { sessionStorage.setItem('nb-theme', root.dataset.theme); } catch (e) {}
+      syncTheme();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://berthiernicolas.fr/</loc>
+    <lastmod>2026-10-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://berthiernicolas.fr/?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://berthiernicolas.fr/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://berthiernicolas.fr/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://berthiernicolas.fr/" />
+  </url>
+  <url>
+    <loc>https://berthiernicolas.fr/dossier</loc>
+    <lastmod>2026-10-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://berthiernicolas.fr/dossier?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://berthiernicolas.fr/dossier?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://berthiernicolas.fr/dossier?lang=es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://berthiernicolas.fr/dossier" />
+  </url>
+  <url>
+    <loc>https://berthiernicolas.fr/carnet</loc>
+    <lastmod>2026-10-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://berthiernicolas.fr/carnet?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://berthiernicolas.fr/carnet?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://berthiernicolas.fr/carnet?lang=es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://berthiernicolas.fr/carnet" />
+  </url>
+</urlset>

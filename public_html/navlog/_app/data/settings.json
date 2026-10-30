@@ -1,0 +1,59 @@
+{
+    "varDefault": -1.0,
+    "performance": {
+        "tasClimb": 75.0,
+        "tasDescent": 85.0,
+        "casCruise": 90.0,
+        "tasCorrectionPer1000ft": 0.02,
+        "climbDescentRateFpm": 500.0,
+        "engineStartMin": 10.0
+    },
+    "fuelFlows": {
+        "Climb": 23.0,
+        "Cruise": 18.0,
+        "Descend": 12.0,
+        "Standard": 20.0
+    },
+    "phaseModes": {
+        "DEPARTURE": "Climb",
+        "CLIMB": "Climb",
+        "CRUISE": "Cruise",
+        "DESCENT": "Descend",
+        "ARRIVAL": "Descend"
+    },
+    "fuel": {
+        "densityKgPerL": 0.72,
+        "contingencyRatio": 0.05,
+        "contingencyMinutes": 5.0,
+        "finalReserveL": 15.0
+    },
+    "fixedTimes": {
+        "LEBG": {
+            "exitMin": 20.0,
+            "entryMin": 10.0
+        }
+    },
+    "routeFrequencies": "OPS 130.705 // VITORIA CTR 118.450",
+    "maxNavLegs": 14,
+    "altitudeChoices": [
+        "1000",
+        "1500",
+        "2000",
+        "2500",
+        "3000",
+        "3500",
+        "4000",
+        "4500",
+        "5000",
+        "5500",
+        "6000",
+        "6500",
+        "FL70",
+        "FL75",
+        "FL80",
+        "FL85",
+        "FL90",
+        "FL95",
+        "FL100"
+    ]
+}

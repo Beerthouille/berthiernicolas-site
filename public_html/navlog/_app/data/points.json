@@ -1,0 +1,641 @@
+[
+    {
+        "name": "LEBG",
+        "type": "Aerodrome",
+        "airfield": "",
+        "lat": 42.3581,
+        "lon": -3.6203,
+        "var": -1.0,
+        "remark": ""
+    },
+    {
+        "name": "LERJ",
+        "type": "Aerodrome",
+        "airfield": "",
+        "lat": 42.4608,
+        "lon": -2.3208,
+        "var": 0.0,
+        "remark": ""
+    },
+    {
+        "name": "LEVT",
+        "type": "Aerodrome",
+        "airfield": "",
+        "lat": 42.8828,
+        "lon": -2.7244,
+        "var": -1.0,
+        "remark": ""
+    },
+    {
+        "name": "Belorado",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 42.418444,
+        "lon": -3.189916,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "N lebg",
+        "type": "CTR point",
+        "airfield": "LEBG",
+        "lat": 42.511111,
+        "lon": -3.708333,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "W levt",
+        "type": "CTR point",
+        "airfield": "LEVT",
+        "lat": 42.8375,
+        "lon": -2.9,
+        "var": null,
+        "remark": "Morillas"
+    },
+    {
+        "name": "Briviesca",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 42.556277,
+        "lon": -3.322638,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "Pancorbo",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 42.636444,
+        "lon": -3.105583,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "LEVD",
+        "type": "Aerodrome",
+        "airfield": "",
+        "lat": 41.706111,
+        "lon": -4.851944,
+        "var": 1.0,
+        "remark": "ARP"
+    },
+    {
+        "name": "LELN",
+        "type": "Aerodrome",
+        "airfield": "",
+        "lat": 42.588611,
+        "lon": -5.656111,
+        "var": 1.0,
+        "remark": "ARP"
+    },
+    {
+        "name": "LEXJ",
+        "type": "Aerodrome",
+        "airfield": "",
+        "lat": 43.426944,
+        "lon": -3.82,
+        "var": 0.0,
+        "remark": "ARP"
+    },
+    {
+        "name": "LEBB",
+        "type": "Aerodrome",
+        "airfield": "",
+        "lat": 43.301111,
+        "lon": -2.910556,
+        "var": -1.0,
+        "remark": "ARP"
+    },
+    {
+        "name": "LEPP",
+        "type": "Aerodrome",
+        "airfield": "",
+        "lat": 42.77,
+        "lon": -1.646389,
+        "var": -1.0,
+        "remark": "ARP"
+    },
+    {
+        "name": "N lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.640278,
+        "lon": -2.060278,
+        "var": null,
+        "remark": "Irache"
+    },
+    {
+        "name": "N1 lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.559722,
+        "lon": -2.167778,
+        "var": null,
+        "remark": "Circuito de Los Arcos"
+    },
+    {
+        "name": "N2 lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.499722,
+        "lon": -2.251111,
+        "var": null,
+        "remark": "Lazagurría"
+    },
+    {
+        "name": "E lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.249722,
+        "lon": -1.837778,
+        "var": null,
+        "remark": "Puente LR-115 / Ebro"
+    },
+    {
+        "name": "E1 lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.318611,
+        "lon": -2.085278,
+        "var": null,
+        "remark": "El Villar de Arnedo"
+    },
+    {
+        "name": "E2 lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.398333,
+        "lon": -2.245278,
+        "var": null,
+        "remark": "Nudo N-232/AP-68"
+    },
+    {
+        "name": "S lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.218056,
+        "lon": -2.489444,
+        "var": null,
+        "remark": "Jalón de Cameros"
+    },
+    {
+        "name": "S1 lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.353889,
+        "lon": -2.383333,
+        "var": null,
+        "remark": "Ribafrecha"
+    },
+    {
+        "name": "W lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.4375,
+        "lon": -2.764167,
+        "var": null,
+        "remark": "Hormilla"
+    },
+    {
+        "name": "W1 lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.428611,
+        "lon": -2.560833,
+        "var": null,
+        "remark": "Navarrete"
+    },
+    {
+        "name": "W2 lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.423333,
+        "lon": -2.424444,
+        "var": null,
+        "remark": "Villamediana de Iregua"
+    },
+    {
+        "name": "NW lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.557778,
+        "lon": -2.603611,
+        "var": null,
+        "remark": "Páganos"
+    },
+    {
+        "name": "NW1 lerj",
+        "type": "CTR point",
+        "airfield": "LERJ",
+        "lat": 42.517222,
+        "lon": -2.360556,
+        "var": null,
+        "remark": "Viana"
+    },
+    {
+        "name": "N levd",
+        "type": "CTR point",
+        "airfield": "LEVD",
+        "lat": 42.0975,
+        "lon": -5.208056,
+        "var": null,
+        "remark": "Becilla"
+    },
+    {
+        "name": "NE levd",
+        "type": "CTR point",
+        "airfield": "LEVD",
+        "lat": 42.083333,
+        "lon": -4.21,
+        "var": null,
+        "remark": "Quintana del Puente"
+    },
+    {
+        "name": "E levd",
+        "type": "CTR point",
+        "airfield": "LEVD",
+        "lat": 41.601389,
+        "lon": -4.118333,
+        "var": null,
+        "remark": "Peñafiel"
+    },
+    {
+        "name": "S levd",
+        "type": "CTR point",
+        "airfield": "LEVD",
+        "lat": 41.306667,
+        "lon": -4.697222,
+        "var": null,
+        "remark": "Olmedo"
+    },
+    {
+        "name": "W levd",
+        "type": "CTR point",
+        "airfield": "LEVD",
+        "lat": 41.680833,
+        "lon": -5.146944,
+        "var": null,
+        "remark": "San Cebrián de Mazote"
+    },
+    {
+        "name": "N1 levd",
+        "type": "CTR point",
+        "airfield": "LEVD",
+        "lat": 41.790278,
+        "lon": -4.944722,
+        "var": null,
+        "remark": "La Mudarra"
+    },
+    {
+        "name": "S1 levd",
+        "type": "CTR point",
+        "airfield": "LEVD",
+        "lat": 41.663056,
+        "lon": -4.786389,
+        "var": null,
+        "remark": "Zaratán"
+    },
+    {
+        "name": "N levt",
+        "type": "CTR point",
+        "airfield": "LEVT",
+        "lat": 42.972222,
+        "lon": -2.835556,
+        "var": null,
+        "remark": "Amezaga"
+    },
+    {
+        "name": "E levt",
+        "type": "CTR point",
+        "airfield": "LEVT",
+        "lat": 42.856944,
+        "lon": -2.327778,
+        "var": null,
+        "remark": "Salvatierra"
+    },
+    {
+        "name": "S levt",
+        "type": "CTR point",
+        "airfield": "LEVT",
+        "lat": 42.658333,
+        "lon": -2.713889,
+        "var": null,
+        "remark": "Peñacerrada"
+    },
+    {
+        "name": "N lepp",
+        "type": "CTR point",
+        "airfield": "LEPP",
+        "lat": 42.941111,
+        "lon": -1.545278,
+        "var": null,
+        "remark": "Usetxi"
+    },
+    {
+        "name": "E lepp",
+        "type": "CTR point",
+        "airfield": "LEPP",
+        "lat": 42.782778,
+        "lon": -1.430833,
+        "var": null,
+        "remark": "Lizárraga"
+    },
+    {
+        "name": "W lepp",
+        "type": "CTR point",
+        "airfield": "LEPP",
+        "lat": 42.743611,
+        "lon": -1.863889,
+        "var": null,
+        "remark": "Zabalza-Arraiza"
+    },
+    {
+        "name": "E1 lexj",
+        "type": "CTR point",
+        "airfield": "LEXJ",
+        "lat": 43.450833,
+        "lon": -3.430556,
+        "var": null,
+        "remark": "Santoña"
+    },
+    {
+        "name": "E2 lexj",
+        "type": "CTR point",
+        "airfield": "LEXJ",
+        "lat": 43.514167,
+        "lon": -3.574167,
+        "var": null,
+        "remark": "Cabo de Ajo"
+    },
+    {
+        "name": "N1 lexj",
+        "type": "CTR point",
+        "airfield": "LEXJ",
+        "lat": 43.475833,
+        "lon": -3.721111,
+        "var": null,
+        "remark": "Santa Marina"
+    },
+    {
+        "name": "N2 lexj",
+        "type": "CTR point",
+        "airfield": "LEXJ",
+        "lat": 43.495,
+        "lon": -3.811667,
+        "var": null,
+        "remark": "Cabo de Lata"
+    },
+    {
+        "name": "S1 lexj",
+        "type": "CTR point",
+        "airfield": "LEXJ",
+        "lat": 43.233056,
+        "lon": -3.805833,
+        "var": null,
+        "remark": "Villacarriedo"
+    },
+    {
+        "name": "S2 lexj",
+        "type": "CTR point",
+        "airfield": "LEXJ",
+        "lat": 43.390556,
+        "lon": -3.883611,
+        "var": null,
+        "remark": "El Pozón de la Dolores"
+    },
+    {
+        "name": "W1 lexj",
+        "type": "CTR point",
+        "airfield": "LEXJ",
+        "lat": 43.3475,
+        "lon": -4.034722,
+        "var": null,
+        "remark": "Torrelavega"
+    },
+    {
+        "name": "W2 lexj",
+        "type": "CTR point",
+        "airfield": "LEXJ",
+        "lat": 43.436389,
+        "lon": -4.035278,
+        "var": null,
+        "remark": "Suances"
+    },
+    {
+        "name": "N lebb",
+        "type": "CTR point",
+        "airfield": "LEBB",
+        "lat": 43.433333,
+        "lon": -2.9,
+        "var": null,
+        "remark": "Armintza"
+    },
+    {
+        "name": "NE lebb",
+        "type": "CTR point",
+        "airfield": "LEBB",
+        "lat": 43.4175,
+        "lon": -2.725833,
+        "var": null,
+        "remark": "Bermeo"
+    },
+    {
+        "name": "E lebb",
+        "type": "CTR point",
+        "airfield": "LEBB",
+        "lat": 43.313333,
+        "lon": -2.679444,
+        "var": null,
+        "remark": "Gernika"
+    },
+    {
+        "name": "S lebb",
+        "type": "CTR point",
+        "airfield": "LEBB",
+        "lat": 43.140278,
+        "lon": -2.964444,
+        "var": null,
+        "remark": "Llodio"
+    },
+    {
+        "name": "W lebb",
+        "type": "CTR point",
+        "airfield": "LEBB",
+        "lat": 43.400833,
+        "lon": -3.265556,
+        "var": null,
+        "remark": "Castro Urdiales"
+    },
+    {
+        "name": "N1 lebb",
+        "type": "CTR point",
+        "airfield": "LEBB",
+        "lat": 43.357222,
+        "lon": -2.846667,
+        "var": null,
+        "remark": "Mungía (holding)"
+    },
+    {
+        "name": "W1 lebb",
+        "type": "CTR point",
+        "airfield": "LEBB",
+        "lat": 43.2775,
+        "lon": -2.966667,
+        "var": null,
+        "remark": "Baracaldo (holding)"
+    },
+    {
+        "name": "S1 lebb",
+        "type": "CTR point",
+        "airfield": "LEBB",
+        "lat": 43.240556,
+        "lon": -2.947778,
+        "var": null,
+        "remark": "Bilbao town (holding)"
+    },
+    {
+        "name": "W lebg",
+        "type": "CTR point",
+        "airfield": "LEBG",
+        "lat": 42.372222,
+        "lon": -3.843056,
+        "var": null,
+        "remark": "Las Quintanillas"
+    },
+    {
+        "name": "S lebg",
+        "type": "CTR point",
+        "airfield": "LEBG",
+        "lat": 42.2,
+        "lon": -3.7,
+        "var": null,
+        "remark": "Cogollos"
+    },
+    {
+        "name": "E lebg",
+        "type": "CTR point",
+        "airfield": "LEBG",
+        "lat": 42.308333,
+        "lon": -3.391667,
+        "var": null,
+        "remark": "Villasur de Herreros"
+    },
+    {
+        "name": "E1 lebg",
+        "type": "CTR point",
+        "airfield": "LEBG",
+        "lat": 42.286111,
+        "lon": -3.55,
+        "var": null,
+        "remark": "Gravera Espinosa de Juarros"
+    },
+    {
+        "name": "Lerma",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 42.02639,
+        "lon": -3.75889,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "Aranda de Duero",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 41.67041,
+        "lon": -3.6892,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "Peñafiel",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 41.5975,
+        "lon": -4.122778,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "Osorno",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 42.41139,
+        "lon": -4.36139,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "Aguilar de Campoo",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 42.7925,
+        "lon": -4.260278,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "Trashaedo",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 42.68215,
+        "lon": -3.93657,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "Sto Domingo",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 42.44194,
+        "lon": -2.9525,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "Medina de Pomar",
+        "type": "Waypoint",
+        "airfield": "",
+        "lat": 42.93111,
+        "lon": -3.48389,
+        "var": null,
+        "remark": ""
+    },
+    {
+        "name": "N leln",
+        "type": "CTR point",
+        "airfield": "LELN",
+        "lat": 42.8025,
+        "lon": -5.628611,
+        "var": null,
+        "remark": "La Robla"
+    },
+    {
+        "name": "SE leln",
+        "type": "CTR point",
+        "airfield": "LELN",
+        "lat": 42.461111,
+        "lon": -5.384722,
+        "var": null,
+        "remark": "Santas Martas"
+    },
+    {
+        "name": "S leln",
+        "type": "CTR point",
+        "airfield": "LELN",
+        "lat": 42.153056,
+        "lon": -5.645833,
+        "var": null,
+        "remark": "Palazuelo"
+    },
+    {
+        "name": "S1 leln",
+        "type": "CTR point",
+        "airfield": "LELN",
+        "lat": 42.526111,
+        "lon": -5.575556,
+        "var": null,
+        "remark": "Onzonilla"
+    }
+]

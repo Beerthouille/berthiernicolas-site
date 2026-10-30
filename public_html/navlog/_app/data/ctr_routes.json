@@ -1,0 +1,334 @@
+[
+    {
+        "airfield": "LEBG",
+        "name": "N",
+        "points": [
+            "N lebg"
+        ],
+        "use": "BOTH",
+        "exitAlt": 5000,
+        "entryAlt": 4500,
+        "finalAlt": 4000
+    },
+    {
+        "airfield": "LEVT",
+        "name": "W",
+        "points": [
+            "W levt"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LERJ",
+        "name": "N",
+        "points": [
+            "N2 lerj",
+            "N1 lerj",
+            "N lerj"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LERJ",
+        "name": "E",
+        "points": [
+            "E2 lerj",
+            "E1 lerj",
+            "E lerj"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LERJ",
+        "name": "S",
+        "points": [
+            "S1 lerj",
+            "S lerj"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LERJ",
+        "name": "W",
+        "points": [
+            "W2 lerj",
+            "W1 lerj",
+            "W lerj"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LERJ",
+        "name": "NW",
+        "points": [
+            "NW1 lerj",
+            "NW lerj"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEVD",
+        "name": "N",
+        "points": [
+            "N1 levd",
+            "N levd"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEVD",
+        "name": "W",
+        "points": [
+            "N1 levd",
+            "W levd"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEVD",
+        "name": "NE",
+        "points": [
+            "S1 levd",
+            "NE levd"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEVD",
+        "name": "E",
+        "points": [
+            "S1 levd",
+            "E levd"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEVD",
+        "name": "S",
+        "points": [
+            "S1 levd",
+            "S levd"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEVT",
+        "name": "N",
+        "points": [
+            "N levt"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEVT",
+        "name": "E",
+        "points": [
+            "E levt"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEVT",
+        "name": "S",
+        "points": [
+            "S levt"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEPP",
+        "name": "N",
+        "points": [
+            "N lepp"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEPP",
+        "name": "E",
+        "points": [
+            "E lepp"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEPP",
+        "name": "W",
+        "points": [
+            "W lepp"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEXJ",
+        "name": "E1",
+        "points": [
+            "E1 lexj"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEXJ",
+        "name": "E2",
+        "points": [
+            "N1 lexj",
+            "N2 lexj",
+            "E2 lexj"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEXJ",
+        "name": "S1",
+        "points": [
+            "S2 lexj",
+            "S1 lexj"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEXJ",
+        "name": "W1",
+        "points": [
+            "S2 lexj",
+            "W1 lexj"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEXJ",
+        "name": "W2",
+        "points": [
+            "S2 lexj",
+            "W2 lexj"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEBB",
+        "name": "N",
+        "points": [
+            "N1 lebb",
+            "N lebb"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEBB",
+        "name": "NE",
+        "points": [
+            "NE lebb"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEBB",
+        "name": "E",
+        "points": [
+            "E lebb"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEBB",
+        "name": "S",
+        "points": [
+            "S1 lebb",
+            "S lebb"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEBB",
+        "name": "W",
+        "points": [
+            "W1 lebb",
+            "W lebb"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEBG",
+        "name": "W",
+        "points": [
+            "W lebg"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LEBG",
+        "name": "S",
+        "points": [
+            "S lebg",
+            "E1 lebg"
+        ],
+        "use": "ENTRY"
+    },
+    {
+        "airfield": "LEBG",
+        "name": "E",
+        "points": [
+            "E lebg",
+            "E1 lebg"
+        ],
+        "use": "ENTRY"
+    },
+    {
+        "airfield": "LEBG",
+        "name": "S",
+        "points": [
+            "S lebg"
+        ],
+        "use": "EXIT"
+    },
+    {
+        "airfield": "LEBG",
+        "name": "E",
+        "points": [
+            "E lebg"
+        ],
+        "use": "EXIT"
+    },
+    {
+        "airfield": "LELN",
+        "name": "N",
+        "points": [
+            "N leln"
+        ],
+        "use": "BOTH"
+    },
+    {
+        "airfield": "LELN",
+        "name": "SE",
+        "points": [
+            "SE leln",
+            "S1 leln"
+        ],
+        "use": "ENTRY"
+    },
+    {
+        "airfield": "LELN",
+        "name": "S",
+        "points": [
+            "S leln",
+            "S1 leln"
+        ],
+        "use": "ENTRY"
+    },
+    {
+        "airfield": "LELN",
+        "name": "SE",
+        "points": [
+            "SE leln"
+        ],
+        "use": "EXIT"
+    },
+    {
+        "airfield": "LELN",
+        "name": "S",
+        "points": [
+            "S leln"
+        ],
+        "use": "EXIT"
+    }
+]

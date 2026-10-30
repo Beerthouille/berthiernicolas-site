@@ -1,0 +1,111 @@
+/* Admin Navlog : tableaux éditables, onglets, barre d'enregistrement */
+.wrap.wide { max-width: 1240px; }
+code { font: 500 .85em var(--mono); background: var(--field); padding: .05rem .3rem; border-radius: 4px; }
+
+.tabs { display: flex; gap: .4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.tabs button { font: 600 .95rem var(--head); padding: .55rem 1rem; border-radius: 999px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.count { font: 500 .75rem var(--mono); opacity: .75; }
+
+.toolbar { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: .6rem; }
+.toolbar input[type="search"] { flex: 1; min-width: 14rem; }
+.toolbar select { width: auto; min-width: 11rem; }
+.toolbar label.check.act-me { margin-top: 0; align-items: center; white-space: nowrap; }
+.toolbar label.check.act-me input { margin-top: 0; }
+.msg-bug { color: var(--danger); }
+td.msg-text { white-space: pre-line; min-width: 16rem; }
+
+.table-wrap { overflow-x: auto; margin-top: .8rem; border: 1px solid var(--line); border-radius: 8px; }
+table.data { border-collapse: collapse; width: 100%; min-width: 980px; font-size: .9rem; }
+table.data th { position: sticky; top: 0; background: var(--panel); text-align: left; font: 500 .72rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); padding: .5rem .4rem; border-bottom: 1px solid var(--line-strong); }
+table.data td { padding: .25rem .3rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.data input, table.data select { min-height: 2.1rem; padding: .25rem .45rem; font-size: .9rem; border-radius: 6px; }
+table.data tr.changed td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+table.data tr.new td:first-child { box-shadow: inset 3px 0 0 var(--ok); }
+#pointsTable td:nth-child(1) { width: 13%; } #pointsTable td:nth-child(2) { width: 12%; }
+#pointsTable td:nth-child(3) { width: 9%; } #pointsTable td:nth-child(4), #pointsTable td:nth-child(5) { width: 10%; }
+#pointsTable td:nth-child(6) { width: 6%; } #pointsTable td:nth-child(8) { width: 2.8rem; }
+#procsTable td:nth-child(2) { width: 7rem; } #procsTable td:nth-child(6) { width: 8rem; } #procsTable td:nth-child(7) { width: 2.8rem; }
+/* Waypoints et procédures : un bloc par aérodrome */
+table.data tbody.group tr.group-head th { position: static; padding: 1rem .4rem .45rem; background: transparent; border-bottom: 1.5px solid var(--line-strong); text-transform: none; letter-spacing: 0; }
+table.data tbody.group:first-of-type tr.group-head th { padding-top: .6rem; }
+.group-title { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.group-title .ad { font: 600 1.05rem var(--head); color: var(--ink); }
+table.data tr.empty td { padding: .5rem .4rem; }
+@keyframes flash { from { background: rgba(198, 122, 38, .22); } to { background: transparent; } }
+table.data tr.flash td { animation: flash 1.6s ease-out; }
+/* Le terrain lui-même, en tête de son bloc de waypoints */
+#pointsTable tr.ad-row input[aria-label="Name"] { font-weight: 600; }
+button.icon.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+.alerts li.warn { border-left-color: var(--accent); background: rgba(198, 122, 38, .08); }
+
+/* Activité */
+.stats { display: flex; gap: .8rem; flex-wrap: wrap; margin: .6rem 0 .4rem; }
+.stat { display: flex; flex-direction: column; min-width: 8.5rem; padding: .7rem 1rem; border: 1.5px solid var(--line-strong); border-radius: 10px; }
+.stat strong { font: 700 1.6rem/1.1 var(--head); }
+.stat span { font-size: .82rem; color: var(--ink-soft); }
+table.data.act { min-width: 760px; }
+table.data.act td { padding: .45rem .5rem; }
+select.st-access { min-width: 8.2rem; padding-block: .3rem; }   /* accès offert, élève par élève */
+table.data.act tr.act-buy td { background: rgba(143, 211, 168, .12); font-weight: 600; }   /* achat SOP Trainer */
+button.link { background: none; border: 0; padding: 0; color: var(--accent); font: 600 .9rem var(--mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Messages */
+.badge { display: inline-grid; place-items: center; min-width: 1.3rem; height: 1.3rem; padding: 0 .35rem; border-radius: 999px; background: var(--accent); color: #fff; font: 600 .72rem var(--mono); }
+#msgTable { min-width: 760px; }
+/* Boutons en bout de ligne : la case reste une vraie case de tableau (sinon sa ligne de séparation se décale) */
+td.actions { text-align: right; white-space: nowrap; }
+td.actions > * { vertical-align: middle; white-space: nowrap; }
+td.actions > * + * { margin-left: .4rem; }
+#msgTable tr.done td { opacity: .6; }
+#msgTable td:nth-child(5) { max-width: 22rem; white-space: pre-wrap; }
+
+/* Élèves */
+.student-form { display: grid; grid-template-columns: minmax(9rem, 12rem) minmax(12rem, 1fr) auto auto; gap: .6rem; align-items: end; }
+@media (max-width: 640px) { .student-form { grid-template-columns: 1fr 1fr; } }
+#stDone { margin-top: .8rem; }
+#stTable { min-width: 560px; }
+#stTable td:first-child { font: 600 .95rem var(--mono); }
+
+.savebar { position: sticky; bottom: 0; background: var(--panel); border-top: 1.5px solid var(--line-strong); padding: .7rem 0 calc(.7rem + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 18px rgba(0, 0, 0, .08); }
+.savebar .row { flex-wrap: nowrap; }
+.savebar #changes { font-weight: 600; }
+.spacer { flex: 1; }
+/* SOP Trainer : relecture */
+.sop-actions { margin: .2rem 0 .8rem; }
+.sop-items { display: grid; gap: .8rem; }
+.sop-item { border: 1.5px solid var(--line-strong); border-left: 4px solid var(--line-strong); border-radius: 10px; padding: .8rem 1rem; background: var(--field); }
+.sop-item.ok { border-left-color: var(--ok); }
+.sop-item.fix { border-left-color: var(--accent); }
+.sop-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; }
+.sop-kind { font: 600 .7rem var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: .1rem .45rem; border-radius: 4px; background: var(--panel-2); }
+.sop-kind.section { color: var(--accent); }
+.sop-changed { font: 600 .75rem var(--mono); color: var(--danger); }
+.sop-src { font: 500 .78rem var(--mono); color: var(--ink-soft); margin: .25rem 0 .5rem; }
+.sop-body { font-size: .93rem; max-width: 52rem; }
+.sop-body p { margin: .3rem 0; }
+.sop-body ul, .sop-body ol { margin: .3rem 0; padding-left: 1.3rem; }
+.sop-prompt { font-weight: 600; }
+.sop-opts li.right { color: var(--ok); font-weight: 600; }
+.sop-opts li.right::after { content: "  ✓"; }
+.sop-note { padding: .4rem .6rem; border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 4px; }
+.sop-note.warn { border-left-color: var(--danger); }
+.sop-table { border-collapse: collapse; margin: .4rem 0; font-size: .86rem; }
+.sop-table th, .sop-table td { border: 1px solid var(--line); padding: .25rem .5rem; text-align: left; }
+.sop-radio p { margin: .15rem 0; font-style: italic; }
+.sop-model { font-style: italic; }
+.sop-explain { color: var(--ink-soft); }
+.sop-item textarea { margin: .5rem 0 .2rem; min-height: 3rem; }
+.sop-item .row { margin-top: .5rem; }
+.sop-topic-rates { list-style: none; margin: .3rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: .3rem 1.2rem; }
+.sop-topic-rates li { display: flex; gap: .6rem; align-items: baseline; }
+.sop-topic-rates li span:first-child { flex: 1; }
+/* Sauvegarde (onglet Students) */
+.backup-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; flex-wrap: wrap; padding-bottom: 1rem; margin-bottom: 1.2rem; border-bottom: 1px dashed var(--line-strong); }
+.backup-row .hint { margin: 0; max-width: 40rem; }
+
+/* Sous-titre dans un onglet (ex. « Towns used by students ») */
+.sub-title { margin: 1.6rem 0 .3rem; font-size: 1rem; }
+/* Altitudes VAC des procédures CTR : petites cases de largeur fixe */
+.data input.alt-ft { width: 5.6rem; min-width: 5.6rem; }

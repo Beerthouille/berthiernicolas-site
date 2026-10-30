@@ -1,0 +1,36 @@
+{
+    "kind": "overlay",
+    "comment": "Fiche FlyBy P2006 NG (Contexte/M&B/p2006.pdf). Positions en mm depuis le coin haut gauche, mesurées sur la page rendue à 10 px/mm.",
+    "source": "forms/p2006-ng.pdf",
+    "pages": [1, 2],
+    "footer": {"y": 293.6, "size": 6.5},
+    "fields": {
+        "date":            {"page": 1, "x": 12.3,  "y": 38.2,  "w": 46.4, "h": 8.8,  "align": "C", "size": 10},
+        "registration":    {"page": 1, "x": 58.7,  "y": 38.2,  "w": 46.2, "h": 8.8,  "align": "C", "size": 10},
+        "studentCode":     {"page": 1, "x": 104.9, "y": 38.2,  "w": 46.3, "h": 8.8,  "align": "C", "size": 10},
+        "signature":       {"page": 1, "x": 151.2, "y": 38.2,  "w": 46.3, "h": 8.8,  "align": "C", "size": 17, "type": "signature"},
+        "weather":         {"page": 1, "x": 35.3,  "y": 55.6,  "w": 161.6, "h": 17.6, "align": "L", "size": 7.5, "type": "multiline"},
+        "notams":          {"page": 1, "x": 35.3,  "y": 74.5,  "w": 161.6, "h": 17.6, "align": "L", "size": 9, "type": "multiline"},
+
+        "emptyMass":       {"page": 1, "x": 79.0,  "y": 125.3, "w": 31.2, "h": 8.2,  "align": "C", "size": 9.5},
+        "emptyArm":        {"page": 1, "x": 110.4, "y": 125.3, "w": 37.5, "h": 8.2,  "align": "C", "size": 9.5},
+        "emptyMoment":     {"page": 1, "x": 148.1, "y": 125.3, "w": 48.6, "h": 8.2,  "align": "C", "size": 9.5},
+        "pilotMass":       {"page": 1, "x": 79.0,  "y": 142.0, "w": 31.2, "h": 8.9,  "align": "C", "size": 9.5},
+        "pilotMoment":     {"page": 1, "x": 148.1, "y": 142.0, "w": 48.6, "h": 8.9,  "align": "C", "size": 9.5},
+        "copilotMass":     {"page": 1, "x": 79.0,  "y": 151.0, "w": 31.2, "h": 8.4,  "align": "C", "size": 9.5},
+        "copilotMoment":   {"page": 1, "x": 148.1, "y": 151.0, "w": 48.6, "h": 8.4,  "align": "C", "size": 9.5},
+        "baggageMass":     {"page": 1, "x": 79.0,  "y": 177.0, "w": 31.2, "h": 8.7,  "align": "C", "size": 9.5},
+        "baggageMoment":   {"page": 1, "x": 148.1, "y": 177.0, "w": 48.6, "h": 8.7,  "align": "C", "size": 9.5},
+        "zeroFuelMass":    {"page": 1, "x": 79.0,  "y": 185.8, "w": 31.2, "h": 17.2, "align": "C", "size": 9.5, "bold": true},
+        "zeroFuelArm":     {"page": 1, "x": 110.4, "y": 185.8, "w": 37.5, "h": 17.2, "align": "C", "size": 9.5},
+        "zeroFuelMoment":  {"page": 1, "x": 148.1, "y": 185.8, "w": 48.6, "h": 17.2, "align": "C", "size": 9.5},
+        "fuelMass":        {"page": 1, "x": 79.0,  "y": 203.1, "w": 31.2, "h": 21.2, "align": "C", "size": 9.5},
+        "fuelMoment":      {"page": 1, "x": 148.1, "y": 203.1, "w": 48.6, "h": 21.2, "align": "C", "size": 9.5},
+        "takeoffMass":     {"page": 1, "x": 79.0,  "y": 233.5, "w": 31.2, "h": 17.5, "align": "C", "size": 9.5, "bold": true},
+        "takeoffMoment":   {"page": 1, "x": 148.1, "y": 233.5, "w": 48.6, "h": 17.5, "align": "C", "size": 9.5, "bold": true},
+        "tripMass":        {"page": 1, "x": 79.0,  "y": 251.1, "w": 31.2, "h": 21.2, "align": "C", "size": 9.5},
+        "tripMoment":      {"page": 1, "x": 148.1, "y": 251.1, "w": 48.6, "h": 21.2, "align": "C", "size": 9.5},
+        "landingMass":     {"page": 1, "x": 79.0,  "y": 273.0, "w": 31.2, "h": 17.4, "align": "C", "size": 9.5, "bold": true},
+        "landingMoment":   {"page": 1, "x": 148.1, "y": 273.0, "w": 48.6, "h": 17.4, "align": "C", "size": 9.5, "bold": true}
+    }
+}

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Page introuvable · Nicolas Berthier</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23182430'/%3E%3Ctext x='14' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%23EFE8D6'%3ENB%3C/text%3E%3Ccircle cx='52' cy='40' r='4' fill='%23C67A26'/%3E%3C/svg%3E" />
+  <!-- Thème de l'appareil ; le bouton des autres pages ne le change que pour l'onglet en cours -->
+  <script>try { const t = sessionStorage.getItem('nb-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <!--
+    Page 404 de tout le site (ErrorDocument dans public_html/.htaccess), y compris navlog/ et sop/.
+    Toutes les adresses sont absolues : la page peut être servie sous n'importe quel chemin.
+  -->
+  <style>
+    :root {
+      --bg: #EFE8D6; --panel: #FBF8EF; --ink: #182430; --ink-soft: #46515E; --accent: #C67A26; --accent-text: #8A4F10;
+      --line: rgba(24, 36, 48, .16); --line-strong: rgba(24, 36, 48, .34); --veil: rgba(239, 232, 214, .74); --photo-filter: brightness(1.9) sepia(.3) saturate(1.1);
+      --head: "Space Grotesk", "Segoe UI", sans-serif; --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0E1620; --panel: #17222F; --ink: #F1ECDF; --ink-soft: #B9B4A6; --accent: #E8AE48; --accent-text: #EDB656;
+      --line: rgba(241, 236, 223, .12); --line-strong: rgba(241, 236, 223, .26); --veil: rgba(11, 18, 27, .42); --photo-filter: none;
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0E1620; --panel: #17222F; --ink: #F1ECDF; --ink-soft: #B9B4A6; --accent: #E8AE48; --accent-text: #EDB656;
+        --line: rgba(241, 236, 223, .12); --line-strong: rgba(241, 236, 223, .26); --veil: rgba(11, 18, 27, .42); --photo-filter: none;
+        color-scheme: dark;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { font-size: 106.25%; }
+    body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 400 1rem/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+    /* Fond : photo déjà sombre et douce, voilée selon le thème */
+    body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
+    body::before { z-index: -2; background: #16263A url("/assets/img/bg-404.jpg") 45% 50% / cover no-repeat; filter: var(--photo-filter); }
+    body::after { z-index: -1; background: var(--veil); }
+    a { color: inherit; }
+    .top, main, .foot { width: 100%; max-width: 980px; margin: 0 auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+    .top { display: flex; align-items: center; min-height: 4rem; padding-top: env(safe-area-inset-top, 0px); }
+    .brand { font: 700 1.1rem/1 var(--head); text-decoration: none; }
+    .brand span { color: var(--accent); }
+    main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(1.5rem, 5vw, 4rem); padding-block: clamp(2rem, 7vw, 5rem); }
+    .label { font: 600 .78rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 .9rem; }
+    h1 { font: 700 clamp(2.1rem, 5.5vw, 3.4rem)/1.05 var(--head); letter-spacing: -.02em; margin: 0 0 1rem; text-wrap: balance; }
+    .lead { font-size: 1.12rem; line-height: 1.6; color: var(--ink-soft); max-width: 34rem; margin: 0 0 1.4rem; }
+    .asked { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; max-width: 100%; margin: 0 0 1.8rem; padding: .45rem .8rem; border-radius: 10px;
+      background: var(--panel); border: 1px solid var(--line); font-size: .85rem; color: var(--ink-soft); }
+    .asked code { font: 500 .85rem var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.25rem; border-radius: 999px; font: 600 .98rem/1.2 var(--body); text-decoration: none;
+      border: 1.5px solid var(--line-strong); background: var(--panel); color: var(--ink); cursor: pointer; transition: border-color .2s, transform .2s; }
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .btn svg { width: 1.05em; height: 1.05em; }
+    .btn:focus-visible, .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    /* « 404 » : le zéro est un compas dont l'aiguille cherche son cap */
+    .code { display: flex; align-items: center; gap: .1em; font: 700 clamp(5.5rem, 16vw, 10rem)/1 var(--head); letter-spacing: -.04em; color: var(--ink); user-select: none; }
+    .compass { width: .82em; height: .82em; flex: none; }
+    .compass .ring { fill: var(--panel); stroke: var(--ink); stroke-width: 7; }
+    .compass .tick { stroke: var(--ink-soft); stroke-width: 3; stroke-linecap: round; }
+    .compass .card { font: 700 15px var(--mono); fill: var(--ink-soft); }
+    .compass .card.n { fill: var(--accent); }
+    .compass .needle { transform-origin: 100px 100px; animation: search 6s cubic-bezier(.45, 0, .3, 1) infinite; }
+    .compass .needle .north { fill: var(--accent); }
+    .compass .needle .south { fill: var(--ink-soft); opacity: .55; }
+    @keyframes search {
+      0% { transform: rotate(-38deg); } 22% { transform: rotate(52deg); } 40% { transform: rotate(14deg); } 58% { transform: rotate(118deg); }
+      76% { transform: rotate(-70deg); } 100% { transform: rotate(-38deg); }
+    }
+    @media (prefers-reduced-motion: reduce) { .compass .needle { animation: none; transform: rotate(-38deg); } .btn { transition: none; } }
+    .foot { padding-block: 1.2rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); font-size: .85rem; color: var(--ink-soft); }
+    @media (max-width: 720px) {
+      main { grid-template-columns: 1fr; gap: 1rem; padding-block: 1.5rem 3rem; }
+      .code { order: -1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top"><a class="brand" href="/" data-t="homeAria" aria-label="Accueil">← NB<span>.</span></a></header>
+  <main>
+    <div>
+      <p class="label" data-t="label">Erreur 404 · Hors de la carte</p>
+      <h1 data-t="title">Vous êtes sorti de la carte.</h1>
+      <p class="lead" data-t="lead">Cette page n'existe pas ou a été déplacée. On vous remet sur la bonne route.</p>
+      <p class="asked"><span data-t="asked">Adresse demandée</span> <code id="path">/</code></p>
+      <div class="actions" id="actions">
+        <a class="btn primary" href="/" id="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg><span data-t="home">Retour à l'accueil</span></a>
+        <a class="btn" href="/navlog/" id="toNavlog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16 18 6"/><path d="M12 6h6v6"/></svg><span data-t="navlog">Ouvrir Navlog Maker</span></a>
+        <a class="btn" href="/sop/" id="toSop" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><span data-t="sop">Ouvrir SOP Trainer</span></a>
+        <button type="button" class="btn" id="back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg><span data-t="back">Page précédente</span></button>
+      </div>
+    </div>
+    <div class="code" aria-hidden="true">
+      <span>4</span>
+      <svg class="compass" viewBox="0 0 200 200">
+        <circle class="ring" cx="100" cy="100" r="92"/>
+        <g class="ticks"></g>
+        <text class="card n" x="100" y="40" text-anchor="middle">N</text>
+        <text class="card" x="166" y="105" text-anchor="middle">E</text>
+        <text class="card" x="100" y="172" text-anchor="middle">S</text>
+        <text class="card" x="34" y="105" text-anchor="middle">W</text>
+        <g class="needle"><path class="north" d="M100 46 L111 100 L89 100 Z"/><path class="south" d="M100 154 L111 100 L89 100 Z"/><circle cx="100" cy="100" r="7" fill="currentColor"/></g>
+      </svg>
+      <span>4</span>
+    </div>
+  </main>
+  <footer class="foot">berthiernicolas.fr</footer>
+  <script>
+    // Textes : ?lang= > langue mémorisée par le site > navigateur > français ; Navlog Maker et SOP Trainer sont en anglais
+    const T = {
+      fr: { doc: 'Page introuvable · Nicolas Berthier', homeAria: 'Accueil', label: 'Erreur 404 · Hors de la carte', title: 'Vous êtes sorti de la carte.',
+        lead: "Cette page n'existe pas ou a été déplacée. On vous remet sur la bonne route.", asked: 'Adresse demandée', home: "Retour à l'accueil",
+        navlog: 'Ouvrir Navlog Maker', sop: 'Ouvrir SOP Trainer', back: 'Page précédente' },
+      en: { doc: 'Page not found · Nicolas Berthier', homeAria: 'Home', label: 'Error 404 · Off the chart', title: "You've flown off the chart.",
+        lead: "This page doesn't exist or has moved. Let's get you back on track.", asked: 'Requested address', home: 'Back to the homepage',
+        navlog: 'Open Navlog Maker', sop: 'Open SOP Trainer', back: 'Previous page' },
+      es: { doc: 'Página no encontrada · Nicolas Berthier', homeAria: 'Inicio', label: 'Error 404 · Fuera de la carta', title: 'Te has salido de la carta.',
+        lead: 'Esta página no existe o se ha movido. Te llevamos de vuelta a la ruta.', asked: 'Dirección solicitada', home: 'Volver al inicio',
+        navlog: 'Abrir Navlog Maker', sop: 'Abrir SOP Trainer', back: 'Página anterior' },
+    };
+    const path = location.pathname;
+    const app = /^\/navlog(\/|$)/i.test(path) ? 'navlog' : /^\/sop(\/|$)/i.test(path) ? 'sop' : '';
+    let lang = '';
+    try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('nb-lang') || ''; } catch (e) { /* rien */ }
+    if (!T[lang]) lang = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+    if (!T[lang]) lang = 'fr';
+    if (app) lang = 'en';
+    const t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.doc;
+    document.querySelectorAll('[data-t]').forEach((el) => {
+      const k = el.dataset.t;
+      if (k === 'homeAria') el.setAttribute('aria-label', t[k]); else el.textContent = t[k];
+    });
+    let asked = path + location.search;
+    try { asked = decodeURIComponent(asked); } catch (e) { /* adresse mal encodée : affichée telle quelle */ }
+    document.getElementById('path').textContent = asked.length > 160 ? `${asked.slice(0, 160)}…` : asked;
+    // Raccourcis : l'outil où l'élève s'est perdu, et retour arrière s'il vient d'une autre page
+    if (app === 'navlog') document.getElementById('toNavlog').hidden = false;
+    if (app === 'sop') document.getElementById('toSop').hidden = false;
+    if (history.length > 1 && document.referrer) {
+      const back = document.getElementById('back');
+      back.hidden = false;
+      back.addEventListener('click', () => history.back());
+    }
+    // Graduations du compas
+    const ticks = document.querySelector('.compass .ticks');
+    for (let a = 0; a < 360; a += 30) {
+      if (a % 90 === 0) continue;
+      const r = (a * Math.PI) / 180;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('class', 'tick');
+      line.setAttribute('x1', 100 + 70 * Math.sin(r)); line.setAttribute('y1', 100 - 70 * Math.cos(r));
+      line.setAttribute('x2', 100 + 82 * Math.sin(r)); line.setAttribute('y2', 100 - 82 * Math.cos(r));
+      ticks.append(line);
+    }
+  </script>
+</body>
+</html>

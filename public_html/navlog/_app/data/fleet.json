@@ -1,0 +1,260 @@
+[
+    {
+        "type": "C172",
+        "registration": "EC-NSB",
+        "bem": 1511.85,
+        "moment": 64.578
+    },
+    {
+        "type": "C172",
+        "registration": "EC-IOG",
+        "bem": 1472.25,
+        "moment": 58.81
+    },
+    {
+        "type": "C172",
+        "registration": "EC-IDJ",
+        "bem": 1488.0,
+        "moment": 62.39
+    },
+    {
+        "type": "PA28",
+        "registration": "EC-JFE",
+        "bem": 1603.0,
+        "moment": 137952.0
+    },
+    {
+        "type": "SIRA (P2002JF)",
+        "registration": "EC-MOH",
+        "bem": 400.0,
+        "moment": 670.8
+    },
+    {
+        "type": "SIRA (P2002JF)",
+        "registration": "EC-MOI",
+        "bem": 400.0,
+        "moment": 680.0
+    },
+    {
+        "type": "SIRA (P2002JF)",
+        "registration": "EC-MOJ",
+        "bem": 401.0,
+        "moment": 669.52
+    },
+    {
+        "type": "SIRA (P-MENTOR)",
+        "registration": "EC-OCF",
+        "bem": 452.0,
+        "moment": 781.06
+    },
+    {
+        "type": "SIRA (P-MENTOR)",
+        "registration": "EC-OCG",
+        "bem": 452.0,
+        "moment": 782.41
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-NAO",
+        "bem": 398.8,
+        "moment": 172282.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-NAP",
+        "bem": 389.6,
+        "moment": 168892.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-NCO",
+        "bem": 396.2,
+        "moment": 173891.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-NCP",
+        "bem": 394.4,
+        "moment": 174556.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-NCQ",
+        "bem": 394.4,
+        "moment": 171702.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-NIM",
+        "bem": 394.8,
+        "moment": 176871.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-NIN",
+        "bem": 400.0,
+        "moment": 174511.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-NLF",
+        "bem": 395.8,
+        "moment": 171785.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-NLG",
+        "bem": 397.4,
+        "moment": 175272.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-NPM",
+        "bem": 392.1,
+        "moment": 170090.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-OIY",
+        "bem": 400.8,
+        "moment": 175321.0
+    },
+    {
+        "type": "CRUZ (PS28 CRUISER)",
+        "registration": "EC-OIZ",
+        "bem": 400.4,
+        "moment": 176256.0
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-ODV",
+        "bem": 422.0,
+        "moment": 778.3
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-ODX",
+        "bem": 421.0,
+        "moment": 774.3
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-ODY",
+        "bem": 423.0,
+        "moment": 780.5
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-ODZ",
+        "bem": 422.0,
+        "moment": 778.3
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OJA",
+        "bem": 433.0,
+        "moment": 806.4
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OJC",
+        "bem": 436.0,
+        "moment": 809.6
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OJD",
+        "bem": 426.0,
+        "moment": 789.0
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OKP",
+        "bem": 421.0,
+        "moment": 791.7
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OKQ",
+        "bem": 429.0,
+        "moment": 807.9
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OKZ",
+        "bem": 430.0,
+        "moment": 810.1
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OLA",
+        "bem": 428.0,
+        "moment": 802.1
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OLB",
+        "bem": 426.0,
+        "moment": 795.9
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OMK",
+        "bem": 429.0,
+        "moment": 800.9
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OML",
+        "bem": 426.0,
+        "moment": 799.4
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OMP",
+        "bem": 429.0,
+        "moment": 807.9
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OMQ",
+        "bem": 427.0,
+        "moment": 799.9
+    },
+    {
+        "type": "P208 (P2008 JC)",
+        "registration": "EC-OMR",
+        "bem": 428.0,
+        "moment": 798.7
+    },
+    {
+        "type": "P206 (P2006)",
+        "registration": "I-CHAU",
+        "bem": 907.0,
+        "moment": 537.0
+    },
+    {
+        "type": "P206 (P2006)",
+        "registration": "EC-LIF",
+        "bem": 878.0,
+        "moment": 403.0
+    },
+    {
+        "type": "P206 (P2006)",
+        "registration": "EC-NKF",
+        "bem": 875.0,
+        "moment": 357.0
+    },
+    {
+        "type": "P206 (P2006)",
+        "registration": "EC-OON",
+        "bem": 935.0,
+        "moment": 299.0
+    },
+    {
+        "type": "P206 (P2006)",
+        "registration": "EC-OPL",
+        "bem": 929.0,
+        "moment": 320.0
+    }
+]

@@ -1,0 +1,112 @@
+# =====================================================================
+# Adresses propres : berthiernicolas.fr/dossier au lieu de /dossier.html
+# Les dossiers archive/ et cal/ ne sont pas concernés.
+# =====================================================================
+Options -MultiViews
+RewriteEngine On
+RewriteBase /
+
+# =====================================================================
+# https obligatoire : http -> https, même adresse. Sauf cal/ (calendriers
+# abonnés, laissés tels quels). Trois indices de https (variable, port,
+# proxy) : on ne redirige que si aucun ne le dit (pas de boucle).
+# =====================================================================
+# Une seule adresse pour Google : www.berthiernicolas.fr -> berthiernicolas.fr
+# (en https directement, un seul saut). Sauf cal/, comme ci-dessous.
+RewriteCond %{REQUEST_URI} !^/cal/ [NC]
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+RewriteCond %{REQUEST_URI} !^/cal/ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{SERVER_PORT} !=443
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# =====================================================================
+# MODE « EN CONSTRUCTION »
+# Les visiteurs voient en-construction.html : sur l'accueil en code 200
+# (Google l'indexe avec le titre et la description à jour), sur les autres
+# pages en code 503 (Google comprend que c'est temporaire).
+#
+# Ton accès : ouvre une fois  https://berthiernicolas.fr/?apercu=cockpit27
+# -> un cookie te laisse voir le vrai site pendant 30 jours sur cet appareil.
+#
+# Attention : pendant ce mode, Google ne voit que la page d'attente, pas le
+# vrai site.
+#
+# Toujours accessibles : robots.txt, sitemap.xml, admin/, cal/, archive/, assets/ (images, scripts),
+# navlog/ (Navlog Maker, protégé par son propre code d'accès) et sop/ (SOP Trainer, même compte).
+#
+# ON / OFF : depuis l'admin (carte « Mode du site »). Le mode est actif
+# tant que le fichier public_html/mode-construction.on existe : l'admin
+# le crée ou le supprime via admin/mode-site.php.
+# En secours (admin injoignable) : supprime ou ajoute ce fichier par FTP.
+# =====================================================================
+ErrorDocument 503 /en-construction.html
+
+# Page introuvable : une seule page pour tout le site, navlog/ et sop/ compris (FR / EN / ES, anglais dans les outils)
+ErrorDocument 404 /404.html
+
+# Lien d'aperçu : pose le cookie (30 jours)
+RewriteCond %{QUERY_STRING} (^|&)apercu=cockpit27(&|$)
+RewriteRule ^ - [CO=nb_apercu:cockpit27:%{HTTP_HOST}:43200:/:1:1]
+
+# La page de construction elle-même, servie telle quelle
+RewriteRule ^en-construction\.html$ - [L]
+
+# Le drapeau est cherché dans le dossier de ce .htaccess. Sur IONOS, %{DOCUMENT_ROOT}
+# ne pointe pas sur le vrai dossier : on le déduit du fichier demandé
+# (chemin complet sur le disque, moins la partie de l'adresse) -> %2.
+RewriteCond $1#%{REQUEST_FILENAME} ^([^#]*)#(.*)\1$
+RewriteCond %2/mode-construction.on -f
+RewriteCond %{REQUEST_URI} !^/(admin|cal|archive|assets)/ [NC]
+RewriteCond %{REQUEST_URI} !^/(navlog|sop)(/|$) [NC]
+RewriteCond %{REQUEST_URI} !^/(robots\.txt|sitemap\.xml|apple-touch-icon\.png|favicon\.ico)$ [NC]
+RewriteCond %{HTTP_COOKIE} !nb_apercu=cockpit27
+RewriteCond %{QUERY_STRING} !(^|&)apercu=cockpit27(&|$)
+RewriteRule ^(.*)$ - [E=NB_CONSTRUCTION:1]
+# Accueil : la page d'attente en code 200, pour que Google l'indexe (titre et
+# description à jour) au lieu de garder son ancien aperçu. Le reste : 503.
+RewriteCond %{ENV:NB_CONSTRUCTION} =1
+RewriteRule ^$ en-construction.html [L]
+RewriteCond %{ENV:NB_CONSTRUCTION} =1
+RewriteRule ^ - [R=503,L]
+
+# .../index ou .../index.html -> .../   (redirection 301, garde ?lang= s'il y en a un)
+RewriteCond %{REQUEST_URI} !^/(archive|cal)/ [NC]
+RewriteCond %{THE_REQUEST} \s/+((?:[^?\s]*/)?)index(?:\.html)?[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# /page.html -> /page   (redirection 301 : les anciens liens restent valides)
+RewriteCond %{REQUEST_URI} !^/(archive|cal)/ [NC]
+RewriteCond %{THE_REQUEST} \s/+([^?\s]+?)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# /page -> sert page.html sans changer l'adresse affichée
+RewriteCond %{REQUEST_URI} !^/(archive|cal)/ [NC]
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+
+# =====================================================================
+# En-têtes de protection (comme navlog/), sauf pour cal/ (laissé tel quel)
+# =====================================================================
+<IfModule mod_setenvif.c>
+  SetEnvIfNoCase Request_URI "^/cal/" NB_CAL
+</IfModule>
+<IfModule mod_headers.c>
+  # Le navigateur retient d'utiliser https pendant un an
+  Header always set Strict-Transport-Security "max-age=31536000" env=!NB_CAL
+  # Pas d'affichage dans un cadre d'un autre site (faux clics sur l'admin)
+  Header always set X-Frame-Options "DENY" env=!NB_CAL
+  Header always set Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" env=!NB_CAL
+  Header always set Referrer-Policy "strict-origin-when-cross-origin" env=!NB_CAL
+  Header always set X-Content-Type-Options "nosniff" env=!NB_CAL
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()" env=!NB_CAL
+  # Page d'attente servie à l'adresse de l'accueil : jamais gardée en cache,
+  # sinon les visiteurs la reverraient après la remise en ligne du site
+  <Files "en-construction.html">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>

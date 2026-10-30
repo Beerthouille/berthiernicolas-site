@@ -1,0 +1,15 @@
+# Calendriers SIEPA : toujours en https. En-têtes de protection : dans _app/bootstrap.php.
+# Ce RewriteEngine remplace les règles de la racine pour /calsiepa/ (mode construction : non concerné, comme navlog/).
+
+Options -Indexes -MultiViews
+<IfModule mod_speling.c>
+  CheckSpelling Off
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{SERVER_PORT} !=443
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>

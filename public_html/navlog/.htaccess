@@ -1,0 +1,33 @@
+# Navlog Maker : toujours en https, en-têtes de protection, pages revérifiées après une mise à jour.
+
+# Pas de liste de dossier, pas de « fichiers proches » proposés pour une adresse inconnue
+Options -Indexes -MultiViews
+<IfModule mod_speling.c>
+  CheckSpelling Off
+</IfModule>
+
+# https obligatoire (mots de passe, jetons) : http -> https, même adresse.
+# Trois indices de https (variable, port, proxy) : on ne redirige que si aucun ne le dit (pas de boucle).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{SERVER_PORT} !=443
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Le navigateur retient d'utiliser https pendant un an
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # Pas d'affichage dans un cadre d'un autre site (faux clics sur l'admin)
+  Header always set X-Frame-Options "DENY"
+  Header always set Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+  # Vers les autres sites (polices, fonds de carte) : seulement le nom du site, jamais l'adresse complète (liens de réinitialisation)
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Pages toujours revérifiées : la nouvelle version de app.js / style.css (liens en ?v=… posés par deploy.php) arrive tout de suite
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

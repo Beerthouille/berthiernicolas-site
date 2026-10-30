@@ -1,0 +1,3758 @@
+{
+    "sheet": "MB CRUZ InB1",
+    "area": "A1:E34",
+    "orientation": "portrait",
+    "margins": {
+        "left": 0.7,
+        "right": 0.7,
+        "top": 0.75,
+        "bottom": 0.75
+    },
+    "cols": [
+        72,
+        87,
+        87.75,
+        82.5,
+        82.5
+    ],
+    "rows": [
+        21,
+        21,
+        15,
+        28.5,
+        25.5,
+        13.5,
+        24,
+        31.5,
+        26.25,
+        26.25,
+        26.25,
+        31.5,
+        26.25,
+        26.25,
+        27,
+        21,
+        21,
+        18,
+        16.5,
+        16.5,
+        16.5,
+        16.5,
+        16.5,
+        16.5,
+        16.5,
+        16.5,
+        16.5,
+        15,
+        22.5,
+        22.5,
+        22.5,
+        22.5,
+        15,
+        16.5
+    ],
+    "merges": [
+        "A30:C31",
+        "A34:B34",
+        "A24:E24",
+        "A25:E25",
+        "A26:E26",
+        "A27:E27",
+        "A28:E28",
+        "A29:C29",
+        "A23:E23",
+        "A11:B11",
+        "A12:B12",
+        "A13:B13",
+        "A14:B14",
+        "A15:B17",
+        "C16:C17",
+        "E16:E17",
+        "A19:E19",
+        "A20:E20",
+        "A21:E21",
+        "A22:E22",
+        "A10:B10",
+        "A4:E4",
+        "A5:E5",
+        "A7:E7",
+        "A8:B8",
+        "A9:B9"
+    ],
+    "cells": {
+        "A1": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 11,
+                "bold": true
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "bottom"
+            },
+            "value": "SECTION 6"
+        },
+        "B1": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "C1": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 11,
+                "bold": true
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "bottom"
+            },
+            "value": "PS-POH-1-1-14"
+        },
+        "D1": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "E1": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 11,
+                "bold": true
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "h": "right",
+                "v": "bottom"
+            },
+            "value": "PS-28 Cruiser"
+        },
+        "A2": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 11,
+                "bold": true
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            },
+            "value": "WEIGHT & BALANCE"
+        },
+        "B2": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "C2": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "D2": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "E2": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "A3": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "B3": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "C3": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "D3": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "E3": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "A4": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Blank form of Loading and C.G. check"
+        },
+        "B4": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C4": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D4": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E4": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A5": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 12,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "WEIGHT & BALANCE RECORD"
+        },
+        "B5": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 12,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C5": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 12,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D5": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 12,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E5": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 12,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A6": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "B6": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "C6": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "D6": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "E6": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "A7": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Aircraft C.G. check table"
+        },
+        "B7": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C7": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D7": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E7": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A8": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "ITEM"
+        },
+        "B8": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C8": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "WEIGHT\nkg"
+        },
+        "D8": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "ARM\nmm"
+        },
+        "E8": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "MOMENT\nkg mm"
+        },
+        "A9": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "EMPTY AIRCRAFT"
+        },
+        "B9": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C9": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "D9": {
+            "numFmt": "0.00",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "E9": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "A10": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "PILOT"
+        },
+        "B10": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C10": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "D10": {
+            "numFmt": "0",
+            "font": {
+                "name": "Arial",
+                "size": 10
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "value": {
+                "n": 700
+            }
+        },
+        "E10": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "A11": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "PASSENGER"
+        },
+        "B11": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C11": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "D11": {
+            "numFmt": "0",
+            "font": {
+                "name": "Arial",
+                "size": 10
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "value": {
+                "n": 700
+            }
+        },
+        "E11": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "A12": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "BAGGAGE\nCOMPARTMENT"
+        },
+        "B12": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C12": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "value": {
+                "n": 0
+            }
+        },
+        "D12": {
+            "numFmt": "0",
+            "font": {
+                "name": "Arial",
+                "size": 10
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "value": {
+                "n": 1310
+            }
+        },
+        "E12": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "A13": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "WING LOCKERS"
+        },
+        "B13": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C13": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "value": {
+                "n": 0
+            }
+        },
+        "D13": {
+            "numFmt": "0",
+            "font": {
+                "name": "Arial",
+                "size": 10
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "value": {
+                "n": 600
+            }
+        },
+        "E13": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "A14": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "FUEL IN TANKS"
+        },
+        "B14": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C14": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "D14": {
+            "numFmt": "0",
+            "font": {
+                "name": "Arial",
+                "size": 10
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "value": {
+                "n": 180
+            }
+        },
+        "E14": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "A15": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "TOTAL"
+        },
+        "B15": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C15": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "italic": true
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center"
+            },
+            "value": "Wₜ ="
+        },
+        "D15": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "italic": true
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center"
+            },
+            "value": "C.G. ="
+        },
+        "E15": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "italic": true
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "left",
+                "v": "center"
+            },
+            "value": "Mₜ ="
+        },
+        "A16": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "B16": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C16": {
+            "numFmt": "0.00",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "D16": {
+            "numFmt": "0.##\" mm\"",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "italic": true,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "E16": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "A17": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "medium",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "B17": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 10,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "medium",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C17": {
+            "numFmt": "0.00",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "medium",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            }
+        },
+        "D17": {
+            "numFmt": "0.##\" %mac\"",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "italic": true,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "medium",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            },
+            "formula": true
+        },
+        "E17": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11,
+                "color": "#4472C4"
+            },
+            "fill": null,
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "medium",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center"
+            }
+        },
+        "A18": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "B18": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "C18": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "D18": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "E18": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "A19": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "NOTE:"
+        },
+        "B19": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C19": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D19": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E19": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A20": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Empty weight is including oil, coolant, hydraulic fluid and unusable fuel."
+        },
+        "B20": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C20": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D20": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E20": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A21": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Maximum fuel quantity in wing tanks (114L=82.1kg) is used for most forward C.G. calculation."
+        },
+        "B21": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C21": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D21": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E21": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A22": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Zero fuel quantity in wing tanks is used for most rearward C.G. calculation (in case of total fuel depletion)."
+        },
+        "B22": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C22": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D22": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E22": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A23": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Max. takeoff weight : 600 kg"
+        },
+        "B23": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C23": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D23": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E23": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A24": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Max. weight in baggage compartment : 18 kg"
+        },
+        "B24": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C24": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D24": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E24": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A25": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Max. weight in each wing locker : 10 kg"
+        },
+        "B25": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C25": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D25": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E25": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A26": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Empty weight C.G. range : 427.5 to 442.5 mm  /  28.5 to 29.5 % of MAC"
+        },
+        "B26": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C26": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D26": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E26": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A27": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Operating C.G. range : 420 to 525 mm  /  28 to 35 % of MAC"
+        },
+        "B27": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C27": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D27": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E27": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A28": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "MAC : 1,500 mm"
+        },
+        "B28": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C28": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D28": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "E28": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A29": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "MOMENT (kg mm) = WEIGHT (kg) x ARM (mm)"
+        },
+        "B29": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C29": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D29": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Registration:"
+        },
+        "E29": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#4472C4"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "formula": true
+        },
+        "A30": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "AIRCRAFT C.G. =   Mₜ / Wₜ   (mm)   x   100 / MAC   (%) of  MAC"
+        },
+        "B30": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C30": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D30": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Serial No.:"
+        },
+        "E30": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#4472C4"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "A31": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "B31": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C31": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "D31": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Date:"
+        },
+        "E31": {
+            "numFmt": "dd/mm/yyyy",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#4472C4"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "thin",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "formula": true
+        },
+        "A32": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "B32": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "C32": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "D32": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "medium",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "v": "center",
+                "wrap": true
+            },
+            "value": "By:"
+        },
+        "E32": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 9,
+                "bold": true,
+                "italic": true,
+                "color": "#4472C4"
+            },
+            "fill": "#FFFFFF",
+            "border": {
+                "l": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "r": {
+                    "style": "medium",
+                    "color": "#000000"
+                },
+                "t": {
+                    "style": "thin",
+                    "color": "#000000"
+                },
+                "b": {
+                    "style": "medium",
+                    "color": "#000000"
+                }
+            },
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "formula": true
+        },
+        "A33": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "B33": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "C33": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "D33": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "E33": {
+            "numFmt": "General",
+            "font": {
+                "name": "Carlito",
+                "size": 11
+            },
+            "fill": null,
+            "border": [],
+            "align": {
+                "v": "bottom"
+            }
+        },
+        "A34": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Date: 2018-06-22"
+        },
+        "B34": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "left",
+                "v": "center",
+                "wrap": true
+            }
+        },
+        "C34": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "bold": true,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "6-10"
+        },
+        "D34": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "center",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "EASA approved"
+        },
+        "E34": {
+            "numFmt": "General",
+            "font": {
+                "name": "Arial",
+                "size": 8,
+                "color": "#000000"
+            },
+            "fill": "#FFFFFF",
+            "border": [],
+            "align": {
+                "h": "right",
+                "v": "center",
+                "wrap": true
+            },
+            "value": "Rev. No.: -"
+        }
+    },
+    "drawings": []
+}
