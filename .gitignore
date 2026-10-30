@@ -1,0 +1,11 @@
+# Only public_html/ (minus the demo) is tracked; everything else stays local.
+/.claude/
+/Contexte/
+/DO_NOT_UPLOAD_HERE
+/Navlog maker/
+/Navlog promo/
+/Photos/
+/QNH coaching/
+/brouillons/
+/ffmpeg-*.tar.xz
+/public_html/flyby/
