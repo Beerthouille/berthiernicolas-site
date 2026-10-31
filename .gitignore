@@ -9,3 +9,8 @@
 /brouillons/
 /ffmpeg-*.tar.xz
 /public_html/flyby/
+
+# Secrets: on disk and on the server only, never in git
+/public_html/navlog/_app/config/config.php
+/public_html/calsiepa/_app/config.php
+/public_html/navlog/_app/var/
