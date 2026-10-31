@@ -40,6 +40,14 @@ a { color: inherit; text-underline-offset: 3px; }
 .back { font: 700 1.1rem/1 var(--head); text-decoration: none; }
 .back span { color: var(--accent); }
 .prefs { display: flex; align-items: center; gap: .5rem; }
+/* Téléphone : les boutons du haut tiennent dans la largeur (retour à la ligne en dernier recours) */
+@media (max-width: 480px) {
+  .top .wrap { gap: .4rem; }
+  .top .back { white-space: nowrap; }
+  .prefs { flex-wrap: wrap; justify-content: flex-end; gap: .25rem; }
+  .prefs .top-link, .prefs button.small { padding: .34rem .4rem; font-size: .74rem; white-space: nowrap; }
+  .prefs .theme-toggle { width: 2rem; height: 2rem; }
+}
 .top-link { font-size: .85rem; font-weight: 600; text-decoration: none; padding: .38rem .8rem; border-radius: 999px; border: 1.5px solid var(--accent); color: var(--accent); white-space: nowrap; }
 .top-link:hover { background: var(--accent); color: var(--bg); }
 .theme-toggle { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: inherit; cursor: pointer; padding: 0; }
@@ -560,7 +568,7 @@ button.icon.danger { padding: 0; }   /* × de suppression : reste centré dans s
 .report-line { margin: 1.5rem 0 0; padding: .7rem 1.2rem; border-radius: 14px; background: var(--panel); font-size: .9rem; color: var(--ink-soft); }
 .report-line .link { font-weight: 600; }
 .report-line:not([hidden]) + .time-saved { margin-top: .6rem; }
-body[data-view="start"] .report-line, body[data-view="std"] .report-line { max-width: 860px; margin-inline: auto; box-sizing: border-box; }
+body[data-view="start"] .report-line, body[data-view="back"] .report-line, body[data-view="std"] .report-line { max-width: 860px; margin-inline: auto; box-sizing: border-box; }
 
 /* ----- My flights ----- */
 .flights-top { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
@@ -767,7 +775,7 @@ details.as-list .route { margin-top: .9rem; }
 .is-dark .dl.later::before { color: #E8AE48; }
 .dl-foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 #generateNote:empty { display: none; }
-body[data-view="start"] .time-saved, body[data-view="std"] .time-saved { max-width: 860px; margin-inline: auto; }
+body[data-view="start"] .time-saved, body[data-view="back"] .time-saved, body[data-view="std"] .time-saved { max-width: 860px; margin-inline: auto; }
 .map-slot #mapTitle { display: none; }
 .map-slot .dock-head { justify-content: flex-start; }
 

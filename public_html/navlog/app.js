@@ -924,8 +924,7 @@ function peek(p) {
 function onMapClick(p) {
   peek(p);
   const [dir, kind] = wz.current.split('-');
-  if ($('#wizard').hidden) openWizard('outbound-route', true);   // depuis l'accueil « Welcome back »
-  else if (!(kind === 'route' || kind === 'alternate')) {
+  if (!(kind === 'route' || kind === 'alternate')) {
     goTo(`${dir && state.form[dir] ? dir : 'outbound'}-route`);
   }
   mapPick(activeDir, p);
@@ -2470,7 +2469,7 @@ function showView(view) {
   if (view === 'std') { renderNotamUpload(); loadStdNotam(); }
   $('#accountCard').hidden = view !== 'account';
   $('#wizard').hidden = view !== 'wizard';
-  const side = view === 'wizard' || view === 'back';
+  const side = view === 'wizard';                     // carte et résumé : seulement là où le vol se prépare
   $('.side').hidden = !side;
   $('.app-layout').classList.toggle('single', !side);
   $('#sumBar').classList.toggle('off', view !== 'wizard');
