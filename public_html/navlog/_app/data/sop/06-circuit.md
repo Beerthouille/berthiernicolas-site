@@ -3,27 +3,27 @@ id: circuit
 summary: Take-off callouts, the legs of the circuit with their actions, landing technique, unstable approaches and the go-around.
 
 ## Key facts {#circuit-facts}
-src: Phase 1 TM p.34, p.43, p.56–62
+src: Phase 1 TM p.34, p.43, p.56–59 · P2008 SOP p.36, p.54, p.57–58, p.74 · PS28/P2002 SOP p.38, p.56, p.59–60, p.75
 key: Take-off | rotate at **55 kt**, trim for **60 kt**, right rudder
-key: 40 kt | airspeed alive, engine instruments green, or **STOP**
+key: 40 kt | engine instruments green, or **STOP** ("Airspeed alive" above **30 kt**)
 key: Upwind | runway track to **500 ft** AGL; at **400 ft** AGL flaps UP, fuel pump OFF
 key: Circuit height | **1000 ft** AGL / **4000 ft** at LEBG
 key: Downwind | about **80 kt**
 key: Abeam the threshold | flaps T/O, fuel pump ON, carburettor heat as required
 key: Turn base | at **45°** from the threshold
 key: Final | pitch for speed, power for altitude; full flaps is the standard landing
-key: Go around if | too high or too low, speed **10 kt** higher or **5 kt** lower, centreline deviation
-key: Go-around | full power, initial climb speed, flaps to T/O once climbing
+key: Go around if | too high or too low, speed above **VREF +10 kt** or below **VREF**, sink rate above **500 ft/min**, centreline deviation
+key: Go-around | pitch up and full power together, "Flaps" to T/O, **60 kt**
 
 ## Take-off and callouts
-src: Phase 1 TM p.34, p.43
+src: Phase 1 TM p.34, p.43 · P2008 SOP p.36 · PS28/P2002 SOP p.38
 Line up on the centreline, feet on the floor, steer with the rudder pedals only, and apply power smoothly without delay.
 
 Keep **right rudder** during the whole take-off (the propeller turns to the right).
 | Trigger | You call | Instructor |
 | Take-off RPM | "Take-off power set" | "Set" |
-| Reaching 40 kt | "Airspeed alive" | "Check" |
-| | "Engine instruments green" | "Continue" or "STOP, STOP" |
+| Above 30 kt | "Airspeed alive" | "Check" |
+| Reaching 40 kt | "Engine instruments green" | "Continue" or "STOP, STOP" |
 | At Vr | "55 kt" | "Rotate" |
 | Positive VS, altimeter climbing | "Positive climb" | |
 !> At **40 kt** check the engine instruments: any of them out of limits means **take-off rejected** ("STOP").
@@ -31,8 +31,8 @@ Normal take-off: rotate at **55 kt**, trim for **60 kt**. A common mistake is to
 check: circ-callouts, circ-reject, circ-trim
 
 ## The legs of the circuit
-src: Phase 1 TM p.56–58
-- **Upwind:** climb on the runway track until **500 ft AGL**. At **400 ft AGL**, after a speed check: **flaps UP, fuel pump OFF**. Turn crosswind unless you need to extend (traffic joining).
+src: Phase 1 TM p.56–58 · P2008 SOP p.36 · PS28/P2002 SOP p.38
+- **Upwind:** climb on the runway track until **500 ft AGL**. At **400 ft AGL**, after a speed check: **flaps UP, fuel pump OFF** (the pump may stay ON if you stay in the pattern). Turn crosswind unless you need to extend (traffic joining).
 - **Crosswind:** keep climbing to circuit altitude (**1000 ft AGL / 4000 ft at LEBG**), at 90° to the runway, correcting for the wind.
 - **Downwind:** **1000 ft AGL / 4000 ft**, good separation from the runway, about **80 kt** (lower the nose, reduce power and trim together at level-off). **Abeam the threshold:** reduce speed and configure: **flaps T/O (1st stage), fuel pump ON, carburettor heat as required**. Turn base at **45°** from the threshold.
 - **Base:** reduce power to start the descent, keep 90° to the runway and keep it in sight, correct for the wind.
@@ -48,30 +48,33 @@ Key ingredients for a smooth touchdown: proper speed on final, stable approach, 
 check: circ-balloon, circ-flare-look
 
 ## Unstable approach and go-around
-src: Phase 1 TM p.62
+src: Phase 1 TM p.62 · P2008 SOP p.54, p.57–58, p.74 · PS28/P2002 SOP p.56, p.59–60, p.75
 A go-around must be started when **one or more** of these criteria exist:
 - too **high** on final
 - too **low** on final
-- speed **10 kt higher** than planned
-- speed **5 kt lower** than planned
+- speed above **VREF +10 kt**
+- speed below **VREF** (5 kt lower than the 65 kt approach with full flaps)
+- sink rate above **500 ft/min**
 - excessive **centreline deviation**
 A go-around is also flown when the runway is not suitable for landing (for example, runway occupied).
 ### When anyone calls "Go around"
-1. Apply **full power** without delay
-2. Climb at the **initial climb speed**
-3. Once climbing, retract the flaps to the **T/O position**
+1. Call **"GO AROUND!"**, pitch up and apply **full power** together
+2. Call **"Flaps"** and set the **T/O position** (P2008 T.O., PS28 12°, P2002 15°)
+3. Climb at **60 kt**
+4. At **400 ft AGL** or clear of obstacles, whichever is later: **flaps up**, 65 kt
+> If you were on approach with T/O flaps or flaps 0°, leave the flaps as they are.
 Then call "Going around" when possible.
 check: circ-unstable, circ-unstable-speed, circ-ga-steps
 
 ## Questions
 
-? circ-40kt | choice | Phase 1 TM p.34, p.43
+? circ-40kt | choice | P2008 SOP p.36 · PS28/P2002 SOP p.38
 During the take-off run, what do you check at 40 kt?
-+ Airspeed alive and engine instruments green
++ Engine instruments green
 - Rotation speed
 - Fuel pressure only
 - Flaps position
-= At 40 kt: "Airspeed alive", then a quick check that the engine instruments are green ("Continue"), otherwise reject.
+= "Airspeed alive" comes above 30 kt. At 40 kt: "Engine instruments green", then "Continue", otherwise reject.
 
 ? circ-reject | choice | Phase 1 TM p.43
 At 40 kt one engine instrument is out of limits. What do you do?
@@ -81,14 +84,14 @@ At 40 kt one engine instrument is out of limits. What do you do?
 - Reduce power to half and continue
 = Any instrument out of limits means take-off rejected: "STOP".
 
-? circ-callouts | order | Phase 1 TM p.34
+? circ-callouts | order | Phase 1 TM p.34 · P2008 SOP p.35–36
 Put the take-off callouts in order.
 1. Take-off power set
 2. Airspeed alive
 3. Engine instruments green
 4. 55 kt (rotate)
 5. Positive climb
-= Power set, airspeed alive (40 kt), engine instruments green, 55 kt rotate, positive climb.
+= Power set, airspeed alive (above 30 kt), engine instruments green (40 kt), 55 kt rotate, positive climb.
 
 ? circ-rudder | choice | Phase 1 TM p.34, p.43
 During the take-off run, which rudder do you need, and why?
@@ -181,22 +184,22 @@ Put the legs of the circuit in order after take-off.
 5. Final
 = Upwind, crosswind, downwind, base, final.
 
-? circ-unstable | choice | Phase 1 TM p.62
+? circ-unstable | choice | P2008 SOP p.54, p.74 · PS28/P2002 SOP p.56, p.75 · Phase 1 TM p.62
 Which of these are unstable approach criteria? (select all that apply)
-+ Speed 10 kt higher than planned
-+ Speed 5 kt lower than planned
++ Speed above VREF +10 kt
++ Speed below VREF
 + Excessive centreline deviation
 + Too low on final
-- Speed 5 kt higher than planned
-= High or low on final, speed +10 kt or −5 kt, excessive centreline deviation.
+- Speed at VREF +5 kt
+= High or low on final, speed above VREF +10 kt or below VREF, sink rate above 500 ft/min, excessive centreline deviation.
 
-? circ-unstable-speed | choice | Phase 1 TM p.62
-On final your speed is 6 kt below the planned approach speed. What do you do?
+? circ-unstable-speed | choice | P2008 SOP p.54, p.74 · PS28/P2002 SOP p.56, p.75
+Full flaps, VREF 60 kt. On final your speed drops to 58 kt. What do you do?
 - Continue, it is within 10 kt
-+ Go around: speed more than 5 kt lower is an unstable approach
++ Go around: below VREF is an unstable approach
 - Add flaps
 - Pull up to reduce the descent rate
-= 5 kt lower is the limit: go around.
+= Speed must never be below VREF: go around.
 
 ? circ-high-final | choice | Phase 1 TM p.62
 You are high on final on a long runway. Why should you still go around?
@@ -206,20 +209,21 @@ You are high on final on a long runway. Why should you still go around?
 - Because you will exceed the flap speed
 = Being high may seem solvable on a long runway, but it can result in a hard landing: go around.
 
-? circ-ga-steps | order | Phase 1 TM p.62
+? circ-ga-steps | order | P2008 SOP p.57–58 · PS28/P2002 SOP p.59–60
 Someone calls "Go around". Put the actions in order.
-1. Apply full power without delay
-2. Climb at initial climb speed
-3. Once climbing, retract flaps to T/O
-= Full power, climb at initial climb speed, flaps to T/O once climbing. Call "Going around" whenever possible once climbing.
+1. Pitch up and apply full power together
+2. "Flaps": set T/O flaps
+3. Climb at 60 kt
+4. At 400 ft AGL or clear of obstacles: flaps up
+= Power and pitch together, T/O flaps, 60 kt, then flaps up at 400 ft AGL or clear of obstacles, whichever is later. Call "Going around" whenever possible once climbing.
 
-? circ-ga-flaps | choice | Phase 1 TM p.62
-During a go-around, when do you retract the flaps, and to which position?
+? circ-ga-flaps | choice | P2008 SOP p.57 · PS28/P2002 SOP p.59
+During a go-around from full flaps, when do you first move the flaps, and to which position?
 - Immediately, flaps up
-+ Once climbing, to the T/O position
-- At 400 ft AGL, flaps up
++ On the "Flaps" call, as soon as power and pitch are set, to the T/O position
+- At 400 ft AGL, directly to flaps up
 - Leave them at full until downwind
-= Once climbing, flaps to the T/O position.
+= On the "Flaps" call, to T/O: P2008 T.O., PS28 12°, P2002 15°.
 
 ? circ-ga-runway | choice | Phase 1 TM p.62
 Apart from an unstable approach, when must you go around?

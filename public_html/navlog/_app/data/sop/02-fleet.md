@@ -3,7 +3,7 @@ id: fleet
 summary: Speeds, fuel, masses, limits and engine checks of the three school aircraft.
 
 ## Key facts {#fleet-facts}
-src: SoP2026 A4–M11, B4–C7, J4–J7, K21–M23, A225–J235 · Phase 1 TM p.24 · Phase 2 TM p.38
+src: P2008 SOP p.8, p.30, p.32, p.39, p.46 · PS28/P2002 SOP p.7, p.32, p.34, p.41, p.48 · Phase 1 TM p.24, p.31 · Phase 2 TM p.38 · SoP2026 (usable fuel, PS28 Va)
 key: Take-off, all three types | Vr **55** · Vx **60** · Vy **65** kt
 key: Approach, all three types | flaps 0° **70** · flaps T/O **65** · flaps full **60** kt
 key: Va (manoeuvring) | PS28 **88** · P2008 **98** · P2002 **96** kt
@@ -11,7 +11,7 @@ key: Best glide | PS28 **60** · P2008 **71** · P2002 **69** kt
 key: Taxi | **20** kt GS
 key: Usable fuel | PS28 **114 L** · P2008 **124 L** · P2002 **100 L**
 key: Nav log fuel flows | cruise **18** · climb **23** · descent **12** L/h
-key: Solo crosswind | PS28 **10 kt** · P2008 **10 kt** · P2002 **12 kt**
+key: Solo crosswind | PS28 **10 kt** · P2008 **10 kt** · P2002 **10 kt, gusts 15 kt**
 key: Solo minima | visibility **7000 m**, ceiling **2500 ft**; no flight at 35 °C or more
 key: Minimum oil temperature | PS28 **80 °C** · P2008 and P2002 **75 °C**
 
@@ -25,7 +25,7 @@ The school flies three single-engine piston types. The ICAO type designator is t
 check: fleet-type-p2008, fleet-type-ps28
 
 ## Speeds
-src: SoP2026 A4–M7, L9–M11
+src: P2008 SOP p.39, p.46, p.51, p.54 · PS28/P2002 SOP p.41, p.48, p.53, p.56 · SoP2026 K5–K7, M5 (stall speeds, PS28 Va)
 | Speed (kt) | PS28 | P2008 | P2002 |
 | Vr (rotation) | 55 | 55 | 55 |
 | Vx (initial climb) | 60 | 60 | 60 |
@@ -38,6 +38,7 @@ src: SoP2026 A4–M7, L9–M11
 | Best glide | 60 | 71 | 69 |
 | Taxi | 20 GS | 20 GS | 20 GS |
 > The take-off and approach speeds are the same on the three types: 55 / 60 / 65 to take off, 70 / 65 / 60 on approach. Va and the best glide speed differ.
+> With full flaps, **VREF is 60 kt**: fly the approach at **65 kt** (VREF +5) and reach VREF passing the threshold.
 check: fleet-vr, fleet-va-p2008, fleet-glide-p2002
 
 ## Fuel, mass and endurance
@@ -56,12 +57,12 @@ Fuel is calculated in **litres**, mass and balance in **kilograms**.
 check: fleet-tank-p2008, fleet-mtow-ps28, fleet-plan-ff
 
 ## Wind limits and weather minima
-src: Phase 1 TM p.24, p.56 · SoP2026 J4–J7, K21–M23
+src: P2008 SOP p.8 · PS28/P2002 SOP p.7 · Phase 1 TM p.24, p.56
 ### Wind
 | Max crosswind | FI (dual) | Solo |
 | PS28 Cruiser | 12 kt | 10 kt |
 | P2008 | 15 kt | 10 kt |
-| P2002 | 18 kt, gusts 20 kt | 12 kt |
+| P2002 | 18 kt, gusts 20 kt | 10 kt, gusts 15 kt |
 Maximum headwind: **PS28 Cruiser 24 kt dual / 20 kt solo**; no headwind limit for the P2008 and P2002.
 
 For phase 1 operations with the P2008, a maximum headwind component of **30 kt** is recommended.
@@ -74,28 +75,30 @@ For phase 1 operations with the P2008, a maximum headwind component of **30 kt**
 check: fleet-xw-solo-p2002, fleet-headwind, fleet-min-ceil
 
 ## Before flight: walk-around and engine {#fleet-engine-and-walk-around-checks}
-src: SoP2026 A225–J235
-- **Oil level:** open the engine cowling and check with the dipstick. Sometimes you need to turn the propeller until you hear a crank.
+src: P2008 SOP p.18, p.21, p.26–27, p.32 · PS28/P2002 SOP p.19, p.21, p.28, p.34 · SoP2026 A229, D231–F234 (stain, brakes)
+- **Oil level:** with the ignition and battery master OFF, turn the propeller by hand in the direction of engine rotation until air returns to the oil tank (a **murmur**), continue a second time, then check the dipstick. On the P2002 you can instead let the engine idle for 1 minute.
 - A stain on the floor under the engine is **oil**: fuel evaporates.
-- **Drain the fuel tanks:** on the first flight of the day, after refuelling, when the aircraft has not flown for a long time, and after rain.
-- **Minimum oil temperature before take-off:** PS28 **80 °C**, P2008 and P2002 **75 °C**. Warm up at **1000–1200 RPM**.
-- Equipment: all three types have **hydraulic disc brakes**. Radios: **1** in the PS28, **2** in the P2008 and P2002.
+- **Drain the fuel tanks and fuel selector:** the first step of the safety cockpit. Move the aircraft as little as possible, as water stays at the lowest point of the tank.
+- **Minimum oil temperature before take-off:** PS28 **80 °C**, P2008 and P2002 **75 °C**.
+- **Warm-up:** PS28 **2000 RPM** for about 2 minutes, then **2500 RPM** until the oil reaches **50 °C**. P2008 and P2002 **1000–1200 RPM**.
+- Equipment: all three types have **hydraulic disc brakes**. Radios: **2** in the P2002; the P2008 has a second radio only if it is installed.
 check: fleet-oil-ps28, fleet-drain, fleet-stain
 
 ## Taxiing
-src: Phase 1 TM p.33 · SoP2026 L4–L7
+src: P2008 SOP p.30 · PS28/P2002 SOP p.32 · Phase 1 TM p.33
 - The **P2008 and Cruiser** steer with **differential braking**; the **P2002** mainly with the **rudder pedals**.
-- Avoid taxiing above 1000 RPM while braking, and reduce to idle when turning.
+- Taxi power: **PS28 2000–2500 RPM**, **P2008 and P2002 1000 RPM**. Avoid high power and brakes at the same time; idle helps the aircraft turn.
 - Taxi speed: **20 kt** ground speed.
-check: fleet-steer, fleet-taxi-speed
+check: fleet-steer, fleet-taxi-speed, fleet-taxi-ps28
 
 ## Carburettor heat
-src: SoP2026 E243–J247 · Phase 1 TM p.58–59
+src: P2008 SOP p.41–42 · PS28/P2002 SOP p.43–44 · Phase 1 TM p.58–59
 Carburettor heat **must be used** in cruise and in a prolonged descent whenever carburettor icing can be expected:
-- OAT **below +15 °C and above −5 °C** with **visible moisture**, or
-- RPM **below 2000** (Tecnam fleet) / **below 4500** (Cruiser fleet).
+- OAT **below +15 °C** with **visible moisture**, and
+- **below 3000 ft density altitude:** only with RPM **below 2000** (Tecnam fleet) / **below 4500** (Cruiser fleet);
+- **above 3000 ft density altitude:** at **any RPM**. The SOPs list LEBG in this group.
 In the circuit it is set **as required** abeam the threshold and must be turned **OFF on short final**.
-check: fleet-carb, fleet-carb-final
+check: fleet-carb, fleet-carb-high, fleet-carb-final
 
 ## Questions
 
@@ -145,13 +148,13 @@ What is the climb speed after take-off (Vy) of the school aircraft?
 - 75 kt
 = Vy 65 kt.
 
-? fleet-app-full | choice | SoP2026 I4–I7
-What is the approach speed with full flaps?
+? fleet-app-full | choice | P2008 SOP p.51, p.54 · PS28/P2002 SOP p.53, p.56
+What is the speed with full flaps on final (VREF)?
 + 60 kt
 - 65 kt
 - 70 kt
 - 55 kt
-= Flaps full 60 kt, flaps T/O 65 kt, flaps 0° 70 kt.
+= Flaps full 60 kt (VREF), flaps T/O 65 kt, flaps 0° 70 kt. The approach is flown at 65 kt, and you reach VREF passing the threshold.
 
 ? fleet-app-0 | choice | SoP2026 G4–G7
 What is the approach speed with flaps 0°?
@@ -317,13 +320,13 @@ What is your maximum crosswind solo in the P2008?
 - 18 kt
 = Solo 10 kt in the P2008 (15 kt dual).
 
-? fleet-xw-solo-p2002 | choice | Phase 1 TM p.24 · SoP2026 J7
+? fleet-xw-solo-p2002 | choice | PS28/P2002 SOP p.7
 What is your maximum crosswind solo in the P2002?
-- 10 kt
-+ 12 kt
++ 10 kt, gusts 15 kt
+- 12 kt
 - 15 kt
-- 18 kt
-= Solo 12 kt in the P2002 (18 kt, gusts 20 kt, dual).
+- 18 kt, gusts 20 kt
+= Solo 10 kt, gusting 15 kt in the P2002 (18 kt, gusting 20 kt, dual).
 
 ? fleet-xw-dual-p2002 | choice | Phase 1 TM p.24 · SoP2026 J7
 What is the maximum crosswind with an instructor in the P2002?
@@ -413,21 +416,29 @@ What minimum oil temperature does the SOP give for the P2008 and P2002?
 - 85 °C
 = Tecnam fleet: 75 °C.
 
-? fleet-warmup | choice | SoP2026 D226
-At what RPM do you warm up the engine?
+? fleet-warmup | choice | P2008 SOP p.26 · PS28/P2002 SOP p.28
+At what RPM do you warm up the engine of a P2008 or P2002?
 - Idle
 + 1000–1200 RPM
 - 1500–1800 RPM
 - 2000 RPM
-= 1000–1200 RPM.
+= 1000–1200 RPM on the Tecnams. The PS28 is different: 2000 RPM, then 2500 RPM.
 
-? fleet-oil-check | choice | SoP2026 D227–D228
+? fleet-warmup-ps28 | choice | PS28/P2002 SOP p.28
+How do you warm up the PS28 engine?
++ 2000 RPM for about 2 minutes, then 2500 RPM until the oil reaches 50 °C
+- 1000–1200 RPM until the oil reaches 80 °C
+- Idle until the oil reaches 50 °C
+- 2500 RPM for 2 minutes, then idle
+= 2000 RPM for about 2 minutes, then 2500 RPM until the oil reaches 50 °C.
+
+? fleet-oil-check | choice | P2008 SOP p.21 · PS28/P2002 SOP p.21
 How do you check the oil level?
 + Open the engine cowling and check with the dipstick
 - Read the oil quantity gauge in the cockpit
 - Look through the inspection window of the tank
 - Ask maintenance, it is not part of the walk-around
-= Open the cowling and use the dipstick; sometimes you must turn the propeller until you hear a crank.
+= Ignition and battery master OFF, turn the propeller by hand until you hear a murmur from the oil tank, continue a second time, then read the dipstick.
 
 ? fleet-stain | choice | SoP2026 A229
 During the walk-around you find a stain on the floor under the engine. What is it most likely?
@@ -437,14 +448,13 @@ During the walk-around you find a stain on the floor under the engine. What is i
 - Water from the drain
 = A stain that stays is oil: fuel evaporates.
 
-? fleet-drain | choice | SoP2026 A231–B235
-When must you drain the fuel tanks? (select all that apply)
-+ On the first flight of the day
-+ After refuelling
-+ After rain
-+ When the aircraft has not flown for a long time
-- After every touch-and-go
-= First flight of the day, after refuelling, after a long time without flying, and after rain.
+? fleet-drain | choice | P2008 SOP p.18 · PS28/P2002 SOP p.19
+What is the first step of the safety cockpit?
++ Draining the fuel tanks and fuel selector
+- Checking the lights
+- Starting the engine
+- Reading the METAR
+= Draining comes first. Move the aircraft as little as possible, as water stays at the lowest point of the tank.
 
 ? fleet-brakes | choice | SoP2026 D231–F234
 What type of brakes do the three school aircraft have?
@@ -454,37 +464,53 @@ What type of brakes do the three school aircraft have?
 - No brakes on the nosewheel, differential braking only
 = All three: hydraulic disc brakes.
 
-? fleet-radios | choice | SoP2026 H231–J234
-Which aircraft has only one radio?
-+ The PS28 Cruiser
-- The P2008
-- The P2002
-- None, they all have two
-= PS28: 1 radio; P2008 and P2002: 2.
+? fleet-radios | choice | PS28/P2002 SOP p.28 · P2008 SOP p.26–27
+Which aircraft has two radios, according to its SOP?
+- The PS28 Cruiser
+- The P2008, always
++ The P2002
+- None of them
+= The P2002 has two radios. On the P2008 the second radio applies only if it is installed.
 
-? fleet-steer | choice | Phase 1 TM p.33
+? fleet-steer | choice | Phase 1 TM p.33 · PS28/P2002 SOP p.32
 How do you steer the P2002 on the ground?
 - Differential braking only
-+ Mainly with the rudder pedals
++ Mainly with the rudder pedals (nosewheel steering)
 - With the nosewheel tiller
 - With the ailerons
 = The P2002 steers mainly with the rudder pedals; the P2008 and the Cruiser with differential braking.
 
-? fleet-carb | choice | SoP2026 E243–J246
-In cruise, when must you use carburettor heat?
+? fleet-taxi-ps28 | choice | PS28/P2002 SOP p.32
+What engine RPM should you not exceed when taxiing the PS28?
+- 1000 RPM
+- 1500 RPM
++ 2000–2500 RPM
+- 4000 RPM
+= PS28 2000–2500 RPM. The P2008 and P2002 use 1000 RPM.
+
+? fleet-carb | choice | P2008 SOP p.41 · PS28/P2002 SOP p.43
+In cruise, in which conditions can carburettor icing be expected?
 - Only when the RPM drops
-+ When OAT is below +15 °C and above −5 °C with visible moisture
++ OAT below +15 °C with visible moisture
 - Only below 0 °C
 - Never in cruise, only in descent
-= OAT between −5 °C and +15 °C with visible moisture (or RPM below 2000 Tecnam / 4500 Cruiser).
+= OAT below +15 °C with visible moisture. Below 3000 ft density altitude this applies with low RPM; above 3000 ft, at any RPM.
 
-? fleet-carb-rpm | choice | SoP2026 E247
-Below which RPM must carburettor heat be used on the Tecnam fleet?
+? fleet-carb-rpm | choice | P2008 SOP p.42 · PS28/P2002 SOP p.44
+Below 3000 ft density altitude, with OAT below +15 °C and visible moisture, below which RPM do you use carburettor heat on the Tecnam fleet?
 - 1500
 + 2000
 - 2500
 - 4500
 = Below 2000 RPM on the Tecnams, below 4500 RPM on the Cruiser fleet.
+
+? fleet-carb-high | choice | P2008 SOP p.42 · PS28/P2002 SOP p.44
+Above 3000 ft density altitude, with OAT below +15 °C and visible moisture, when do you use carburettor heat in cruise and prolonged descents?
++ At any RPM
+- Only below 2000 RPM on the Tecnams
+- Only below 4500 RPM on the Cruiser
+- Never
+= Above 3000 ft density altitude: within all the RPM range. The SOPs list LEBG in this group.
 
 ? fleet-carb-final | choice | Phase 1 TM p.59
 If carburettor heat was ON in the circuit, when do you turn it OFF?

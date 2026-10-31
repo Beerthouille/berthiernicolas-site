@@ -48,8 +48,8 @@ src: Phase 1 TM p.44, p.48–52
 check: train-turns, train-steep-alt, train-slow-buffet
 
 ## Arrival briefing
-src: Phase 1 TM p.54
-After the visual reporting point, brief:
+src: Phase 3 TM p.27–28 · P2008 SOP p.45 · PS28/P2002 SOP p.47 · Phase 1 TM p.54
+Before descending towards the aerodrome, and before reaching the first visual reporting point, brief:
 1. Visual entry point
 2. Routing and altitudes
 3. Runway and circuit in use

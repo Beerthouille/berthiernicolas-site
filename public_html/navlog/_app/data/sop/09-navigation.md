@@ -11,8 +11,8 @@ key: TAS | **90** kt at sea level · **75** climb · **85** descent; **+2 kt per
 key: Climb and descent | **500 ft/min**
 key: Standard legs | departure **20 min** · arrival **15 min**
 key: Fuel flows | cruise **18** · climb **23** · descent **12** L/h
-key: Contingency | the greater of **5 %** of the trip fuel and **5 minutes** of cruise fuel
-key: Final reserve | **45 min** holding at 1500 ft, about **15 L**
+key: Contingency | **5 %** of the trip fuel
+key: Final reserve | **45 min** holding at 1500 ft
 key: At every point | 5Ts: **Turn – Time – Talk – Throttle – Tanks**
 
 ## What the navigation log contains
@@ -48,17 +48,17 @@ src: Phase 2 TM p.22–35
 check: nav-toc, nav-xwind, nav-2min
 
 ## Fuel
-src: Phase 2 TM p.38–40 · school fuel policy (Navlog Maker)
+src: Phase 2 TM p.38–40 · P2008 SOP p.12 · PS28/P2002 SOP p.13
 General rule (check the POH): **cruise 18 L/h** (0.3 L/min), **climb 23 L/h** (0.4 L/min), **descent 12 L/h** (0.2 L/min). The fuel on board is calculated for:
 1. **Taxi**
 2. **Trip**: climb, cruise and descent (total of every leg)
 3. **Alternate**: to proceed to the alternate aerodrome
-4. **Contingency**: the greater of **5 % of the trip fuel** and **5 minutes of cruise fuel**
-5. **Final reserve**: **45 min holding at 1500 ft** above the alternate (or the destination if no alternate is required), ISA: about **15 L** (45 min at 20 L/h, the round figure used for mental maths)
+4. **Contingency**: **5 % of the trip fuel**
+5. **Final reserve**: **45 min holding at 1500 ft** above the alternate (or the destination if no alternate is required), ISA
 6. **Extra**: if the PIC decides to carry more
-> These are the values Navlog Maker uses.
+> Navlog Maker adds its own margins: at least **5 minutes** of cruise fuel as contingency and a fixed **15 L** final reserve.
 Both the map and the nav log include the route to the **alternate**.
-check: nav-fuel-order, nav-contingency, nav-reserve-litres
+check: nav-fuel-order, nav-contingency
 
 ## Choosing good references
 src: Phase 2 TM p.50–51
@@ -263,19 +263,13 @@ Put the fuel components in the usual order of the fuel calculation.
 6. Extra
 = Taxi, trip, alternate, contingency, final reserve, extra.
 
-? nav-contingency | choice | Phase 2 TM p.39 · school fuel policy
+? nav-contingency | choice | Phase 2 TM p.39 · P2008 SOP p.12 · PS28/P2002 SOP p.13
 What is the contingency fuel?
-+ The greater of 5 % of the trip fuel and 5 minutes of cruise fuel
-- 5 % of the trip fuel, whatever the flight
++ 5 % of the trip fuel
+- 5 minutes of cruise fuel
 - 10 % of the trip fuel
 - 15 minutes of cruise
-= The greater of 5 % of the trip fuel and 5 min of cruise fuel. On a short flight, 5 min of cruise is more than 5 % of the trip.
-
-? nav-reserve-litres | number | Phase 2 TM p.39 · school fuel policy
-How many litres is the final reserve (45 min at the 20 L/h figure used for mental maths)?
-answer: 15
-unit: L
-= 45 min at 20 L/h = 15 L.
+= 5 % of the trip fuel.
 
 ? nav-final-reserve | choice | Phase 2 TM p.39
 How is the final reserve defined?
@@ -283,7 +277,7 @@ How is the final reserve defined?
 - 30 min at cruise power
 - 10 % of the trip fuel
 - 20 L whatever the aircraft
-= 45 min holding at 1500 ft above the alternate aerodrome, or the destination if no alternate is required, in ISA: about 15 L.
+= 45 min holding at 1500 ft above the alternate aerodrome, or the destination if no alternate is required, in ISA.
 
 ? nav-alt-route | choice | Phase 2 TM p.40
 Must the route to the alternate be on the map and the nav log?

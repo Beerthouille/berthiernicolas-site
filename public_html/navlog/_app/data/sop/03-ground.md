@@ -11,7 +11,7 @@ key: Ground check from the apron | at the holding point, into the wind if more t
 key: Stand 7 | **refuelling only**
 key: Stand 13 | **firefighters**
 key: Multi-engine priority | stands **4, 5, 6 and 12**
-key: Taxi | lights ON, centreline, **1000 RPM**
+key: Taxi | lights ON, centreline, P2008 and P2002 **1000 RPM**, PS28 **2000–2500 RPM**
 key: B occupied after landing | RWY 22: vacate via **A** · RWY 04: backtrack, vacate via **A**
 key: Hot spot HS1 | where **TWY C** meets the runway
 
@@ -54,13 +54,13 @@ src: SoP2026 H88–J97, apron map, hangar map · LEBG Airport Briefing p.7–10
 check: ground-hp-22, ground-gnd-check-wind, ground-hp-b-max
 
 ## Taxiing
-src: Phase 1 TM p.33, p.40 · Phase 3 TM p.20
-- Taxi lights **ON**, on the **taxiway centreline**, at **1000 RPM** whenever possible.
+src: P2008 SOP p.30 · PS28/P2002 SOP p.32 · Phase 1 TM p.33, p.40 · Phase 3 TM p.20
+- Taxi lights **ON**, on the **taxiway centreline**. Power: P2008 and P2002 **1000 RPM**, PS28 **2000–2500 RPM**.
 - Before moving, check that the taxiway is clear in front and on the side you will first turn to, with the callout **"Clear in front / right / left"**.
 - Test the brakes as soon as the aircraft starts moving: first the student, then the instructor.
 - Keep the aerodrome chart in front of you. Golden rule: **whenever you taxi, the taxi chart is in sight**.
 - Aircraft **joining the apron** have the right of way over those **leaving** it.
-- Avoid more than 1000 RPM while braking; reduce to idle when turning.
+- Avoid high power and brakes at the same time; idle helps the aircraft turn.
 check: ground-taxi-rpm, ground-right-of-way, ground-golden-taxi
 
 ## Vacating the runway
@@ -235,13 +235,13 @@ You only move an aircraft on the ground (not going to fly). Which identification
 - No call is needed
 = Not going to fly: use the registration.
 
-? ground-taxi-rpm | choice | Phase 1 TM p.40
-At what RPM should you taxi whenever possible?
+? ground-taxi-rpm | choice | Phase 1 TM p.40 · P2008 SOP p.30 · PS28/P2002 SOP p.32
+At what RPM should you taxi a P2008 or P2002?
 - Idle
 + 1000 RPM
 - 1200 RPM
 - 1500 RPM
-= 1000 RPM, taxi lights on, on the centreline.
+= 1000 RPM, taxi lights on, on the centreline. The PS28 uses 2000–2500 RPM.
 
 ? ground-taxi-lights | choice | Phase 1 TM p.40
 Which light must be ON while taxiing?

@@ -75,7 +75,7 @@ check: proc-low-when, proc-low-points, proc-low-dep
 ## Communications failure
 src: LEBG Airport Briefing p.24 · Phase 1 TM p.78 · SoP2026 A220–K221
 With a communications failure:
-1. Come back to the field via a **visual reporting point (N, W, S or E)**.
+1. Come back to the field via a **visual reporting point (N, W, S or E)**, at **1000 ft AGL maximum**.
 2. Hold **north or south of the runway, on your side, without crossing it**, keeping clear of the aerodrome traffic.
 3. The circuit is flown at **3500 ft AMSL**.
 4. **During AFIS hours:** expect the **light signals** from the tower and follow them. You may also call the AFIS office by telephone.

@@ -64,23 +64,24 @@ src: Phase 1 TM p.67 · SoP2026 A292–C300
 check: emer-secure-order, emer-anc
 
 ## Engine failure in flight
-src: Phase 1 TM p.67 · Phase 2 TM p.44
+src: P2008 SOP p.71 · PS28/P2002 SOP p.72 · Phase 1 TM p.67 · Phase 2 TM p.44
 1. Set **best glide speed** (aircraft specific)
 2. **Trim** for best glide
-3. Attempt a **restart**: fuel selector — switch tanks; fuel pump — ON; carburettor heat — ON as required; magnetos — START if required
+3. Select a **suitable field** for a forced landing
+4. Attempt a **restart**: fuel pump — ON; fuel selector — change tank; carburettor heat — ON; magnetos — BOTH (START if the propeller stopped)
 - If the engine starts: proceed back to the field.
-- If it does not: look for a suitable field and land; **secure the engine** before landing.
+- If it does not: **secure the engine** and land on the chosen field.
 check: emer-ef-first, emer-restart
 
 ## Fires and electrical failures
-src: Phase 1 TM p.68–71 · Phase 2 TM p.45–47
+src: P2008 SOP p.22 · PS28/P2002 SOP p.23 · Phase 1 TM p.68–71 · Phase 2 TM p.45–47
 ### Engine fire during start
 1. Fuel selector — OFF
-2. Throttle — FULL FORWARD
-3. Fuel pump — OFF
-4. Magnetos — OFF
-5. Battery & generator — OFF
-6. Evacuate
+2. Throttle — MAX
+3. Ignition — OFF
+4. Battery & generator — OFF
+5. Evacuate
+6. Extinguish the fire yourself, or call the fire brigade if you cannot
 ### Engine fire in flight
 1. Cabin heat — OFF
 2. Fuel selector — OFF
@@ -219,39 +220,39 @@ What is the key rule in any emergency?
 - Checklist, Communicate, Aviate
 = Aviate, Navigate, Communicate.
 
-? emer-ef-first | choice | Phase 1 TM p.67
+? emer-ef-first | choice | P2008 SOP p.71 · PS28/P2002 SOP p.72
 Engine failure in cruise. What is your first action?
 + Set the best glide speed
 - Call Mayday
 - Switch tanks
 - Select a field
-= First the best glide speed and trim for it; then restart attempt, then field.
+= First the best glide speed and trim for it; then choose a field, then attempt a restart.
 
-? emer-restart | choice | Phase 1 TM p.67
+? emer-restart | choice | P2008 SOP p.71 · PS28/P2002 SOP p.72
 Which items are part of the restart attempt? (select all that apply)
-+ Fuel selector: switch tanks
 + Fuel pump: ON
-+ Carburettor heat: ON as required
-+ Magnetos: START if required
++ Fuel selector: change tank
++ Carburettor heat: ON
++ Magnetos: BOTH (START if the propeller stopped)
 - Battery: OFF
-= Switch tanks, fuel pump on, carb heat as required, magnetos start if required.
+= Fuel pump on, change tank, carburettor heat on, magnetos both, start if the propeller stopped.
 
-? emer-ef-order | order | Phase 1 TM p.67
+? emer-ef-order | order | P2008 SOP p.71 · PS28/P2002 SOP p.72
 Engine failure in flight. Put the steps in order.
 1. Set best glide speed
 2. Trim for best glide
-3. Attempt a restart
-4. If no restart, select a suitable field
-5. Secure the engine before landing
-= Glide speed, trim, restart, field, secure the engine.
+3. Select a suitable field
+4. Attempt a restart
+5. If no restart, secure the engine
+= Glide speed, trim, field, restart, secure the engine.
 
-? emer-fire-start | choice | Phase 1 TM p.68
+? emer-fire-start | choice | P2008 SOP p.22 · PS28/P2002 SOP p.23
 Engine fire during start. What do you do with the throttle?
 - Idle
-+ Full forward
++ Full forward (MAX)
 - Half
 - Leave it as it is
-= Fuel selector off, throttle full forward (to burn the fuel in the engine), fuel pump off, magnetos off, BAT & GEN off, evacuate.
+= Fuel selector off, throttle max, ignition off, BAT & GEN off, evacuate, then extinguish or call the fire brigade.
 
 ? emer-fire-start-first | choice | Phase 1 TM p.68
 What is the first item of the engine fire during start procedure?

@@ -64,7 +64,6 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const view = () => $('#view');
 const topicById = (id) => S.topics.find((t) => t.id === id);
 const allQuestions = () => S.topics.flatMap((t) => t.questions);
-const icon = (path) => h('span', { class: 'ico', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>` });
 // Pictos dessinés à la main (trait, 24 × 24) : chapitres, sections, blocs
 const ICONS = {
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/>',
@@ -136,21 +135,6 @@ const glyph = (name, cls = 'gl') => h('span', { class: cls, 'aria-hidden': 'true
   html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.book}</svg>` });
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ----- Thème (même réglage que le reste du site) : celui de l'appareil, le bouton ne vaut que pour l'onglet -----
-const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-function applyTheme() {
-  const t = document.documentElement.dataset.theme;
-  const dark = t ? t === 'dark' : darkQuery.matches;
-  document.documentElement.classList.toggle('is-dark', dark);
-}
-$('.theme-toggle').addEventListener('click', () => {
-  const next = document.documentElement.classList.contains('is-dark') ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  try { sessionStorage.setItem('nb-theme', next); } catch (e) { /* rien */ }
-  applyTheme();
-});
-darkQuery.addEventListener('change', applyTheme);
-applyTheme();
 $('#release').textContent = `SOP Trainer ${RELEASE['X-Navlog-Release']}`;
 
 // ----- Serveur -----
@@ -467,7 +451,6 @@ function route() {
   clearInterval(S.timer);
   if (S.cleanup) { S.cleanup(); S.cleanup = null; }       // sommaire suivi au défilement d'un chapitre
   document.body.dataset.view = page === 'study' && arg ? 'chapter' : (page || 'home');
-  document.body.style.removeProperty('--page-photo');
   topHeight();
   view().replaceChildren();
   if (S.preview && !(page === 'exam' && arg === 'run') && page !== 'practice') {
@@ -606,44 +589,112 @@ function stats() {
 // ----- Accueil -----
 function renderHome() {
   const st = stats();
-  const nextChapter = S.topics.find((t) => !S.progress.read[t.id]) || S.topics[0];
-  const best = st.exams.length ? Math.max(...st.exams.map((e) => e.score)) : null;
-  const passes = st.exams.filter((e) => e.pass).length;
-  // Photo de chaque carte (Wikimedia Commons, domaine public : FAA, M9matr0902, Adrian Pingstone)
-  const HOME_PHOTO = { Study: ['study', '50% 40%'], Practice: ['practice', '50% 55%'], 'Exam mode': ['exam', '50% 45%'] };
-  const card = (ico, title, big, sub, bar, button) => h('article', { class: 'card home-card' },
-    HOME_PHOTO[title] ? h('span', { class: 'hc-photo', 'aria-hidden': 'true', style: `--photo:url("img/home-${HOME_PHOTO[title][0]}.jpg");--pos:${HOME_PHOTO[title][1]}` }) : '',
-    h('h2', {}, icon(ico), title), h('p', { class: 'big', html: big }), h('p', { class: 'muted grow', text: sub }), bar, button);
-  const progressBar = (x, ok) => { const b = h('div', { class: `bar${ok ? ' ok' : ''}` }, h('span')); requestAnimationFrame(() => { b.firstChild.style.width = `${pct(x)}%`; }); return b; };
+  const next = S.topics.find((t) => !S.progress.read[t.id]);
+  const scored = st.byTopic.filter((x) => x.n >= 3).sort((a, b) => b.rate - a.rate);
+  const best = scored[0];
+  const worst = scored.length > 1 ? scored[scored.length - 1] : null;
+  const focus = next || worst?.t || S.topics[0];
+  const fs = chapterStats(focus);
+  const started = st.read > 0 || st.answered > 0;
+  const minutes = S.topics.reduce((a, t) => a + readMinutes(t), 0);
+  const left = S.topics.filter((t) => !S.progress.read[t.id]).reduce((a, t) => a + readMinutes(t), 0);
+  const running = S.run && !S.run.done;
 
-  view().append(
-    h('p', { class: 'label accent', text: `LEBG · Student ${S.student}` }),
-    h('h1', { text: 'SOP Trainer' }),
-    h('p', { class: 'intro', text: 'Read the chapters first, then practise by topic. When you feel ready, switch to exam mode: 40 questions, like the exam in class.' }),
-  );
-  if (S.run && !S.run.done) {
-    view().append(h('p', { class: 'gate-msg ok' }, 'You have an exam in progress. ', h('a', { href: '#exam/run', text: 'Resume it' })));
-  }
-  view().append(h('div', { class: 'home-grid' },
-    card(ICONS.book, 'Study', `${st.read}<small> / ${S.topics.length} chapters read</small>`,
-      st.read === S.topics.length ? 'All chapters read. Review them any time.' : `Next: ${nextChapter.title} · about ${readMinutes(nextChapter)} min`,
-      progressBar(st.read / S.topics.length, st.read === S.topics.length),
-      h('a', { class: 'button', href: `#study/${nextChapter.id}`, text: st.read ? 'Continue studying' : 'Start studying' })),
-    card(ICONS.target, 'Practice', st.accuracy === null ? '–' : `${pct(st.accuracy)}%<small> correct</small>`,
-      `${st.answered} of ${st.total} questions answered at least once.`,
-      progressBar(st.total ? st.answered / st.total : 0),
-      h('a', { class: 'button', href: '#practice', text: 'Practise' })),
-    card(ICONS.clock, 'Exam mode', best === null ? '–' : `${best}%<small> best</small>`,
-      st.exams.length ? `${plural(st.exams.length, 'exam')} taken, ${passes} passed (pass mark ${S.exam.pass}%).` : `${S.exam.count} questions, ${S.exam.minutes} minutes, pass mark ${S.exam.pass}%.`,
-      progressBar(best === null ? 0 : best / 100, best !== null && best >= S.exam.pass),
-      h('a', { class: 'button', href: '#exam', text: S.run && !S.run.done ? 'Resume the exam' : 'Start exam mode' })),
-  ));
-  // Points faibles : chapitres avec au moins 3 réponses, du plus faible au plus fort
-  const weak = st.byTopic.filter((x) => x.n >= 3).sort((a, b) => a.rate - b.rate).slice(0, 5);
-  const list = weak.length ? h('ul', { class: 'weak-list' }, weak.map((x) => h('li', {},
-    h('a', { href: `#study/${x.t.id}`, text: x.t.title }), progressBar(x.rate, x.rate >= S.exam.pass / 100), h('span', { class: 'pct', text: `${pct(x.rate)}%` }))))
-    : h('p', { class: 'empty', text: 'Answer a few questions in each chapter to see your weak spots here.' });
-  view().append(h('section', { class: 'card' }, h('h2', {}, icon(ICONS.chart), 'Your weakest topics'), list));
+  const finding = [
+    worst && worst.rate < S.exam.pass / 100 ? `${worst.t.title} is your weakest chapter at ${pct(worst.rate)}%.` : '',
+    next ? `${started ? 'Next up' : 'Start with'}: ${next.title}, about ${readMinutes(next)} min.` : 'All chapters read: keep practising until exam mode feels easy.',
+  ].filter(Boolean).join(' ');
+  view().append(h('header', { class: 'dash-head' },
+    h('div', {}, h('h1', { text: 'Your progress' }), h('p', { text: finding })),
+    h('p', { class: 'dash-scope', text: `LEBG · Student ${S.student}` })));
+  if (running) view().append(h('p', { class: 'gate-msg ok' }, 'You have an exam in progress. ', h('a', { href: '#exam/run', text: 'Resume it' })));
+
+  // Prochain chapitre : le geste le plus fréquent, à un clic
+  const nextCard = h('aside', { class: 'dash-next' },
+    h('div', { class: 'next-inner' },
+      h('h2', { text: next ? 'Up next' : 'Review next' }),
+      ring(fs.total ? fs.answered / fs.total : 0, 150, 7, h('span', { class: 'ring-big' }, h('b', { text: readMinutes(focus) }), h('small', { text: 'min' }))),
+      h('p', { class: 'next-title', text: focus.title }),
+      h('p', { class: 'next-sub', text: `${fs.answered} of ${fs.total} questions answered` }),
+      h('a', { class: 'button', href: `#study/${focus.id}`, text: next ? (started ? 'Continue studying' : 'Start studying') : 'Review it' })),
+    h('a', { class: 'pill', href: '#practice', text: 'Practice' }),
+    h('a', { class: 'pill', href: '#glossary', text: 'Glossary' }));
+
+  // Parcours : un point de route par chapitre, trait plein jusqu'au prochain chapitre (déjà « volé »), pointillé ensuite
+  const ROW = 64;
+  const OFFSET = [22, 16, 12, 22, 14, 18];
+  const xOf = (i) => (i % 2 ? 1 : -1) * OFFSET[i % OFFSET.length];
+  const yOf = (i) => ROW * i + ROW / 2;
+  const leg = (from, to) => { let d = `M${xOf(from)} ${yOf(from)}`; for (let i = from + 1; i <= to; i++) d += ` C${xOf(i - 1)} ${yOf(i - 1) + ROW / 2} ${xOf(i)} ${yOf(i) - ROW / 2} ${xOf(i)} ${yOf(i)}`; return d; };
+  const n = S.topics.length;
+  const here = next ? S.topics.indexOf(next) : n - 1;
+  const routeRow = (t, i) => {
+    const cs = chapterStats(t);
+    const read = Boolean(S.progress.read[t.id]);
+    const isNext = t === next;
+    const sub = isNext ? `Up next · about ${readMinutes(t)} min` : cs.rate !== null ? gradeLabel(cs.rate) : read ? 'Read' : `About ${readMinutes(t)} min to read`;
+    const node = isNext && cs.rate === null ? ring(0, 50, 3, glyph('plane'))
+      : !read && cs.rate === null ? h('span', { class: 'route-dot' }) : chapterRing(t, 50, 3);
+    return h('li', { class: `route-row ${i % 2 ? 'left' : 'right'}${isNext ? ' is-next' : ''}`, style: `--x:${xOf(i)}px` },
+      h('a', { href: `#study/${t.id}` }, h('span', { class: 'route-node' }, node),
+        h('span', { class: 'route-text' }, h('b', { text: t.title }), h('small', { text: sub }))));
+  };
+  const routeBox = h('section', { class: 'dash-route', 'aria-label': 'Chapters' },
+    h('a', { class: 'pill', href: '#study', text: 'All chapters' }),
+    h('div', { class: 'route', style: `--row:${ROW}px` },
+      h('span', { class: 'route-line', 'aria-hidden': 'true', html: `<svg viewBox="-60 0 120 ${ROW * n}" width="120" height="${ROW * n}"><path class="todo" d="${leg(0, n - 1)}"/>${here ? `<path class="flown" d="${leg(0, here)}"/>` : ''}</svg>` }),
+      h('ol', {}, S.topics.map(routeRow))),
+    h('a', { class: 'pill exam', href: running ? '#exam/run' : '#exam', text: running ? 'Resume the exam' : 'Exam mode' }));
+
+  // Scores, temps, avancement, examens
+  const nameScore = (label, x) => h('p', { class: 'stat-line' }, h('span', { class: 'stat-key', text: label }), h('span', { class: 'stat-name', text: x.t.title }), h('b', { text: `${pct(x.rate)}%` }));
+  const overall = h('article', { class: 'card stat' },
+    ring(st.accuracy, 92, 6, st.accuracy === null ? '–' : `${pct(st.accuracy)}%`, st.accuracy === null ? 'good' : scoreTone(st.accuracy)),
+    h('div', { class: 'stat-body' }, h('h2', { text: 'Overall score' }),
+      best ? [nameScore('Best', best), worst ? nameScore('Worst', worst) : ''] : h('p', { class: 'stat-note', text: 'Answer at least 3 questions in a chapter to see your best and worst.' })));
+  const timeCell = (label, min) => h('div', {}, h('small', { text: label }), min === null ? h('span', { class: 'hm none', text: '–' }) : hm(min));
+  const time = h('article', { class: 'card times' },
+    h('div', {}, h('h2', { text: 'Reading time' }), timeCell('Total', minutes), timeCell('Left', left)),
+    h('div', {}, h('h2', { text: 'Next chapter' }), timeCell('To read', next ? readMinutes(next) : null),
+      h('div', {}, h('small', { text: 'Questions' }), h('span', { class: 'hm' }, h('b', { text: next ? chapterStats(next).answered : '–' }), next ? h('small', { text: ` / ${next.questions.length}` }) : ''))));
+  const course = h('article', { class: 'card stat' },
+    ring(st.read / n, 92, 6, `${pct(st.read / n)}%`, 'deep'),
+    h('div', { class: 'stat-body' }, h('h2', { text: 'Course progress' }),
+      h('p', { class: 'stat-line' }, h('span', { class: 'stat-name', text: 'Completed chapters' }), h('b', { text: `${st.read} / ${n}` })),
+      h('p', { class: 'stat-line' }, h('span', { class: 'stat-name', text: 'Answered questions' }), h('b', { text: `${st.answered} / ${st.total}` }))));
+  const last = st.exams.slice(-2);
+  const examCell = (e, i) => h('div', { class: 'exam-cell' },
+    h('small', { text: `Exam ${st.exams.length - last.length + i + 1}` }),
+    ring(e.score / 100, 84, 6, `${e.score}%`, e.pass ? 'good' : scoreTone(e.score / 100)), hm(e.min));
+  const exams = h('article', { class: 'card exams' }, h('h2', { text: 'Exam mode scores' }),
+    last.length ? h('div', { class: 'exam-cells' }, last.map(examCell)) : '',
+    last.length < 2 ? h('p', { class: 'stat-note' }, `${S.exam.count} questions, ${S.exam.minutes} minutes, pass mark ${S.exam.pass}%. `, h('a', { class: 'link', href: '#exam', text: 'Start one' })) : '');
+
+  view().append(h('div', { class: 'dash' }, nextCard, routeBox, h('div', { class: 'dash-stats' }, overall, time, course, exams)));
+}
+
+/** Anneau de progression : x de 0 à 1 (0 ou null : anneau vide), contenu au centre. */
+function ring(x, size, stroke, content, tone = 'good') {
+  const sw = 36 * stroke / size;
+  const r = 18 - sw / 2;
+  const el = h('span', { class: `ring ${tone}`, style: `--s:${size}px;font-size:${Math.round(size * .24)}px`,
+    html: `<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="track" cx="18" cy="18" r="${r}" stroke-width="${sw}"/>${x > 0 ? `<circle class="value" cx="18" cy="18" r="${r}" stroke-width="${sw}" pathLength="100" stroke-dasharray="0 100"/>` : ''}</svg>` });
+  el.append(h('span', { class: 'ring-in' }, content));
+  if (x > 0) requestAnimationFrame(() => el.querySelector('.value').setAttribute('stroke-dasharray', `${Math.min(100, pct(x))} 100`));
+  return el;
+}
+const scoreTone = (x) => (x >= S.exam.pass / 100 ? 'good' : x >= .5 ? 'mid' : 'low');
+const gradeLabel = (x) => (x >= .9 ? 'Almost perfect' : x >= S.exam.pass / 100 ? 'Well done' : x >= .5 ? 'Not bad' : 'Need to improve');
+/** Anneau d'un chapitre : % de bonnes réponses, sinon lu, sinon son picto. */
+function chapterRing(t, size, stroke) {
+  const { rate } = chapterStats(t);
+  if (rate !== null) return ring(rate, size, stroke, `${pct(rate)}%`, scoreTone(rate));
+  return S.progress.read[t.id] ? ring(1, size, stroke, glyph('check')) : ring(0, size, stroke, glyph(CHAPTER_ICON[t.id]));
+}
+/** Durée en heures : minutes, chiffres alignés. */
+function hm(min) {
+  const cell = (v, unit) => h('span', {}, h('b', { text: String(v).padStart(2, '0') }), h('small', { text: unit }));
+  return h('span', { class: 'hm' }, cell(Math.floor(min / 60), 'hrs'), h('i', { text: ':' }), cell(min % 60, 'min'));
 }
 
 // ----- Étude -----
@@ -841,8 +892,7 @@ function renderStudy() {
         : isNext ? h('span', { class: 'chip next', text: read ? 'Up next' : 'Start here' })
           : cs.answered ? h('span', { class: 'chip', text: 'In progress' }) : '';
       return h('a', { class: `chapter-card${isRead ? ' is-read' : ''}${isNext ? ' is-next' : ''}`, href: `#study/${t.id}` },
-        CHAPTER_PHOTO[t.id] ? h('span', { class: 'cc-photo', style: photoVars(t.id, true), 'aria-hidden': 'true' }) : '',
-        h('div', { class: 'cc-top' }, glyph(CHAPTER_ICON[t.id], 'cc-ico'), h('span', { class: 'cc-num', text: `Chapter ${String(i + 1).padStart(2, '0')}` }), chip),
+        h('div', { class: 'cc-top' }, chapterRing(t, 48, 3), h('span', { class: 'cc-num', text: `Chapter ${String(i + 1).padStart(2, '0')}` }), chip),
         h('h2', { text: t.title }),
         h('p', { class: 'cc-sum', text: t.summary }),
         h('p', { class: 'cc-meta' }, glyph('clock'), h('span', { text: `About ${readMinutes(t)} min` }), h('span', { class: 'sep', 'aria-hidden': 'true', text: '·' }),
@@ -887,9 +937,8 @@ function renderChapter(id) {
   tocBtn.addEventListener('click', () => openPanel(tocPanel.hidden));
   tocPanel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openPanel(false); tocBtn.focus(); } });
 
-  // En-tête : photo du chapitre (et la même, floutée, en fond de page), titre posé dessus
+  // En-tête : photo du chapitre, titre posé dessus
   const photo = CHAPTER_PHOTO[t.id];
-  if (photo) document.body.style.setProperty('--page-photo', `url("img/ch-${t.id}-s.jpg")`);
   const title = h('div', { class: 'lh-title' }, glyph(CHAPTER_ICON[t.id], 'lh-ico'),
     h('div', {}, h('p', { class: 'label accent', text: `Chapter ${i + 1} of ${S.topics.length}` }), h('h1', { text: t.title })));
   const head = h('header', { class: 'lesson-head' },
