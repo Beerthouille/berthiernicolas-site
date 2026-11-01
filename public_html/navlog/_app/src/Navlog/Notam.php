@@ -11,6 +11,12 @@
 //   forFlight(): actifs pendant le vol (premier départ − 1 h, dernière
 //                arrivée + 1 h), classés : terrains du vol, près de la route
 //                (coordonnées à moins de 5 NM), autres.
+//                Créneaux lus dans « WITH ACTIVITY PERIOD » ou dans le texte
+//                (« OCT 19 1400-1630 », « MON 0000-SR/ SS-2200 »…) : hors créneau,
+//                le NOTAM passe dans notActive. Écriture non reconnue, ou EXC :
+//                le NOTAM reste actif (on ne devine jamais).
+//                Horaires d'ouverture : à la journée seulement, car entre deux
+//                créneaux le service est fermé, et c'est cela qu'il faut lire.
 // Aide seulement : le bulletin reste le document officiel.
 // =====================================================================
 declare(strict_types=1);
@@ -24,6 +30,12 @@ final class Notam
     private const ID_X = 480.0;            // colonne des numéros
     private const TEXT_X = 35.0;           // texte du NOTAM (en dessous : validité, activité)
     private const FOOTER_Y = 50.0;         // pied de page (numéro de page, date d'édition)
+    private const HOURS = '/\b(HOURS|HRS?) OF (OPERATION|OPS)\b|\bHRS? OPS\b|\bAD HR\b|\b(OPERATIONAL|OPERATING) HOURS\b/';
+    private const MONTHS = ['JAN' => 1, 'FEB' => 2, 'MAR' => 3, 'APR' => 4, 'MAY' => 5, 'JUN' => 6, 'JUL' => 7, 'AUG' => 8, 'SEP' => 9, 'OCT' => 10, 'NOV' => 11, 'DEC' => 12];
+    private const WEEKDAYS = ['MON' => 1, 'TUE' => 2, 'WED' => 3, 'THU' => 4, 'FRI' => 5, 'SAT' => 6, 'SUN' => 7];
+    private const MONTH_RE = 'JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC';
+    private const WEEKDAY_RE = 'MON|TUE|WED|THU|FRI|SAT|SUN';
+    private const TIME_RE = '(?:\d{4}|SR|SS)-(?:\d{4}|SR|SS)|H24';
     // Mots repérés dans le texte -> étiquette affichée
     private const TAGS = [
         '/\b(CLSD|CLOSED)\b/' => 'Closed',
@@ -34,9 +46,10 @@ final class Notam
         '/\b(UAS|UNMANNED|DRON|RPA)\b/' => 'Drones',
         '/\b(CRANE|OBST)\b/' => 'Obstacle',
         '/\bPARACHUT/' => 'Parachuting',
-        '/\b(HOURS|HR) OF OPERATION\b|\bAD HR\b/' => 'Opening hours',
+        self::HOURS => 'Opening hours',
         '/\bFREQ\b/' => 'Frequency',
         '/\bTRAINING\b/' => 'Training',
+        '/\bPPR\b/' => 'PPR',
     ];
     private const IMPORTANT = ['Closed', 'Not allowed', 'Drones', 'Out of service'];
 
@@ -62,7 +75,8 @@ final class Notam
             $s = @gzuncompress($raw);
             if ($s === false || (!str_contains($s, 'Tj') && !str_contains($s, 'TJ'))) continue;
             $x = $y = 0.0;
-            preg_match_all('~([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) Tm|([-\d.]+) ([-\d.]+) Td|\(((?:[^()\\\\]|\\\\.)*)\)\s*Tj|\[((?:[^\]\\\\]|\\\\.)*)\]\s*TJ~s', $s, $ops, PREG_SET_ORDER);
+            // \s+ : iOS (PDF ré-enregistré sur iPhone) coupe les lignes n'importe où entre les opérandes
+            preg_match_all('~([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+Tm|([-\d.]+)\s+([-\d.]+)\s+Td|\(((?:[^()\\\\]|\\\\.)*)\)\s*Tj|\[((?:[^\]\\\\]|\\\\.)*)\]\s*TJ~s', $s, $ops, PREG_SET_ORDER);
             foreach ($ops as $op) {
                 if (($op[5] ?? '') !== '') { $x = (float)$op[5]; $y = (float)$op[6]; continue; }
                 if (($op[7] ?? '') !== '') { $x += (float)$op[7]; $y += (float)$op[8]; continue; }
@@ -174,7 +188,8 @@ final class Notam
      * @param list<array{0: float, 1: float}> $route  points de la route (aller, retour, dégagements), dans l'ordre
      * @param list<string> $aerodromes  terrains du vol (départ, destination, dégagement)
      * @param string $from $to  début et fin du vol (UTC, ISO) : la fenêtre est élargie d'une heure de chaque côté
-     * @return array{id: string, validFrom: ?string, validTo: ?string, coversFlight: bool, aerodromes: list<array>, route: list<array>, other: list<array>, inactive: int}
+     * @return array{id: string, validFrom: ?string, validTo: ?string, coversFlight: bool, aerodromes: list<array>, route: list<array>, other: list<array>, notActive: list<array>, inactive: int}
+     *         notActive : terrains du vol et près de la route, valides mais hors de leurs créneaux
      */
     public static function forFlight(array $bulletin, array $route, array $aerodromes, string $from, string $to): array
     {
@@ -183,11 +198,12 @@ final class Notam
         $ads = array_flip(array_map('strtoupper', $aerodromes));
         $samples = self::samples($route);
         $out = ['aerodromes' => [], 'route' => [], 'other' => []];
+        $notActive = [];
         $inactive = 0;
         foreach ($bulletin['items'] ?? [] as $n) {
             if (!is_array($n) || !isset($n['from'], $n['text'])) continue;
-            $active = new \DateTimeImmutable((string)$n['from']) <= $end && (($n['to'] ?? null) === null || new \DateTimeImmutable((string)$n['to']) >= $start);
-            if (!$active) { $inactive++; continue; }
+            [$validFrom, $validTo] = self::validity($n);
+            if ($validFrom > $end || ($validTo !== null && $validTo < $start)) { $inactive++; continue; }
             $tags = [];
             foreach (self::TAGS as $re => $label) if (preg_match($re, (string)$n['text']) && !in_array($label, $tags, true)) $tags[] = $label;
             $n['tags'] = $tags;
@@ -195,14 +211,159 @@ final class Notam
             $icao = preg_match('/^([A-Z]{4})\b/', (string)($n['place'] ?? ''), $m) ? $m[1] : '';
             $dist = self::distance($samples, (array)($n['coords'] ?? []), $n['radiusNm'] ?? null);
             $n['distanceNm'] = $dist === null ? null : round($dist, 1);
-            if ($icao !== '' && isset($ads[$icao]) && ($n['chapter'] ?? '') !== 'SPECIAL AREAS ACTIVITY') $out['aerodromes'][] = $n;
-            elseif ($dist !== null && $dist <= self::NEAR_NM) $out['route'][] = $n;
-            else $out['other'][] = $n;
+            $group = $icao !== '' && isset($ads[$icao]) && ($n['chapter'] ?? '') !== 'SPECIAL AREAS ACTIVITY' ? 'aerodromes'
+                : ($dist !== null && $dist <= self::NEAR_NM ? 'route' : 'other');
+            if (self::scheduled($n, max($start, $validFrom), $validTo === null ? $end : min($end, $validTo), $route[0] ?? null)) $out[$group][] = $n;
+            elseif ($group === 'other') $inactive++;
+            else { $n['important'] = false; $notActive[] = $n; }
         }
         $vf = $bulletin['validFrom'] ?? null;
         $vt = $bulletin['validTo'] ?? null;
         $covers = $vf !== null && $vt !== null && new \DateTimeImmutable($vf) <= new \DateTimeImmutable($to) && new \DateTimeImmutable($vt) >= new \DateTimeImmutable($from);
-        return ['id' => (string)($bulletin['id'] ?? ''), 'validFrom' => $vf, 'validTo' => $vt, 'coversFlight' => $covers] + $out + ['inactive' => $inactive];
+        return ['id' => (string)($bulletin['id'] ?? ''), 'validFrom' => $vf, 'validTo' => $vt, 'coversFlight' => $covers] + $out + ['notActive' => $notActive, 'inactive' => $inactive];
+    }
+
+    /** Début et fin (null = PERM) du NOTAM ; à la journée pour des horaires d'ouverture. */
+    private static function validity(array $n): array
+    {
+        $from = new \DateTimeImmutable((string)$n['from']);
+        $to = ($n['to'] ?? null) === null ? null : new \DateTimeImmutable((string)$n['to']);
+        return preg_match(self::HOURS, (string)$n['text']) ? [$from->setTime(0, 0), $to?->setTime(23, 59)] : [$from, $to];
+    }
+
+    /**
+     * Un créneau du NOTAM touche-t-il la fenêtre $start-$end (déjà limitée à sa validité) ?
+     * Oui s'il n'a pas de créneaux, ou s'ils ne sont pas reconnus.
+     * @param ?array{0: float, 1: float} $sunAt  position pour le lever et le coucher du soleil
+     */
+    private static function scheduled(array $n, \DateTimeImmutable $start, \DateTimeImmutable $end, ?array $sunAt): bool
+    {
+        $rules = preg_match('/WITH ACTIVITY PERIOD:\s*(.*?)\s*(?:VERTICAL LIMITS|$)/s', (string)($n['activity'] ?? ''), $m)
+            ? self::rules($m[1]) : self::rulesInText((string)$n['text']);
+        if ($rules === null || $rules === []) return true;
+        $dayOnly = (bool)preg_match(self::HOURS, (string)$n['text']);
+        $first = $start->setTime(0, 0);
+        for ($d = $first->modify('-1 day'); $d <= $end; $d = $d->modify('+1 day')) {    // la veille : créneau qui passe minuit
+            foreach ($rules as $r) {
+                if (!self::onDay($r, $d)) continue;
+                if ($dayOnly) {
+                    if ($d >= $first) return true;
+                    continue;
+                }
+                foreach ($r['times'] as [$a, $b]) {
+                    $a = self::minutes($a, $d, $sunAt);
+                    $b = self::minutes($b, $d, $sunAt);
+                    if ($a === null || $b === null) return true;
+                    if ($b < $a) $b += 1440;
+                    if ($d->modify("+$a minutes") <= $end && $d->modify("+$b minutes") >= $start) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static function onDay(array $rule, \DateTimeImmutable $d): bool
+    {
+        if ($rule['weekdays'] !== []) return in_array((int)$d->format('N'), $rule['weekdays'], true);
+        if ($rule['days'] === []) return true;
+        foreach ($rule['days'] as [$month, $day]) {
+            if ($day === (int)$d->format('j') && ($month === null || $month === (int)$d->format('n'))) return true;
+        }
+        return false;
+    }
+
+    /** Minutes depuis 0 h UTC ; null : lever / coucher du soleil sans position connue. */
+    private static function minutes(int|string $t, \DateTimeImmutable $d, ?array $sunAt): ?int
+    {
+        if (is_int($t)) return $t;
+        if ($sunAt === null) return null;
+        $sun = date_sun_info($d->modify('+12 hours')->getTimestamp(), $sunAt[0], $sunAt[1]);
+        return (int)floor(($sun[$t === 'SR' ? 'sunrise' : 'sunset'] - $d->getTimestamp()) / 60);
+    }
+
+    /** Écritures du bulletin ramenées à une seule : « 11 SEP: 1005 - 1335 / 00:00-SR » -> « SEP 11  1005-1335   0000-SR ». */
+    private static function normalize(string $s): string
+    {
+        $s = (string)preg_replace('/\(?\bPS PPR[^)\n]*\)?/', ' ', strtoupper($s));
+        $s = (string)preg_replace('/\b(\d\d):(\d\d)\b/', '$1$2', $s);
+        $s = (string)preg_replace('/[ \t]*-[ \t]*/', '-', $s);
+        $s = (string)preg_replace('/\b(' . self::WEEKDAY_RE . ') TO (' . self::WEEKDAY_RE . ')\b/', '$1-$2', $s);
+        $s = (string)preg_replace('/\b(\d\d(?:-\d\d)?) (' . self::MONTH_RE . ')\b/', '$2 $1', $s);
+        return str_replace([',', '/', ':'], ' ', $s);
+    }
+
+    /**
+     * Créneaux : « SEP 01-04 07 0730-1300, 13 1700-2100 », « TUE-FRI 0100-SR SS-2200 », « 0600-1700 »…
+     * Après des heures, un jour ou un mois commence une nouvelle règle ; le mois reste valable pour la suite.
+     * @return ?list<array{days: list<array{0: ?int, 1: int}>, weekdays: list<int>, times: list<array{0: int|string, 1: int|string}>}>
+     *         aucun jour : tous les jours ; null : un mot n'est pas reconnu
+     */
+    private static function rules(string $s): ?array
+    {
+        $rules = [];
+        $cur = null;
+        $month = null;
+        $bareMonth = false;       // mois sans jour : « OCT 0800-1000 » n'est pas compris
+        foreach (preg_split('/\s+/', self::normalize($s), -1, PREG_SPLIT_NO_EMPTY) as $tok) {
+            if ($tok === 'AND' || $tok === 'HR') continue;
+            if (preg_match('/^(?:' . self::TIME_RE . ')$/', $tok)) {
+                if ($bareMonth) return null;
+                $time = [];
+                foreach ($tok === 'H24' ? ['0000', '2400'] : explode('-', $tok) as $p) {
+                    if ($p === 'SR' || $p === 'SS') { $time[] = $p; continue; }
+                    [$hh, $mm] = [(int)substr($p, 0, 2), (int)substr($p, 2)];
+                    if ($hh > 24 || $mm > 59) return null;
+                    $time[] = $hh * 60 + $mm;
+                }
+                $cur ??= ['days' => [], 'weekdays' => [], 'times' => []];
+                $cur['times'][] = $time;
+                continue;
+            }
+            if ($cur !== null && $cur['times'] !== []) { $rules[] = $cur; $cur = null; }
+            $cur ??= ['days' => [], 'weekdays' => [], 'times' => []];
+            if (isset(self::MONTHS[$tok])) {
+                $month = self::MONTHS[$tok];
+                $bareMonth = true;
+            } elseif (preg_match('/^(\d\d)(?:-(\d\d))?$/', $tok, $m)) {
+                [$a, $b] = [(int)$m[1], (int)($m[2] ?? $m[1])];
+                if ($a < 1 || $b > 31 || $b < $a) return null;
+                foreach (range($a, $b) as $day) $cur['days'][] = [$month, $day];
+                $bareMonth = false;
+            } elseif (preg_match('/^(' . self::WEEKDAY_RE . ')(?:-(' . self::WEEKDAY_RE . '))?$/', $tok, $m)) {
+                [$a, $b] = [self::WEEKDAYS[$m[1]], self::WEEKDAYS[$m[2] ?? $m[1]]];
+                for ($i = $a; ; $i = $i % 7 + 1) {
+                    $cur['weekdays'][] = $i;
+                    if ($i === $b) break;
+                }
+            } else return null;
+        }
+        if ($cur !== null) $rules[] = $cur;
+        foreach ($rules as $r) {
+            if ($r['times'] === [] || ($r['days'] !== [] && $r['weekdays'] !== [])) return null;
+        }
+        return $rules;
+    }
+
+    /**
+     * Créneaux écrits dans le texte, une ligne par date ; les lignes sans heure sont l'en-tête.
+     * null : pas de créneau, ou une ligne n'est pas comprise (« CIV: SUMMER 0630-1915 ») ; EXC peut tout inverser.
+     */
+    private static function rulesInText(string $text): ?array
+    {
+        if (preg_match('/\b(EXC|EXCEPT|OUTSIDE)\b/i', $text)) return null;
+        $schedule = '';
+        foreach (explode("\n", self::normalize($text)) as $line) {
+            if (!preg_match('/\b(?:' . self::TIME_RE . ')\b/', $line)) continue;
+            if (preg_match('/^\s*(?:(?:' . self::TIME_RE . '|AND)\s*)+$/', $line)) {     // suite d'heures de la date d'au-dessus
+                if ($schedule === '') return null;
+                $schedule .= " $line";
+                continue;
+            }
+            if (!preg_match('/\b(?:' . self::MONTH_RE . '|' . self::WEEKDAY_RE . ')\b/', $line, $m, PREG_OFFSET_CAPTURE)) return null;
+            if (preg_match('/\b\d\d(-\d\d)?\s*$/', substr($line, 0, $m[0][1]))) return null;   // « 12 14 OCT » : un jour resterait devant
+            $schedule .= ' ' . substr($line, $m[0][1]);
+        }
+        return $schedule === '' ? null : self::rules($schedule);
     }
 
     /**

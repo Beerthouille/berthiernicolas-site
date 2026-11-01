@@ -2419,6 +2419,7 @@ function notamListHtml(n, scope) {
     ${n.coversFlight ? '' : `<p class="alert-red">⚠ This bulletin is not for ${flight ? 'the time of your flight' : 'the date of your flight'}. Save a new one from ICARO.</p>`}
     ${mine.length ? '' : `<p>${flight ? 'No NOTAM for your aerodromes or near your route during the flight.' : 'No NOTAM for this aerodrome or within 5 NM on that day.'}</p>`}
     ${group(flight ? 'Your aerodromes' : 'This aerodrome', n.aerodromes)}${group(flight ? 'Near your route' : 'Within 5 NM', n.route)}
+    ${n.notActive?.length ? `<details><summary class="hint">Not active ${flight ? 'during your flight' : 'on that day'}, from the days and hours they give (${n.notActive.length})</summary><ul class="ck-list">${n.notActive.map(item).join('')}</ul></details>` : ''}
     ${n.other.length ? `<details><summary class="hint">Other NOTAM in the bulletin (${n.other.length})</summary><ul class="ck-list">${n.other.map(item).join('')}</ul></details>` : ''}
     <p class="hint">${flight ? 'Active between 1 h before take-off and 1 h after landing.' : 'Active at some time on the date of the flight.'} A help only: the bulletin stays the official document, read it all.</p>`;
 }
