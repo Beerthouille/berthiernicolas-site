@@ -384,7 +384,7 @@ try {
         reply(200, ['saved' => true]);
     }
     if ($action === 'standard' && $method === 'POST') {
-        $body = body(20_000);
+        $body = body(120_000);                               // avec la signature dessinée (PNG, 60 Ko au plus)
         [$input, $errors] = (new InputParser($ref))->parseStandard($body);
         if ($errors !== []) reply(422, ['error' => 'input', 'errors' => $errors]);
         @mkdir($varDir, 0700, true);

@@ -2468,6 +2468,8 @@ function showView(view) {
   $('#backPanel').hidden = view !== 'back';
   $('#stdCard').hidden = view !== 'std';
   if (view === 'std') { renderNotamUpload(); loadStdNotam(); }
+  // Une seule zone de signature à la main : dans la fiche standard quand elle est ouverte, sinon à l'étape de téléchargement
+  if (view === 'std') $('#stdSignSlot').append($('.sign-pad')); else $('#dlPlan').before($('.sign-pad'));
   $('#accountCard').hidden = view !== 'account';
   $('#wizard').hidden = view !== 'wizard';
   const side = view === 'wizard';                     // carte et résumé : seulement là où le vol se prépare
