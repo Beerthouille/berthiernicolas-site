@@ -40,7 +40,7 @@ use Navlog\Sop\Review;
 use Navlog\Web\Access;
 use Navlog\Web\EmailCodes;
 use Navlog\Web\FieldException;
-use Navlog\Web\PayPal;
+use Navlog\Web\Payments;
 use Navlog\Web\Mailer;
 use Navlog\Web\Plans;
 use Navlog\Web\SopPurchases;
@@ -89,17 +89,17 @@ try {
     $sopUrl = $local ? 'http://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/sop/' : (string)($config['sopUrl'] ?? 'https://berthiernicolas.fr/sop/');
     $mailer = new Mailer((string)($config['mailFrom'] ?? 'contact@berthiernicolas.fr'), $local ? "$varDir/mail" : null);
     $plans = Plans::fromConfig($config);
-    $paypal = PayPal::fromConfig($config);
+    $paypal = Payments::fromConfig($config);
     $subs = new Subscriptions($accounts, $paypal, $mailer, $siteUrl, $plans);
     $purchases = new SopPurchases($accounts, $paypal, $mailer, $sopUrl, $siteUrl, $plans, SopPurchases::priceFromConfig($config),
         strtoupper((string)($config['paypalCurrency'] ?? 'EUR')), new EmailCodes($varDir, $mailer));
-    // En local avec PayPal « live » : fermé (un essai serait un vrai paiement)
-    $salesOpen = ($config['paypalClientId'] ?? '') !== '' && !($local && ($config['paypalMode'] ?? '') === 'live');
+    // En local avec de vrais paiements (Stripe sk_live_, PayPal live) : fermé (un essai serait un vrai paiement)
+    $salesOpen = Payments::open($config, $local);
 
     // ----- Sans connexion -----
     if ($action === 'info' && $method === 'GET') {
         reply(200, ['open' => $salesOpen, 'price' => $purchases->priceLabel(), 'introPrice' => $plans->hasIntro() ? $plans->introPrice() : null,
-            'monthlyPrice' => $plans->price('monthly'), 'sandbox' => ($config['paypalMode'] ?? '') !== 'live']);
+            'monthlyPrice' => $plans->price('monthly'), 'sandbox' => !Payments::live($config), 'provider' => Payments::provider($config)]);
     }
     if ($action === 'login' && $method === 'POST') {
         $b = body(2_000);

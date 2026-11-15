@@ -1919,8 +1919,7 @@ function renderTimeSaved() {
   const min = Number(state.data?.account?.savedMin) || 0;
   $('#timeSaved').hidden = false;
   $('#reportLine').hidden = false;
-  // Chiffres en palettes du tableau des départs (page de connexion) : la même pièce, dans l'app
-  $('#savedValue').innerHTML = min > 0 ? esc(formatSaved(min)).replace(/\d/g, (d) => `<span class="flap">${d}</span>`) : '—';
+  $('#savedValue').textContent = min > 0 ? formatSaved(min) : '—';
   $('#savedHint').textContent = min > 0 ? '' : 'Each navlog you make here saves you about 20 minutes.';
 }
 $('#shareBtn').addEventListener('click', () => shareModal(false));
@@ -2892,7 +2891,10 @@ function initialView() {
 }
 
 // ----- Connexion, abonnement (PayPal), mot de passe oublié -----
-let info = null;                                      // { subscriptions, price, sandbox }
+let info = null;                                      // { subscriptions, price, sandbox, provider }
+// Moyen de paiement des nouveaux abonnements : Stripe (carte, Apple Pay, Google Pay) ou PayPal ; et celui d'un abonnement en cours
+const payWith = () => (info && info.provider === 'stripe' ? 'by card, Apple Pay or Google Pay' : 'with PayPal');
+const paidVia = (a) => (a.provider === 'stripe' ? 'by card' : 'with PayPal');
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 const val = (id) => $(id).value.trim();
 
@@ -2990,8 +2992,8 @@ function renderTeaser() {
   const points = [
     trial ? `Nothing to pay for ${info.trialDays} days` : null,
     'Cancel anytime from My account',
-    'Secure payment with PayPal',
-    info.sandbox ? 'Test mode: PayPal sandbox' : null,
+    `Secure payment ${payWith()}`,
+    info.sandbox ? 'Test mode: no real payment' : null,
   ].filter(Boolean);
   $('#teaserPoints').innerHTML = points.map((t) => `<li>${esc(t)}</li>`).join('');
   $('#teaserGo').textContent = trial ? 'Start my free trial' : 'Subscribe';
@@ -3020,7 +3022,7 @@ function subscribeMode(mode, account = {}) {
   subMode = mode;
   subAccount = account;
   const trial = mode === 'new' && plans().some((x) => x.trial);
-  $('#subTitle').textContent = mode === 'renew' ? 'Renew your subscription' : mode === 'pending' ? 'Finish your subscription'
+  $('#subTitle').textContent = mode === 'renew' ? (account.plan === 'offerEnded' ? 'Subscribe' : 'Renew your subscription') : mode === 'pending' ? 'Finish your subscription'
     : mode === 'sop' ? 'Add Navlog Maker' : trial ? 'Start your free trial' : 'Subscribe';
   $('#subCode').value = account.sopCode || '';
   subscribeText();
@@ -3030,22 +3032,22 @@ function subscribeText() {
   const account = subAccount;
   const p = chosenPlan();
   const label = p ? p.label : '';
-  const test = info && info.sandbox ? ' Test mode: PayPal sandbox, no real payment.' : '';
+  const test = info && info.sandbox ? ' Test mode: no real payment.' : '';
   const coded = codeTyped();
   const trial = subMode === 'new' && p && p.trial && !coded;
   const firstPay = day(new Date(Date.now() + ((info && info.trialDays) || 7) * 864e5).toISOString());
-  const halfPrice = `First month ${introPrice()} with your SOP Trainer code, then ${label}, paid with PayPal and renewed automatically. Cancel anytime.${test}`;
+  const halfPrice = `First month ${introPrice()} with your SOP Trainer code, then ${label}, paid ${payWith()} and renewed automatically. Cancel anytime.${test}`;
   const intro = coded && subMode !== 'renew' && subMode !== 'pending' ? halfPrice : {
     new: trial
-      ? `${info.trialDays} days free, then ${label}, paid with PayPal and renewed automatically. Cancel anytime before ${firstPay}: you pay nothing.${test}`
-      : `Full access to Navlog Maker for ${label}, paid with PayPal and renewed automatically. Cancel anytime.${test}`,
-    pending: `Your payment was not completed. Continue to PayPal to activate your account (${label}).${coded ? ` With your SOP Trainer code: first month ${introPrice()}.` : ''}${test}`,
-    renew: `Your subscription ${account.status === 'suspended' ? 'is suspended (payment refused)' : account.paidUntil ? `ended on ${day(account.paidUntil)}` : 'has ended'}. Subscribe again with the same student code and password (${label}).${coded ? ` With your SOP Trainer code: first month ${introPrice()}.` : ''}${test}`,
-    sop: `You have SOP Trainer. Add Navlog Maker for ${label}, paid with PayPal and renewed automatically. Cancel anytime.${test}`,
+      ? `${info.trialDays} days free, then ${label}, paid ${payWith()} and renewed automatically. Cancel anytime before ${firstPay}: you pay nothing.${test}`
+      : `Full access to Navlog Maker for ${label}, paid ${payWith()} and renewed automatically. Cancel anytime.${test}`,
+    pending: `Your payment was not completed. Continue to payment to activate your account (${label}).${coded ? ` With your SOP Trainer code: first month ${introPrice()}.` : ''}${test}`,
+    renew: `Your ${account.plan === 'offerEnded' ? 'free access' : 'subscription'} ${account.status === 'suspended' ? 'is suspended (payment refused)' : account.paidUntil ? `ended on ${day(account.paidUntil)}` : 'has ended'}. Subscribe${account.plan === 'offerEnded' ? '' : ' again'} with the same student code and password (${label}).${coded ? ` With your SOP Trainer code: first month ${introPrice()}.` : ''}${test}`,
+    sop: `You have SOP Trainer. Add Navlog Maker for ${label}, paid ${payWith()} and renewed automatically. Cancel anytime.${test}`,
   }[subMode];
   $('#subIntro').textContent = intro;
   $('#subCodeRow').hidden = !codeUsable();
-  $('#subGo').textContent = trial ? 'Start my free trial with PayPal' : 'Continue to PayPal';
+  $('#subGo').textContent = trial ? 'Start my free trial' : 'Continue to payment';
 }
 
 function showRenew(student, account, password = '') {
@@ -3118,7 +3120,7 @@ $('#resetForm').addEventListener('submit', async (e) => {
 
 // Retour de PayPal : l'abonnement peut mettre quelques secondes à devenir actif
 async function paypalReturn(student) {
-  showPanel('loginForm', 'Checking your payment with PayPal…', true);
+  showPanel('loginForm', 'Checking your payment…', true);
   $('#loginStudent').value = student;
   let saved = {};
   try { saved = JSON.parse(sessionStorage.getItem('navlog-resume') || '{}'); } catch (err) { /* rien */ }
@@ -3140,7 +3142,7 @@ async function paypalReturn(student) {
     await new Promise((r) => setTimeout(r, 2500));
   }
   history.replaceState(null, '', location.pathname);
-  showPanel('loginForm', 'PayPal has not confirmed the payment yet. If you paid, wait a minute, then sign in.');
+  showPanel('loginForm', 'The payment is not confirmed yet. If you paid, wait a minute, then sign in.');
 }
 
 // ----- Mon compte : formule, essai gratuit, prochain prélèvement, mot de passe, résiliation -----
@@ -3156,15 +3158,16 @@ function renderAccount(account, message = '') {
   if (!account) return;
   let text;
   if (account.plan !== 'paid') {
-    text = account.sopFree === false ? 'Offered by Nicolas: unlimited access to Navlog Maker.'
-      : 'Offered by Nicolas: unlimited access to Navlog Maker and SOP Trainer.';
+    const until = account.freeUntil ? ` until ${day(account.freeUntil)}` : '';
+    text = account.sopFree === false ? `Offered by Nicolas: ${until ? `access${until}` : 'unlimited access'} to Navlog Maker.`
+      : `Offered by Nicolas: ${until ? `access${until}` : 'unlimited access'} to Navlog Maker and SOP Trainer.`;
   } else if (account.trialEnds && account.status === 'active') {
     const n = daysUntil(account.trialEnds);
-    text = `Free trial: ${n <= 0 ? 'last day' : `${n} day${n > 1 ? 's' : ''} left`}. First payment of ${account.price} on ${day(account.nextBilling)} (${account.planName} plan), with PayPal. Cancel anytime before that: you pay nothing.`;
+    text = `Free trial: ${n <= 0 ? 'last day' : `${n} day${n > 1 ? 's' : ''} left`}. First payment of ${account.price} on ${day(account.nextBilling)} (${account.planName} plan), ${paidVia(account)}. Cancel anytime before that: you pay nothing.`;
   } else if (account.trialEnds) {
     text = `Free trial cancelled: you keep access until ${day(account.paidUntil)}. You will not be charged.`;
   } else if (account.status === 'active') {
-    text = `${account.planName} plan: next payment of ${account.price} on ${day(account.nextBilling)}, with PayPal.`;
+    text = `${account.planName} plan: next payment of ${account.price} on ${day(account.nextBilling)}, ${paidVia(account)}.`;
   } else {
     text = `Cancelled: you keep access until ${day(account.paidUntil)}. You will not be charged again.`;
   }
@@ -3196,7 +3199,7 @@ $('#cancelSub').addEventListener('click', async () => {
     renderAccount(state.data.account);
     renderTrialBanner();
   } catch (err) {
-    if (!err.gate) $('#accountText').textContent = `${err.message}. Try again, or cancel in your PayPal account.`;
+    if (!err.gate) $('#accountText').textContent = `${err.message}. Try again, or ${a.provider === 'stripe' ? 'write to contact@berthiernicolas.fr' : 'cancel in your PayPal account'}.`;
   } finally {
     button.disabled = false;
   }
@@ -3338,7 +3341,7 @@ function renderTrialBanner() {
   try { closed = sessionStorage.getItem('navlog-trial-banner') === a.trialEnds; } catch (e) { /* rien */ }
   $('#trialBanner').hidden = n > 2 || closed;
   if (n > 2) return;
-  $('#trialText').textContent = `Your free trial ends ${inDays(n)}. Keep your navlogs flowing for ${a.priceLabel.replace(' per month', ' a month')}, with PayPal. Cancel anytime.`;
+  $('#trialText').textContent = `Your free trial ends ${inDays(n)}. Keep your navlogs flowing for ${a.priceLabel.replace(' per month', ' a month')}, ${paidVia(a)}. Cancel anytime.`;
 }
 $('#trialClose').addEventListener('click', () => {
   try { sessionStorage.setItem('navlog-trial-banner', state.data.account.trialEnds); } catch (e) { /* rien */ }

@@ -43,7 +43,7 @@ use Navlog\Sop\Review as SopReview;
 use Navlog\Web\Access;
 use Navlog\Web\Flights;
 use Navlog\Web\Mailer;
-use Navlog\Web\PayPal;
+use Navlog\Web\Payments;
 use Navlog\Web\Plans;
 use Navlog\Web\SopPurchases;
 use Navlog\Web\StudentAccounts;
@@ -141,7 +141,7 @@ try {
     if ($action === 'students' && $method === 'GET') {
         reply(200, $studentList());
     }
-    if (in_array($action, ['studentSave', 'studentDelete', 'studentUnlimited', 'studentAccess', 'sopGrant', 'sopRevoke', 'codeAsk'], true) && $method === 'POST') {
+    if (in_array($action, ['studentSave', 'studentDelete', 'studentUnlimited', 'studentAccess', 'studentUntil', 'sopGrant', 'sopRevoke', 'codeAsk'], true) && $method === 'POST') {
         $body = json_decode((string)file_get_contents('php://input', false, null, 0, 10_000), true);
         if (!is_array($body)) reply(400, ['error' => 'json']);
         $number = strtoupper((string)($body['student'] ?? ''));
@@ -150,7 +150,7 @@ try {
             $s = $students->get($number);
             if (in_array($s['paid']['status'] ?? '', ['active', 'pending', 'suspended'], true)) {
                 try {
-                    PayPal::fromConfig($config)->cancelSubscription($s['paid']['subscriptionId'], 'Account changed by the administrator');
+                    Payments::fromConfig($config)->cancelSubscription($s['paid']['subscriptionId'], 'Account changed by the administrator');
                 } catch (\RuntimeException $e) {
                     error_log('[navlog admin] ' . $e->getMessage());   // abonnement jamais approuvé : rien à résilier
                 }
@@ -164,16 +164,20 @@ try {
                 $isNew = $students->get(trim($number)) === null;
                 $students->set($number, (string)($body['password'] ?? ''));
                 if ($isNew) $students->setOffered($number, $free);
+                if ($isNew && (int)($body['months'] ?? 0) > 0) $students->setOfferedUntil($number, (int)$body['months']);
+            } elseif ($action === 'studentUntil') {
+                // Accès offert pour un temps (élève qui paie en espèces) : N mois à partir d'aujourd'hui, 0 = sans fin
+                $students->setOfferedUntil($number, (int)($body['months'] ?? -1));
             } elseif ($action === 'studentAccess') {
                 $s = $students->get(trim($number)) ?? throw new \InvalidArgumentException('Unknown student code.');
-                if (StudentAccounts::offered($s) === null) throw new \InvalidArgumentException('This account pays for its access: use Make unlimited to offer both.');
+                if (!StudentAccounts::wasOffered($s)) throw new \InvalidArgumentException('This account pays for its access: use Make unlimited to offer both.');
                 $students->setOffered($number, (string)($body['access'] ?? ''));
             } elseif ($action === 'studentUnlimited') {
                 $stopPayPal();
                 $students->update($number, static function (array $r): array {
                     // mot de passe choisi à l'inscription (abonnement ou achat SOP) : gardé
                     if (isset($r['paid']) || isset($r['sop'])) $r['ownPassword'] ??= $r['paid']['created'] ?? $r['sop']['created'] ?? StudentAccounts::iso();
-                    unset($r['paid'], $r['resume'], $r['sop'], $r['sopResume'], $r['navlogCode']);
+                    unset($r['paid'], $r['resume'], $r['sop'], $r['sopResume'], $r['navlogCode'], $r['freeUntil']);
                     $r['free'] = 'both';
                     return $r;
                 });
@@ -182,7 +186,7 @@ try {
             } elseif ($action === 'sopGrant' || $action === 'sopRevoke') {
                 // SOP Trainer à la main ; un remboursement se fait depuis le compte PayPal, pas d'ici
                 $varDir = $config['varDir'] ?? sys_get_temp_dir();
-                $purchases = new SopPurchases($students, PayPal::fromConfig($config),
+                $purchases = new SopPurchases($students, Payments::fromConfig($config),
                     new Mailer((string)($config['mailFrom'] ?? 'contact@berthiernicolas.fr'), PHP_SAPI === 'cli-server' ? "$varDir/mail" : null),
                     (string)($config['sopUrl'] ?? 'https://berthiernicolas.fr/sop/'), (string)($config['siteUrl'] ?? 'https://berthiernicolas.fr/navlog/'),
                     Plans::fromConfig($config));

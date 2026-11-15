@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <!-- Version du site (posée par tools/deploy.php, comparée à version.json au retour sur la page) -->
-  <meta name="app-version" content="d2fbca21de14" />
+  <meta name="app-version" content="acecae9c5dc4" />
   <!-- Numéro de version affiché (pied de page, fenêtre de mise à jour) : à augmenter à chaque mise en ligne -->
-  <meta name="app-release" content="1.6.0" />
+  <meta name="app-release" content="1.7.0" />
   <title>Navlog Maker · Nicolas Berthier</title>
   <link rel="icon" href="img/mark.svg" type="image/svg+xml" />
   <!-- Thème de l'appareil ; le bouton ne le change que pour l'onglet en cours -->
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Great+Vibes&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=c02c12fe" />
-  <link rel="stylesheet" href="style.css?v=7ab19c0b" />
+  <link rel="stylesheet" href="style.css?v=5d386d22" />
 </head>
 <body class="booting">
   <!-- Chargement : rien de l'app ni de la connexion tant que la page n'a pas choisi (app.js retire « booting ») -->
@@ -118,7 +118,7 @@
           <input id="subCode" autocomplete="off" spellcheck="false" maxlength="20" placeholder="SOP-XXXX-XXXX" /></label>
         <label class="check"><input type="checkbox" id="subTerms" required /> <span>I accept the <a href="terms.html" target="_blank">Terms of sale</a> and the <a href="privacy.html" target="_blank">Privacy policy</a>, and I ask for immediate access to the service, which ends my 14-day right of withdrawal.</span></label>
         <div class="row gate-actions">
-          <button type="submit" class="accent" id="subGo">Continue to PayPal</button>
+          <button type="submit" class="accent" id="subGo">Continue to payment</button>
           <button type="button" class="link" data-show="loginForm">I already have an account</button>
         </div>
         <p class="error-text" id="subError" hidden></p>
@@ -497,7 +497,7 @@
     <p class="report-line" id="reportLine" hidden>Found a bug? Something not working? <button type="button" class="link" id="reportBtn">Click here</button></p>
     <!-- Temps gagné avec l'outil (20 min par nav + 3 min par fiche M&B − 5 min par vol), et partage -->
     <section class="time-saved" id="timeSaved" aria-live="polite" hidden>
-      <p><span class="ts-icon" aria-hidden="true"><i class="ic ic-clock" aria-hidden="true"></i></span> You have saved <strong id="savedValue">—</strong> with Navlog Maker.
+      <p><span class="ts-icon" aria-hidden="true"><i class="ic ic-clock" aria-hidden="true"></i></span> You have saved <span id="savedValue">—</span> with Navlog Maker.
         <span class="hint" id="savedHint"></span></p>
       <button type="button" class="ghost small" id="shareBtn">Share Navlog Maker</button>
     </section>
@@ -634,6 +634,6 @@
   <datalist id="altChoices"></datalist>
   <script src="vendor/leaflet/leaflet.js?v=35b48eb9" defer></script>
   <script src="modal.js?v=fa6e9c96" defer></script>
-  <script src="app.js?v=6ab612d6" defer></script>
+  <script src="app.js?v=261c9a93" defer></script>
 </body>
 </html>

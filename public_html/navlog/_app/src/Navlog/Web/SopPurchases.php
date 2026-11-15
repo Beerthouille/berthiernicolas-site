@@ -67,7 +67,7 @@ final class SopPurchases
         $seen = $old === null ? null : json_encode($old);
         if ($old !== null && !$mine) {
             // Achat commencé par quelqu'un d'autre puis abandonné (compte sans abonnement) : payé finalement ? sinon le numéro se libère
-            $abandoned = !isset($old['paid']) && StudentAccounts::offered($old) === null && in_array($old['sop']['status'] ?? '', ['pending', 'cancelled'], true)
+            $abandoned = !isset($old['paid']) && !StudentAccounts::wasOffered($old) && in_array($old['sop']['status'] ?? '', ['pending', 'cancelled'], true)
                 && $now->getTimestamp() - strtotime($old['sop']['created'] ?? 'now') > self::ABANDONED_S;
             if ($abandoned) {
                 $old = $this->refresh($old, true, $now);
@@ -80,7 +80,7 @@ final class SopPurchases
             $old = null;
         }
         if ($old !== null) {
-            if (StudentAccounts::freeSop($old)) {
+            if (StudentAccounts::freeSop($old, $now)) {
                 throw new \InvalidArgumentException('SOP Trainer is offered on your account: just sign in.');
             }
             if (($old['sop']['status'] ?? '') === 'paid') {
@@ -103,7 +103,7 @@ final class SopPurchases
         if ($old === null) $this->emailCodes?->require($email, $emailCode, $now);   // nouveau compte : code reçu par e-mail
         $back = $this->sopUrl . '?paypal=%s&student=' . rawurlencode($student);
         $order = $this->gateway->createOrder($this->price, $this->currency, $student, "SOP Trainer, lifetime access (student code $student)",
-            sprintf($back, 'return'), sprintf($back, 'cancel'));
+            sprintf($back, 'return'), sprintf($back, 'cancel'), $email);
         $resume = bin2hex(random_bytes(16));
         $iso = StudentAccounts::iso($now);
         $record = ($old ?? [
@@ -136,11 +136,11 @@ final class SopPurchases
         try {
             $o = $this->gateway->getOrder($p['orderId']);
             if ($o['status'] === 'APPROVED') $o = $this->gateway->captureOrder($p['orderId']);
-            if ($o['customId'] !== ($p['customId'] ?? $s['student'])) throw new \RuntimeException('PayPal order of another student');
+            if ($o['customId'] !== ($p['customId'] ?? $s['student'])) throw new \RuntimeException('Order of another student');
             if ($o['status'] === 'COMPLETED' && $o['captureId'] !== null) {
                 $right = abs((float)$o['amount'] - (float)$p['amount']) < 0.005 && strtoupper($o['currency']) === strtoupper((string)$p['currency']);
                 if (!$right) error_log("[sop] order {$p['orderId']}: paid {$o['amount']} {$o['currency']} instead of {$p['amount']} {$p['currency']}");
-                $change += $right ? ['status' => 'paid', 'paidAt' => StudentAccounts::iso($now), 'captureId' => $o['captureId'], 'by' => 'paypal']
+                $change += $right ? ['status' => 'paid', 'paidAt' => StudentAccounts::iso($now), 'captureId' => $o['captureId'], 'by' => Payments::isStripe($p['orderId']) ? 'stripe' : 'paypal']
                     : ['status' => 'mismatch'];
             } elseif ($o['status'] === 'VOIDED') {
                 $change['status'] = 'cancelled';
@@ -222,7 +222,7 @@ final class SopPurchases
             "Amount paid: {$this->priceLabel()}, Spanish VAT (IVA) included",
             'Date: ' . Subscriptions::day($s['sop']['paidAt'] ?? null),
             "Student code: {$s['student']}",
-            'PayPal reference: ' . ($s['sop']['captureId'] ?? $s['sop']['orderId'] ?? '—'),
+            'Payment reference: ' . ($s['sop']['captureId'] ?? $s['sop']['orderId'] ?? '—'),
             'Seller: Berthier Flight Digital, Burgos, Spain (contact@berthiernicolas.fr)',
             '',
             'Sign in with your student code and password:',

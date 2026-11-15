@@ -3,7 +3,9 @@
 // Comptes des élèves : numéro d'élève + mot de passe.
 //   - créés dans l'admin (onglet Students) : accès offert (champ « free ») à
 //     Navlog Maker, au SOP Trainer ou aux deux ; l'autre outil reste
-//     payable (abonnement ou achat) ;
+//     payable (abonnement ou achat) ; pour un temps (« freeUntil », élève qui
+//     paie en espèces) ou sans fin ; une fois la date passée, le compte est
+//     traité comme un abonnement terminé ;
 //   - créés par un abonnement PayPal (Subscriptions) : Navlog Maker et
 //     SOP Trainer tant que l'abonnement est payé (champ « paid ») ;
 //   - créés par l'achat du SOP Trainer (SopPurchases, champ « sop ») :
@@ -50,9 +52,11 @@ final class StudentAccounts
             'updated' => $s['updated'],
             'email' => $s['email'] ?? null,
             'paid' => isset($s['paid'])
-                ? array_intersect_key($s['paid'], array_flip(['status', 'nextBilling', 'paidUntil', 'created', 'plan', 'trial', 'trialEnds'])) : null,
+                ? array_intersect_key($s['paid'], array_flip(['status', 'nextBilling', 'paidUntil', 'created', 'plan', 'trial', 'trialEnds']))
+                    + ['provider' => Payments::isStripe((string)($s['paid']['subscriptionId'] ?? '')) ? 'stripe' : 'paypal'] : null,
             'mustChange' => self::mustChange($s) ? true : null,
             'free' => self::offered($s),
+            'freeUntil' => $s['freeUntil'] ?? null,
             'sop' => isset($s['sop']) ? array_intersect_key($s['sop'], array_flip(['status', 'paidAt', 'by', 'amount', 'currency'])) : null,
             'codeUsed' => $s['navlogCode']['usedAt'] ?? null,
             'codeCheck' => $s['codeCheck']['deadline'] ?? null,
@@ -163,9 +167,10 @@ final class StudentAccounts
         return self::offered($s) !== null && empty($s['ownPassword']);
     }
 
-    /** Accès offert dans l'admin : both | navlog | sop ; null pour un compte payant (abonnement, achat). */
-    public static function offered(array $s): ?string
+    /** Accès offert dans l'admin : both | navlog | sop ; null pour un compte payant (abonnement, achat) ou une offre finie. */
+    public static function offered(array $s, ?\DateTimeImmutable $now = null): ?string
     {
+        if (isset($s['freeUntil']) && new \DateTimeImmutable($s['freeUntil']) <= ($now ?? new \DateTimeImmutable())) return null;
         if (in_array($s['free'] ?? null, self::FREE, true)) return $s['free'];
         return !isset($s['paid']) && !isset($s['sop']) ? 'both' : null;    // ancien compte de la classe
     }
@@ -176,14 +181,20 @@ final class StudentAccounts
         return self::offered($s) === 'both';
     }
 
-    public static function freeNavlog(array $s): bool
+    public static function freeNavlog(array $s, ?\DateTimeImmutable $now = null): bool
     {
-        return in_array(self::offered($s), ['both', 'navlog'], true);
+        return in_array(self::offered($s, $now), ['both', 'navlog'], true);
     }
 
-    public static function freeSop(array $s): bool
+    public static function freeSop(array $s, ?\DateTimeImmutable $now = null): bool
     {
-        return in_array(self::offered($s), ['both', 'sop'], true);
+        return in_array(self::offered($s, $now), ['both', 'sop'], true);
+    }
+
+    /** Compte offert dans l'admin, même si l'offre pour un temps est finie (donc jamais une inscription abandonnée). */
+    public static function wasOffered(array $s): bool
+    {
+        return isset($s['free']) || self::offered($s) !== null;
     }
 
     /** Accès offert changé dans l'admin (l'abonnement ou l'achat déjà payés restent). */
@@ -194,6 +205,20 @@ final class StudentAccounts
             $r['free'] = $free;
             return $r;
         })) throw new \InvalidArgumentException('Unknown student code.');
+    }
+
+    /** Fin de l'accès offert : dans $months mois à partir d'aujourd'hui, ou sans fin ($months = 0). */
+    public function setOfferedUntil(string $student, int $months, ?\DateTimeImmutable $now = null): void
+    {
+        if ($months < 0 || $months > 24) throw new \InvalidArgumentException('Give 0 to 24 months.');
+        $s = $this->get($student) ?? throw new \InvalidArgumentException('Unknown student code.');
+        if (!self::wasOffered($s)) throw new \InvalidArgumentException('This account pays for its access: use Make unlimited first.');
+        $until = $months === 0 ? null : self::iso(($now ?? new \DateTimeImmutable())->modify("+$months month"));
+        $free = $s['free'] ?? 'both';                           // ancien compte de la classe : « both » écrit
+        $this->update($s['student'], static function (array $r) use ($until, $free): array {
+            unset($r['freeUntil']);
+            return ['free' => $free] + ($until === null ? [] : ['freeUntil' => $until]) + $r;
+        });
     }
 
     // ----- Profil : ce qui ne change pas d'un vol à l'autre, retrouvé sur tous les appareils -----
@@ -338,13 +363,13 @@ final class StudentAccounts
     /** Navlog Maker utilisable maintenant ? Offert, ou abonnement payé jusqu'à une date à venir (l'achat du SOP Trainer ne suffit pas). */
     public static function isActive(array $s, ?\DateTimeImmutable $now = null): bool
     {
-        return self::freeNavlog($s) || self::paidNow($s, $now);
+        return self::freeNavlog($s, $now) || self::paidNow($s, $now);
     }
 
     /** SOP Trainer utilisable ? Offert, abonnement Navlog Maker en cours (inclus), ou SOP Trainer acheté (à vie). */
     public static function sopAccess(array $s, ?\DateTimeImmutable $now = null): bool
     {
-        return self::freeSop($s) || self::paidNow($s, $now) || ($s['sop']['status'] ?? '') === 'paid';
+        return self::freeSop($s, $now) || self::paidNow($s, $now) || ($s['sop']['status'] ?? '') === 'paid';
     }
 
     /** Abonnement payé jusqu'à une date à venir. */
@@ -433,7 +458,7 @@ final class StudentAccounts
             if ($s['student'] === $exceptStudent || empty($s['email'])) continue;
             $subNeverPaid = !isset($s['paid']) || (($s['paid']['status'] ?? '') === 'pending' && ($s['paid']['paidUntil'] ?? null) === null && empty($s['trialUsed']));
             $sopNeverPaid = !isset($s['sop']) || in_array($s['sop']['status'] ?? '', ['pending', 'cancelled', 'mismatch'], true);
-            $neverPaid = self::offered($s) === null && $subNeverPaid && $sopNeverPaid;
+            $neverPaid = !self::wasOffered($s) && $subNeverPaid && $sopNeverPaid;
             if (!$neverPaid && self::emailKey((string)$s['email']) === $key) return true;
         }
         return false;

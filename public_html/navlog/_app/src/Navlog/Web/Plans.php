@@ -7,6 +7,8 @@
 // normal) pour les acheteurs du SOP Trainer (tools/paypal_intro_plan.php).
 // Lues dans config.php (paypalPlans, écrit par tools/paypal_setup.php).
 // Ancienne config avec un seul paypalPlanId : formule mensuelle sans essai.
+// Avec une clé Stripe : stripePlans (un prix Stripe par formule) et
+// stripeIntroCoupon (bon de réduction Stripe « premier mois à -50 % »).
 // =====================================================================
 declare(strict_types=1);
 
@@ -18,13 +20,26 @@ final class Plans
     private const KNOWN = ['monthly' => ['Monthly', 1], 'sixMonths' => ['6 months', 6]];
 
     /** @param array<string, array{price: string, months: int, trial: string, regular: string, intro?: string}> $plans */
-    public function __construct(private readonly array $plans, private readonly string $currency = 'EUR')
+    public function __construct(private readonly array $plans, private readonly string $currency = 'EUR', private readonly bool $introCoupon = false)
     {
     }
 
     public static function fromConfig(array $config): self
     {
         $plans = [];
+        // Stripe (Payments) : un prix par formule ; l'essai et le code SOP Trainer passent dans l'identifiant (Stripe::createSubscription)
+        if (Payments::provider($config) === 'stripe') {
+            // Clé de test (sk_test_) : prix et bon du mode test de Stripe (autres identifiants que ceux du mode live)
+            $test = !Payments::live($config) ? 'Test' : '';
+            foreach ((array)($config["stripe{$test}Plans"] ?? []) as $key => $p) {
+                if (!isset(self::KNOWN[$key]) || !is_array($p) || (string)($p['id'] ?? '') === '') continue;
+                $coupon = $key === 'monthly' ? (string)($config["stripe{$test}IntroCoupon"] ?? '') : '';
+                $plans[$key] = ['price' => number_format((float)($p['price'] ?? 0), 2, '.', ''), 'months' => self::KNOWN[$key][1],
+                    'trial' => $p['id'] . '?trial=' . self::TRIAL_DAYS, 'regular' => (string)$p['id'],
+                    'intro' => $coupon === '' ? '' : $p['id'] . '?coupon=' . rawurlencode($coupon)];
+            }
+            return new self($plans, strtoupper((string)($config['paypalCurrency'] ?? 'EUR')), true);
+        }
         foreach ((array)($config['paypalPlans'] ?? []) as $key => $p) {
             if (!isset(self::KNOWN[$key]) || !is_array($p) || (string)($p['regular'] ?? '') === '') continue;
             $plans[$key] = ['price' => number_format((float)($p['price'] ?? 0), 2, '.', ''), 'months' => self::KNOWN[$key][1],
@@ -74,7 +89,9 @@ final class Plans
     public function introPrice(): string
     {
         $p = (float)($this->plans['monthly']['price'] ?? 0);
-        return $p <= 0 ? '' : self::money(number_format(round($p / 2, 2), 2, '.', ''), $this->currency);
+        // Bon Stripe -50 % : Stripe arrondit la réduction (4.99 -> 2.50 de moins), l'élève paie le reste (2.49)
+        $intro = $this->introCoupon ? $p - round($p / 2, 2) : round($p / 2, 2);
+        return $p <= 0 ? '' : self::money(number_format($intro, 2, '.', ''), $this->currency);
     }
 
     private static function money(string $value, string $currency): string

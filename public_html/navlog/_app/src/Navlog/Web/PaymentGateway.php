@@ -16,10 +16,10 @@ interface PaymentGateway
     public function cancelSubscription(string $id, string $reason): void;
 
     /**
-     * Paiement unique (commande) de $amount $currency, à faire approuver par l'élève.
+     * Paiement unique (commande) de $amount $currency, à faire approuver par l'élève ($email : déjà donné, pas redemandé).
      * @return array{id: string, approveUrl: string}
      */
-    public function createOrder(string $amount, string $currency, string $customId, string $description, string $returnUrl, string $cancelUrl): array;
+    public function createOrder(string $amount, string $currency, string $customId, string $description, string $returnUrl, string $cancelUrl, string $email = ''): array;
 
     /**
      * État d'une commande : CREATED, APPROVED (payée par l'élève, pas encore encaissée), COMPLETED (encaissée), VOIDED…

@@ -115,7 +115,7 @@ final class Reminders
             'Hello,',
             '',
             'Your ' . Plans::TRIAL_DAYS . '-day free trial of Navlog Maker ends on ' . Subscriptions::day($p['trialEnds']) . '.',
-            'PayPal will take your first payment of ' . $this->plans->price($p['plan'] ?? null) . ' on ' . Subscriptions::day($p['nextBilling'] ?? $p['trialEnds'])
+            'Your first payment of ' . $this->plans->price($p['plan'] ?? null) . ' will be taken on ' . Subscriptions::day($p['nextBilling'] ?? $p['trialEnds'])
                 . ' (' . $this->plans->label($p['plan'] ?? null) . ').',
         ], $minutes > 0 ? ['', 'Time saved with Navlog Maker so far: ' . TimeSaved::format($minutes) . '.'] : [], [
             '',

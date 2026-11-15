@@ -62,7 +62,7 @@ final class PayPal implements PaymentGateway
         $this->call('POST', '/v1/billing/subscriptions/' . rawurlencode($id) . '/cancel', ['reason' => mb_substr($reason, 0, 120)]);
     }
 
-    public function createOrder(string $amount, string $currency, string $customId, string $description, string $returnUrl, string $cancelUrl): array
+    public function createOrder(string $amount, string $currency, string $customId, string $description, string $returnUrl, string $cancelUrl, string $email = ''): array
     {
         $r = $this->call('POST', '/v2/checkout/orders', [
             'intent' => 'CAPTURE',

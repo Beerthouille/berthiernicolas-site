@@ -1,6 +1,8 @@
 <?php
 // =====================================================================
-// Abonnements payants (PayPal, mensuels ou 6 mois, renouvelés automatiquement).
+// Abonnements payants (mensuels ou 6 mois, renouvelés automatiquement).
+// Prestataire : Stripe pour les nouveaux, PayPal pour les anciens (Payments) ;
+// « PayPal » ci-dessous = le prestataire, même contrat (PaymentGateway).
 //   1. start()   : l'élève choisit numéro, e-mail, mot de passe et formule ->
 //                  compte « pending » + abonnement PayPal à approuver ; un
 //                  nouveau compte a 7 jours d'essai (formule PayPal « trial » :
@@ -62,7 +64,7 @@ final class Subscriptions
         if ($old !== null) $old = $this->accounts->get($student);   // ancien compte : mot de passe converti par verify()
         $seen = $old === null ? null : json_encode($old);
         if ($old !== null && !$mine) {
-            $abandoned = StudentAccounts::offered($old) === null && ($old['paid']['status'] ?? '') === 'pending'
+            $abandoned = !StudentAccounts::wasOffered($old) && ($old['paid']['status'] ?? '') === 'pending'
                 && $now->getTimestamp() - strtotime($old['paid']['created'] ?? 'now') > self::ABANDONED_S;
             if ($abandoned) {                                  // payé finalement ? PayPal relu avant de libérer le numéro
                 $old = $this->refresh($old, true, $now);
@@ -74,7 +76,7 @@ final class Subscriptions
             }
             $old = null;                                       // inscription abandonnée par quelqu'un d'autre : on repart de zéro
         }
-        if ($old !== null && StudentAccounts::freeNavlog($old)) {
+        if ($old !== null && StudentAccounts::freeNavlog($old, $now)) {
             throw new \InvalidArgumentException('Navlog Maker is offered on your account: just sign in.');
         }
         if ($old !== null && StudentAccounts::isActive($old, $now)) {
@@ -107,6 +109,14 @@ final class Subscriptions
         $trial = !$intro && !($old['trialUsed'] ?? false) && ($old === null || !isset($old['paid']['paidUntil'])) && $this->plans->hasTrial($plan);
 
         if ($old === null) $this->emailCodes?->require($email, $emailCode, $now);   // nouveau compte : code reçu par e-mail
+        // Abonnement suspendu (prélèvement refusé) : arrêté avant le nouveau, sinon un nouvel essai de prélèvement ferait payer deux fois
+        if (($old['paid']['status'] ?? '') === 'suspended') {
+            try {
+                $this->gateway->cancelSubscription($old['paid']['subscriptionId'], 'Replaced by a new subscription');
+            } catch (\RuntimeException $e) {
+                error_log('[navlog] ' . $e->getMessage());
+            }
+        }
         $back = $this->siteUrl . '?paypal=%s&student=' . rawurlencode($student);
         $sub = $this->gateway->createSubscription($intro ? $this->plans->introId() : $this->plans->paypalId($plan, $trial), $student, $email,
             sprintf($back, 'return'), sprintf($back, 'cancel'));
@@ -122,7 +132,7 @@ final class Subscriptions
                 'plan' => $plan, 'trial' => $trial, 'intro' => $intro,
                 'nextBilling' => null, 'paidUntil' => $old['paid']['paidUntil'] ?? null, 'checkedAt' => StudentAccounts::iso($now)],
             'resume' => hash('sha256', $resume),
-        ] + array_intersect_key($old ?? [], array_flip(['seen', 'saved', 'mail', 'trialUsed', 'sop', 'navlogCode', 'sopResume', 'free']));
+        ] + array_intersect_key($old ?? [], array_flip(['seen', 'saved', 'mail', 'trialUsed', 'sop', 'navlogCode', 'sopResume', 'free', 'freeUntil']));
         // Rien n'a changé entre-temps (deux inscriptions en même temps sur le même numéro : une seule passe)
         $saved = $this->accounts->put($record, static fn(?array $cur) => ($cur === null ? null : json_encode($cur)) === $seen);
         if (!$saved) {
@@ -145,7 +155,7 @@ final class Subscriptions
         $change = ['checkedAt' => StudentAccounts::iso($now)];
         try {
             $info = $this->gateway->getSubscription($p['subscriptionId']);
-            if ($info['customId'] !== ($p['customId'] ?? $s['student'])) throw new \RuntimeException('PayPal subscription of another student');
+            if ($info['customId'] !== ($p['customId'] ?? $s['student'])) throw new \RuntimeException('Subscription of another student');
             $change += match ($info['status']) {
                 'ACTIVE' => self::active($info['nextBilling'], $now, $this->plans->months($p['plan'] ?? null)),
                 'APPROVAL_PENDING', 'APPROVED' => ['status' => 'pending'],
@@ -290,15 +300,19 @@ final class Subscriptions
     {
         $sopPaid = ($s['sop']['status'] ?? '') === 'paid';
         // Navlog Maker offert : SOP Trainer offert aussi (free both), acheté, ou pas du tout
-        if (StudentAccounts::freeNavlog($s)) return ['plan' => 'unlimited', 'sop' => $sopPaid, 'sopFree' => StudentAccounts::freeSop($s)];
+        if (StudentAccounts::freeNavlog($s, $now)) return ['plan' => 'unlimited', 'sop' => $sopPaid, 'sopFree' => StudentAccounts::freeSop($s, $now),
+            'freeUntil' => $s['freeUntil'] ?? null];
         $sop = ['sop' => $sopPaid, 'sopCode' => $sopPaid && !isset($s['navlogCode']['usedAt']) ? $this->accounts->sopCode($s['student']) : null,
             'introPrice' => $this->plans->hasIntro() ? $this->plans->introPrice() : null, 'email' => $s['email'] ?? ''];
+        // Accès offert pour un temps, fini, sans abonnement : page « renouveler », avec la date de fin de l'offre
+        if (!isset($s['paid']) && isset($s['freeUntil'])) return ['plan' => 'offerEnded', 'paidUntil' => $s['freeUntil']] + $sop;
         if (!isset($s['paid'])) return ['plan' => 'sop'] + $sop;
         $p = $s['paid'];
         return ['plan' => 'paid', 'planKey' => $p['plan'] ?? 'monthly', 'planName' => $this->plans->name($p['plan'] ?? null),
             'price' => $this->plans->price($p['plan'] ?? null), 'priceLabel' => $this->plans->label($p['plan'] ?? null),
             'status' => $p['status'], 'nextBilling' => $p['nextBilling'] ?? null, 'paidUntil' => $p['paidUntil'] ?? null,
-            'trialEnds' => self::inTrial($s, $now) ? $p['trialEnds'] : null] + $sop;
+            'trialEnds' => self::inTrial($s, $now) ? $p['trialEnds'] : null,
+            'provider' => Payments::isStripe((string)$p['subscriptionId']) ? 'stripe' : 'paypal'] + $sop;
     }
 
     /** Pendant l'essai gratuit (actif ou déjà résilié) ? */
@@ -328,8 +342,8 @@ final class Subscriptions
             $trial ? 'Welcome to Navlog Maker: your ' . Plans::TRIAL_DAYS . '-day free trial has started.' : 'Thank you for subscribing to Navlog Maker.',
             '',
             "Student code: {$s['student']}",
-            $intro ? "Plan: first month {$this->plans->introPrice()} with your SOP Trainer code, then {$this->plans->label($plan)}, renewed automatically by PayPal."
-                : "Plan: {$this->plans->label($plan)}, renewed automatically by PayPal.",
+            $intro ? "Plan: first month {$this->plans->introPrice()} with your SOP Trainer code, then {$this->plans->label($plan)}, renewed automatically."
+                : "Plan: {$this->plans->label($plan)}, renewed automatically.",
         ], $trial ? [
             'Free until ' . self::day($s['paid']['trialEnds']) . '. First payment: ' . self::day($s['paid']['nextBilling'] ?? null) . '.',
         ] : [

@@ -15,7 +15,7 @@ $appDir = is_dir(__DIR__ . '/../_app') ? __DIR__ . '/../_app' : dirname(__DIR__,
 require $appDir . '/src/autoload.php';
 
 use Navlog\Web\Mailer;
-use Navlog\Web\PayPal;
+use Navlog\Web\Payments;
 use Navlog\Web\Plans;
 use Navlog\Web\Reminders;
 use Navlog\Web\StudentAccounts;
@@ -27,6 +27,6 @@ $siteUrl = (string)($config['siteUrl'] ?? 'https://berthiernicolas.fr/navlog/');
 $accounts = new StudentAccounts($varDir);
 $plans = Plans::fromConfig($config);
 $mailer = new Mailer((string)($config['mailFrom'] ?? 'contact@berthiernicolas.fr'));
-$subs = new Subscriptions($accounts, PayPal::fromConfig($config), $mailer, $siteUrl, $plans);
+$subs = new Subscriptions($accounts, Payments::fromConfig($config), $mailer, $siteUrl, $plans);
 $sent = (new Reminders($accounts, $subs, $mailer, $plans, $siteUrl, $varDir))->run();
 echo "$sent email(s) sent\n";

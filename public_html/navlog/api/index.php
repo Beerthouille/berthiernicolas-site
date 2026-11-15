@@ -74,7 +74,7 @@ use Navlog\Web\Flights;
 use Navlog\Web\FormData;
 use Navlog\Web\InputParser;
 use Navlog\Web\Mailer;
-use Navlog\Web\PayPal;
+use Navlog\Web\Payments;
 use Navlog\Web\Plans;
 use Navlog\Web\PlanService;
 use Navlog\Web\Reminders;
@@ -156,13 +156,14 @@ $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
 $accounts = new StudentAccounts($varDir);
 $access = new Access($varDir, $accounts);
 // Adresse de la page : jamais tirée de la requête en ligne (liens des e-mails)
-$siteUrl = $local ? 'http://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/' : (string)($config['siteUrl'] ?? 'https://berthiernicolas.fr/navlog/');
+// En local : la page d'où vient l'appel (/navlog/ avec tools/dev_router.php, / avec le serveur de l'admin), pour revenir au même endroit après le paiement
+$siteUrl = $local ? 'http://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . preg_replace('#api/[^/]*$#', '', (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH))
+    : (string)($config['siteUrl'] ?? 'https://berthiernicolas.fr/navlog/');
 $plans = Plans::fromConfig($config);
 $mailer = new Mailer((string)($config['mailFrom'] ?? 'contact@berthiernicolas.fr'), $local ? "$varDir/mail" : null);
-$subs = new Subscriptions($accounts, PayPal::fromConfig($config), $mailer, $siteUrl, $plans, new EmailCodes($varDir, $mailer));
-// En local avec PayPal « live » : fermé (un essai serait un vrai paiement)
-$subscriptionsOpen = $plans->open() && ($config['paypalClientId'] ?? '') !== ''
-    && !($local && ($config['paypalMode'] ?? '') === 'live');
+$subs = new Subscriptions($accounts, Payments::fromConfig($config), $mailer, $siteUrl, $plans, new EmailCodes($varDir, $mailer));
+// En local avec de vrais paiements (Stripe sk_live_, PayPal live) : fermé (un essai serait un vrai paiement)
+$subscriptionsOpen = $plans->open() && Payments::open($config, $local);
 // E-mails programmés (astuces J+1, fin d'essai) : vérifiés au chargement de la page, au plus toutes les 10 min
 $reminders = static function () use ($accounts, $subs, $mailer, $plans, $siteUrl, $varDir): void {
     try {
@@ -189,7 +190,7 @@ try {
         $stats = (new Stats($varDir, new UsageLog($varDir . '/logs')))
             ->public($accounts, (new DataStore($appDir . '/data', $varDir . '/data'))->refData());
         reply(200, ['subscriptions' => $subscriptionsOpen, 'price' => $plans->price('monthly'), 'plans' => $plans->public(),
-            'trialDays' => Plans::TRIAL_DAYS, 'sandbox' => ($config['paypalMode'] ?? '') !== 'live', 'stats' => $stats]);
+            'trialDays' => Plans::TRIAL_DAYS, 'sandbox' => !Payments::live($config), 'provider' => Payments::provider($config), 'stats' => $stats]);
     }
     // PDF gardé pour un téléphone (lien secret, 30 min) : affiché dans l'onglet, pas téléchargé
     if ($action === 'file' && $method === 'GET') {

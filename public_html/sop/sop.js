@@ -216,7 +216,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
       $('#buyStudent').value = student;
       $('#buyPassword').value = password;
       $('#buyPassword2').value = password;
-      gate(data.pending ? 'Your payment for SOP Trainer was not completed. Continue to PayPal below to finish it.' : NO_ACCESS, true);
+      gate(data.pending ? 'Your payment for SOP Trainer was not completed. Continue to payment below to finish it.' : NO_ACCESS, true);
       gatePanel('buyForm');
       return;
     }
@@ -379,14 +379,14 @@ async function loadShop() {
   if (!shop.open) return;
   $('#gatePrice').textContent = `Included with Navlog Maker, or ${shop.price} one-off for life`;
   $('#buyTeaser .buy-price').textContent = shop.price;
-  $('#buyIntro').textContent = `${shop.price} one-off (Spanish VAT included), paid with PayPal. No subscription.${shop.sandbox ? ' Test mode: PayPal sandbox, no real payment.' : ''}`;
-  $('#buyGo').textContent = `Pay ${shop.price} with PayPal`;
+  $('#buyIntro').textContent = `${shop.price} one-off (Spanish VAT included), paid ${shop.provider === 'stripe' ? 'by card, Apple Pay or Google Pay' : 'with PayPal'}. No subscription.${shop.sandbox ? ' Test mode: no real payment.' : ''}`;
+  $('#buyGo').textContent = `Pay ${shop.price}${shop.provider === 'stripe' ? '' : ' with PayPal'}`;
   if (shop.introPrice) $('#buyPoint2').textContent = `A code for your first month of Navlog Maker at ${shop.introPrice} instead of ${shop.monthlyPrice}`;
 }
 
 /** Retour de PayPal : le paiement est relu et encaissé par le serveur (quelques secondes). */
 async function paypalReturn(student) {
-  gate('Checking your payment with PayPal…', false, true);
+  gate('Checking your payment…', false, true);
   $('#loginStudent').value = student;
   let saved = {};
   try { saved = JSON.parse(sessionStorage.getItem('sop-resume') || '{}'); } catch (err) { /* rien */ }
@@ -408,7 +408,7 @@ async function paypalReturn(student) {
     }
     await new Promise((r) => setTimeout(r, 2500));
   }
-  gate('PayPal has not confirmed the payment yet. If you paid, wait a minute, then sign in.');
+  gate('The payment is not confirmed yet. If you paid, wait a minute, then sign in.');
 }
 $('#logout').addEventListener('click', () => {
   tokenStore.clear();

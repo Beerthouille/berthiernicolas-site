@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../style.css?v=7ab19c0b" />
+  <link rel="stylesheet" href="../style.css?v=5d386d22" />
   <link rel="stylesheet" href="admin.css?v=2243120c" />
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -150,13 +150,23 @@
               <option value="sop">SOP Trainer only</option>
             </select>
           </label>
+          <label>For <small>(new account)</small>
+            <select id="stMonths">
+              <option value="0">No end date</option>
+              <option value="1">1 month</option>
+              <option value="2">2 months</option>
+              <option value="3">3 months</option>
+              <option value="6">6 months</option>
+              <option value="12">12 months</option>
+            </select>
+          </label>
           <button type="button" class="ghost small" id="stGenerate">Generate</button>
           <button type="submit" class="primary" id="stSave">Save password</button>
         </form>
         <datalist id="stNumbers"></datalist>
         <p class="error-text" id="stError" hidden></p>
         <ul class="alerts" id="stDone"></ul>
-        <p class="hint">The student signs in on the Navlog page with their student number and this password; the number is then filled in as their Student code. Accounts created here are offered, with no trial and no payment: choose Navlog Maker, SOP Trainer or both (change it later in the Offered column). They can still pay for the other tool themselves. At their first sign-in, the student must choose their own password (and give an email address), so this one only works once. Students can also subscribe themselves with PayPal: Monthly or 6 months, with a 7-day free trial, or buy SOP Trainer alone (10 €, for life, with a half-price first month of Navlog). Give SOP / Remove SOP changes that access by hand: refunds are done in your PayPal account. Passwords are stored encrypted and cannot be shown again. To unlock a student who forgot their password and has no email, save a new one for the same number.</p>
+        <p class="hint">The student signs in on the Navlog page with their student number and this password; the number is then filled in as their Student code. Accounts created here are offered, with no trial and no payment: choose Navlog Maker, SOP Trainer or both (change it later in the Offered column), with no end date or for a few months (a student who pays cash; change it later with End date). After the end date, the account is like an ended subscription: the student can subscribe online. They can still pay for the other tool themselves. At their first sign-in, the student must choose their own password (and give an email address), so this one only works once. Students can also subscribe themselves online (Stripe: card, Apple Pay or Google Pay; older subscriptions stay with PayPal): Monthly or 6 months, with a 7-day free trial, or buy SOP Trainer alone (10 €, for life, with a half-price first month of Navlog). Give SOP / Remove SOP changes that access by hand: refunds are done in your Stripe or PayPal account (the Navlog Maker column says which). Passwords are stored encrypted and cannot be shown again. To unlock a student who forgot their password and has no email, save a new one for the same number.</p>
         <div class="table-wrap">
           <table class="data act" id="stTable">
             <thead><tr><th>Student</th><th>Offered</th><th>Navlog Maker</th><th>SOP Trainer</th><th>Email</th><th>Password set</th><th>Last activity</th><th></th></tr></thead>
@@ -283,7 +293,7 @@
   </div>
 
   <script src="../modal.js?v=fa6e9c96" defer></script>
-  <script src="admin.js?v=f4a9f7b7" defer></script>
+  <script src="admin.js?v=40c85bb7" defer></script>
   <script src="admin-sop.js?v=570fbef9" defer></script>
 </body>
 </html>

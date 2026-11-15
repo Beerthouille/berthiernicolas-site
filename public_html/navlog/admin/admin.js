@@ -654,13 +654,15 @@ const dayOf = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: '
 const FREE_LABEL = { both: 'Navlog Maker + SOP Trainer', navlog: 'Navlog Maker only', sop: 'SOP Trainer only' };
 const freeNavlogOf = (s) => s.free === 'both' || s.free === 'navlog';
 const freeSopOf = (s) => s.free === 'both' || s.free === 'sop';
+// Durée de l'accès offert (mois à partir d'aujourd'hui ; 0 = sans fin)
+const MONTHS = [['0', 'No end date'], ['1', '1 month'], ['2', '2 months'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months']];
 
 // Navlog Maker : offert, ou abonnement PayPal (mensuel / 6 mois, essai) et son état
 function planOf(s) {
-  if (freeNavlogOf(s)) return 'Offered';
-  if (!s.paid) return 'No subscription';
+  if (freeNavlogOf(s)) return s.freeUntil ? `Offered until ${dayOf(s.freeUntil)}` : 'Offered';
+  if (!s.paid) return s.freeUntil ? `Offer ended ${dayOf(s.freeUntil)}` : 'No subscription';
   const d = dayOf;
-  const name = s.paid.plan === 'sixMonths' ? '6 months' : 'Monthly';
+  const name = `${s.paid.plan === 'sixMonths' ? '6 months' : 'Monthly'} (${s.paid.provider === 'stripe' ? 'Stripe' : 'PayPal'})`;
   const trial = s.paid.trialEnds && new Date(s.paid.trialEnds) > new Date();
   if (trial && s.paid.status === 'active') return `${name} · free trial until ${d(s.paid.trialEnds)}`;
   if (trial && s.paid.status === 'cancelled') return `${name} · trial cancelled, access until ${d(s.paid.paidUntil)}`;
@@ -677,13 +679,13 @@ function planOf(s) {
 function sopOf(s) {
   const bought = s.sop && s.sop.status === 'paid';
   const code = s.codeUsed ? ` · Navlog code used ${dayOf(s.codeUsed)}` : bought ? ' · Navlog code not used' : '';
-  if (bought) return `Bought ${dayOf(s.sop.paidAt)}${s.sop.by === 'admin' ? ' (given by you)' : ''}${code}`;
-  if (freeSopOf(s)) return 'Offered';
+  if (bought) return `Bought ${dayOf(s.sop.paidAt)}${s.sop.by === 'admin' ? ' (given by you)' : s.sop.by === 'stripe' ? ' (Stripe)' : ' (PayPal)'}${code}`;
+  if (freeSopOf(s)) return s.freeUntil ? `Offered until ${dayOf(s.freeUntil)}` : 'Offered';
   if (s.paid && s.paid.paidUntil && new Date(s.paid.paidUntil) > new Date()) return 'Included in the subscription';
   return {
     pending: 'Payment not completed',
     cancelled: 'Payment cancelled',
-    mismatch: 'Wrong amount paid: check PayPal',
+    mismatch: 'Wrong amount paid: check Stripe or PayPal',
     revoked: 'Access removed',
   }[s.sop?.status] || '—';
 }
@@ -707,7 +709,7 @@ function renderStudents(list) {
     const del = el('button', { type: 'button', className: 'icon', textContent: '×', title: `Delete the account of ${s.student}` });
     del.setAttribute('aria-label', `Delete the account of ${s.student}`);
     del.addEventListener('click', async () => {
-      const sub = paying ? ' Their PayPal subscription is cancelled too.' : '';
+      const sub = paying ? ' Their subscription is cancelled too: no more payments.' : '';
       if (!(await NavModal.confirm(`They will no longer be able to sign in, and their saved flights are deleted.${sub}`,
         { title: `Delete student ${s.student}?`, ok: 'Delete account', danger: true }))) return;
       const res = await api('studentDelete', { student: s.student });
@@ -721,7 +723,7 @@ function renderStudents(list) {
       const sopBtn = el('button', { type: 'button', className: 'ghost small', textContent: has ? 'Remove SOP' : 'Give SOP' });
       sopBtn.addEventListener('click', async () => {
         if (!(await NavModal.confirm(has
-          ? 'They lose their lifetime access to SOP Trainer, and their Navlog Maker code stops working. Refund them first from your PayPal account if needed.'
+          ? 'They lose their lifetime access to SOP Trainer, and their Navlog Maker code stops working. Refund them first from your Stripe or PayPal account if needed.'
           : 'They get lifetime access to SOP Trainer, and a code for half price on their first month of Navlog Maker.',
         { title: has ? `Remove SOP Trainer from ${s.student}?` : `Give SOP Trainer to ${s.student}?`, ok: has ? 'Remove access' : 'Give access', danger: has }))) return;
         const res = await api(has ? 'sopRevoke' : 'sopGrant', { student: s.student });
@@ -733,7 +735,7 @@ function renderStudents(list) {
     if (!s.free) {                                         // compte payant (un compte offert change d'accès dans sa colonne)
       const free = el('button', { type: 'button', className: 'ghost small', textContent: 'Make unlimited' });
       free.addEventListener('click', async () => {
-        const sub = paying ? ' Their PayPal subscription is cancelled: no more payments.' : '';
+        const sub = paying ? ' Their subscription is cancelled: no more payments.' : '';
         if (!(await NavModal.confirm(`They keep their password and get free access with no end date.${sub}`,
           { title: `Give student ${s.student} unlimited access?`, ok: 'Make unlimited' }))) return;
         const res = await api('studentUnlimited', { student: s.student });
@@ -741,6 +743,25 @@ function renderStudents(list) {
         renderStudents((await res.json()).students);
       });
       actions.push(free);
+    }
+    // Accès offert pour un temps (élève qui paie en espèces) : fin dans N mois à partir d'aujourd'hui, ou sans fin
+    if (s.free || s.freeUntil) {
+      const end = el('button', { type: 'button', className: 'ghost small', textContent: 'End date' });
+      end.addEventListener('click', async () => {
+        const pick = el('select', { className: 'st-months' }, ...MONTHS.map(([v, label]) => opt(v, label)));
+        pick.value = '1';
+        const ok = await NavModal.open({
+          title: `End date of ${s.student}'s free access`,
+          text: `${s.freeUntil ? `Now: ${new Date(s.freeUntil) > new Date() ? 'until' : 'ended'} ${dayOf(s.freeUntil)}. ` : 'Now: no end date. '}Counted from today. After that date, they can no longer sign in, like an ended subscription: they can subscribe with PayPal.`,
+          content: el('label', {}, 'Access ends after', pick),
+          actions: [{ label: 'Cancel', value: false }, { label: 'Save', value: true, kind: 'primary' }],
+        });
+        if (!ok) return;
+        const res = await api('studentUntil', { student: s.student, months: Number(pick.value) });
+        if (!res.ok) { stError(res.status === 422 ? (await res.json()).message : `Server error (${res.status}).`); return; }
+        renderStudents((await res.json()).students);
+      });
+      actions.push(end);
     }
     // Compte suspect : pop-up qui demande le vrai numéro d'élève, accès coupé après le délai
     const ask = el('button', { type: 'button', className: 'ghost small', textContent: s.codeCheck ? 'Cancel code request' : 'Ask real code' });
@@ -777,7 +798,10 @@ function renderStudents(list) {
         renderStudents((await res.json()).students);
         $('#stDone').prepend(el('li', { className: 'ok', textContent: `Student ${s.student}: ${FREE_LABEL[pick.value]} offered.` }));
       });
-      offered = el('td', {}, pick, s.mustChange ? el('div', { className: 'hint', textContent: 'Password not chosen yet' }) : '');
+      offered = el('td', {}, pick, s.freeUntil ? el('div', { className: 'hint', textContent: `Until ${dayOf(s.freeUntil)}` }) : '',
+        s.mustChange ? el('div', { className: 'hint', textContent: 'Password not chosen yet' }) : '');
+    } else if (s.freeUntil) {
+      offered = cell(`Ended ${dayOf(s.freeUntil)}`);
     }
     const code = s.codeCheck ? `Real code asked · blocked from ${dayOf(s.codeCheck)}`
       : s.codeChanged ? `Was ${s.codeChanged.from} until ${dayOf(s.codeChanged.at)}` : '';
@@ -835,13 +859,14 @@ $('#studentForm').addEventListener('submit', async (e) => {
     { title: `Replace the password of ${student}?`, ok: 'Replace' }))) return;
   $('#stSave').disabled = true;
   try {
-    const res = await api('studentSave', { student, password, access: $('#stAccess').value });
+    const res = await api('studentSave', { student, password, access: $('#stAccess').value, months: Number($('#stMonths').value) });
     if (res.status === 403) { showLogin('Session expired: please sign in again.'); return; }
     const data = await res.json();
     if (res.status === 422) { stError(data.message); return; }
     if (!res.ok) throw new Error(`Server error (${res.status})`);
     renderStudents(data.students);
-    const where = replacing ? '' : ` Access: ${FREE_LABEL[$('#stAccess').value]}.`;
+    const until = data.students.find((x) => x.student === student)?.freeUntil;
+    const where = replacing ? '' : ` Access: ${FREE_LABEL[$('#stAccess').value]}${until ? `, until ${dayOf(until)}` : ''}.`;
     $('#stDone').prepend(el('li', { className: 'ok', textContent: `Saved: student ${student} signs in with student code ${student} and password "${password}". Give it to them now, it cannot be shown again. They choose their own password at their first sign-in.${where}` }));
     $('#stNumber').value = '';
     $('#stPassword').value = '';

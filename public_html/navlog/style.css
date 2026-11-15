@@ -620,7 +620,6 @@ button.icon.danger { padding: 0; }   /* × de suppression : reste centré dans s
 .time-saved { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; flex-wrap: wrap; margin-top: 1.5rem;
   padding: 1rem 1.5rem; border-radius: 16px; background: var(--panel); }
 .time-saved p { margin: 0; }
-.time-saved strong { font: 700 1.125rem var(--head); color: var(--accent); }
 .time-saved .hint { display: block; margin: .125rem 0 0; }
 .time-saved .hint:empty { display: none; }
 .ts-icon { margin-right: .25rem; }
@@ -998,10 +997,9 @@ button.small, .file-btn { min-height: 32px; padding: 0 .75rem; font-size: .8125r
 .sum-pop button { padding-left: 1.75rem; }
 
 /* ----- Chiffres, surtitres, champs, surfaces (1.5.0) ----- */
-/* Chiffres lus d'un coup d'œil (résumé, barre du bas, temps gagné) : JetBrains Mono à chasse fixe, unités en Inter */
+/* Chiffres lus d'un coup d'œil (résumé, barre du bas) : JetBrains Mono à chasse fixe, unités en Inter */
 .sum-grid dd { font: 500 1.25rem/1.2 var(--mono); font-variant-numeric: tabular-nums; }
 .sum-grid dd small { font: 400 .8125rem var(--body); color: var(--ink-soft); }
-.time-saved strong { font: 500 1.125rem var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
 .sum-bar > span:not(.dot):not(.sum-bar-status) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 /* Surtitres : un seul style (mono 11/600, +0.1em, capitales, gris) */
 .label, .acc-label, .legs-head, .leg .names small, .chip small, .semi-tip, .tags i, .notam-up .notam-title small,
@@ -1127,9 +1125,6 @@ body[data-sign="type"] .pad-box { display: none; }
 /* Barre « Step N of 12 » : collée au bord du haut, sans coins en haut, un filet dessous ; progression en ambre plein */
 .wz-progress { border-radius: 0 0 var(--r-md) var(--r-md); border-bottom: 1px solid var(--line); }
 .wz-bar span { background: var(--active); }
-/* « You have saved » : les palettes du tableau des départs */
-.time-saved { --fids-amber: #F2B53A; }
-.time-saved strong .flap { width: 1.25rem; height: 1.75rem; margin: 0 1px; font-size: 1.125rem; vertical-align: middle; }
 
 /* ----- Téléphone (1.6.0) : libellés courts, bouton NOTAM pleine largeur, étiquette sous le titre ----- */
 .short { display: none; }
