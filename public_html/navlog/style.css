@@ -72,7 +72,7 @@ h3 { font: 600 1.02rem/1.3 var(--head); margin: 1.4rem 0 .7rem; }
 .gate-actions { margin-top: 1rem; gap: 1rem; }
 .gate .back-link { margin-top: .8rem; }
 label.check { flex-direction: row; align-items: flex-start; gap: .6rem; margin-top: 1rem; font-weight: 400; line-height: 1.45; }
-label.check input { width: 1.1rem; min-height: 1.1rem; height: 1.1rem; flex: none; margin-top: .15rem; accent-color: var(--accent); }
+label.check input { flex: none; margin-top: .1rem; }
 label.check a { color: var(--accent); }
 /* ----- Chargement : page neutre jusqu'au choix connexion / app (app.js retire .booting) ----- */
 /* Filet de sécurité : si app.js ne se charge pas, la page réapparaît au bout de 10 s */
@@ -212,6 +212,20 @@ input, select {
 }
 input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 1px; }
 input:disabled { opacity: .65; }
+/* Cases à cocher dessinées (pas la case grise du système) : ambre une fois cochées, coche marine */
+input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; min-height: 20px; padding: 0; flex: none;
+  display: inline-grid; place-content: center; border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--field); cursor: pointer; }
+input[type="checkbox"]::before { content: ""; width: 12px; height: 12px; background: #182430; transform: scale(0); transition: transform .12s ease;
+  clip-path: polygon(14% 44%, 0 65%, 45% 100%, 100% 18%, 82% 2%, 42% 64%); }
+input[type="checkbox"]:checked { background: #E8AE48; border-color: #E8AE48; }
+input[type="checkbox"]:checked::before { transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { input[type="checkbox"]::before { transition: none; } }
+/* Listes déroulantes : flèche fine de l'app à la place de celle du système */
+select { -webkit-appearance: none; appearance: none; padding-right: 2.2rem; background-repeat: no-repeat; background-position: right .75rem center; background-size: 12px 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5l4 4 4-4' fill='none' stroke='%2346515E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.is-dark select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5l4 4 4-4' fill='none' stroke='%23B9B4A6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* Barres de défilement fines dans les fenêtres, la liste du bas et le résumé */
+.sum-pop, .nm-dialog, .side .summary { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; }
 /* iPhone / iPad : le champ date / heure natif garde sa propre hauteur et déborde sur le champ suivant */
 input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; height: 2.6rem; line-height: 1.3; }
 input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { margin: 0; min-height: 1.3em; text-align: left; }
@@ -227,7 +241,10 @@ button.primary, button.ghost {
   border-radius: 999px; padding: .62rem 1.2rem; cursor: pointer; font-weight: 600; border: 1.5px solid var(--ink);
 }
 button.primary { background: var(--ink); color: var(--bg); }
-button.primary:disabled { opacity: .45; cursor: not-allowed; }
+button.primary:disabled { opacity: .4; cursor: not-allowed; }
+/* Bouton désactivé : le même bouton, effacé (jamais une autre couleur) */
+button:disabled { opacity: .4; cursor: not-allowed; filter: none; }
+.dl.recommended button:disabled, .dl:not(.recommended) button:disabled { opacity: .4; }
 button.ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 button.small { padding: .38rem .8rem; font-size: .85rem; }
 button.icon { width: 2.6rem; height: 2.6rem; flex: none; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 0; display: inline-grid; place-items: center; }
@@ -255,9 +272,19 @@ details.alternate .route { margin-top: .8rem; }
 button.ghost.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .map-tools .map-terrain { margin-left: auto; }
 .map { height: clamp(18rem, 55vh, 30rem); border-radius: 10px; border: 1.5px solid var(--line-strong); isolation: isolate; z-index: 0; font: 500 .8rem var(--body); }
-.is-dark .map .leaflet-tile-pane { filter: brightness(.82) contrast(1.05); }
+.is-dark .map .leaflet-tile-pane { filter: saturate(.55) brightness(.78) contrast(1.05); }   /* fond de carte calme : la route reste la plus claire */
 .map .pin-label { padding: 0 .3rem; border: 0; border-radius: 4px; box-shadow: none; background: rgba(255, 255, 255, .85); color: #182430; font: 600 .72rem/1.5 var(--body); pointer-events: auto; cursor: pointer; }
 .map .pin-label::before { display: none; }
+/* Commandes Leaflet aux couleurs de l'app : ni boutons blancs ni police Lucida, crédit court et discret */
+.map .leaflet-bar { border: 0; box-shadow: 0 4px 12px rgba(0, 0, 0, .25); border-radius: 8px; }
+.map .leaflet-bar a { width: 36px; height: 36px; font: 500 18px/34px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line-strong); }
+.map .leaflet-bar a:first-child { border-radius: 8px 8px 0 0; }
+.map .leaflet-bar a:last-child { border-radius: 0 0 8px 8px; border-top: 0; }
+.map .leaflet-bar a:hover { background: var(--panel-2); color: var(--ink); }
+.map .leaflet-bar a.leaflet-disabled { color: var(--ink-soft); background: var(--panel); opacity: .6; }
+.map .leaflet-control-attribution { font: 400 11px/1.5 var(--body); color: var(--ink-soft); padding: 1px 6px; border-radius: 6px 0 0 0;
+  background: color-mix(in srgb, var(--panel) 82%, transparent); }
+.map .leaflet-control-attribution a { color: var(--ink-soft); text-decoration: underline; }
 .map .pin-ad { font-weight: 700; z-index: 2; }        /* aérodromes au-dessus des autres noms : toujours touchables au doigt */
 /* Noms des waypoints et points CTR : cachés (carte lisible sur téléphone) ; visibles au survol, une fois cliqués, ou dans la route */
 .map .pin-wp, .map .pin-ctr { display: none; }
@@ -402,7 +429,8 @@ h2 { font-size: 1.4rem; letter-spacing: -.01em; }
 /* Téléphone : barre des chiffres clés en bas de l'écran (flotte au-dessus de la page) */
 .sum-bar { position: fixed; z-index: 50; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-radius: 14px; background: #0B1118; color: #F1ECDF;
-  font: 400 .88rem var(--body); text-align: left; border: 0; cursor: pointer; text-decoration: none; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+  font: 400 .88rem var(--body); text-align: left; border: 1px solid rgba(241, 236, 223, .2); cursor: pointer; text-decoration: none;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .35); }   /* un calque posé sur la page, pas une découpe */
 .sum-bar b { font-family: var(--head); }
 .sum-bar-status::after { content: " ▴"; }
 .sum-bar[aria-expanded="true"] .sum-bar-status::after { content: " ▾"; }
@@ -422,13 +450,18 @@ h2 { font-size: 1.4rem; letter-spacing: -.01em; }
 .sum-bar.bad .dot { background: #F2867D; }
 .sum-bar.warn .dot { background: #E8AE48; }
 .sum-bar-status { margin-left: auto; color: #B9B4A6; white-space: nowrap; }
-@media (max-width: 999px) { body:not(.gated) main { padding-bottom: 6rem; } html { scroll-padding-bottom: 5rem; } }
+/* Place sous la barre du bas (hauteur + 24 px) : elle ne cache ni la fin de la page ni le pied de page */
+@media (max-width: 999px) { body[data-view="wizard"]:not(.gated) { padding-bottom: 5.5rem; } html { scroll-padding-bottom: 5rem; } }
 
 /* Fichiers de route dans le bandeau ; barre du bas sur une ligne */
 .app-head { justify-content: space-between; gap: 1.2rem 2rem; flex-wrap: wrap; }
 .app-head .routefile { margin: 0; flex: none; }
 .app-head .routefile-buttons { grid-template-columns: auto auto; gap: .6rem; }
-.app-head .routefile button.accent { padding: .6rem 1.2rem; color: #182430; background: #E8AE48; border-color: #E8AE48; }
+/* « My flights / Save flight » : boutons secondaires (contour), l'ambre est gardé pour l'actif et l'attention */
+.app-head .routefile button.accent { padding: .6rem 1.2rem; color: #F6F1E4; background: rgba(14, 22, 32, .35); border-color: rgba(246, 241, 228, .45); }
+.app-head .routefile button.accent:hover { background: rgba(14, 22, 32, .55); }
+body[data-view="back"] .app-head .routefile button.accent, body[data-view="start"] .app-head .routefile button.accent,
+body[data-view="std"] .app-head .routefile button.accent { color: var(--ink); background: transparent; border-color: var(--line-strong); }
 .app-head .route-msg { color: rgba(246, 241, 228, .85); max-width: 22rem; }
 .sum-bar { white-space: nowrap; overflow: hidden; }
 .sum-bar span:not(.dot) { overflow: hidden; text-overflow: ellipsis; }
@@ -440,7 +473,7 @@ h2 { font-size: 1.4rem; letter-spacing: -.01em; }
 @media (min-width: 1000px) and (max-height: 920px) {
   .side .summary { display: none; }
   .sum-bar:not(.off):not([hidden]) { display: flex !important; }   /* vide (pas encore de route) : rien en bas de l'écran */
-  body:not(.gated) main { padding-bottom: 6rem; }
+  body[data-view="wizard"]:not(.gated) { padding-bottom: 5.5rem; }
   html { scroll-padding-bottom: 5rem; }
 }
 
@@ -786,6 +819,10 @@ details.as-list .route { margin-top: .9rem; }
 .proc-pick { display: grid; gap: .6rem; margin: .6rem 0; }
 .proc-row p { margin: 0 0 .35rem; font-weight: 600; font-size: .92rem; }
 .proc-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
+/* E / N / S / W : même taille choisis ou non (cercles de 44 px), seul le remplissage change */
+.proc-btns button { min-width: 2.6rem; height: 2.6rem; padding: 0 .85rem; border-radius: 999px; border: 1.5px solid var(--line-strong);
+  background: transparent; color: var(--ink); font: 600 .82rem var(--mono); }
+.proc-btns button.accent { background: #E8AE48; border-color: #E8AE48; color: #182430; }
 .sign-pad { margin: 0 0 1.1rem; }
 .sign-mode { margin-bottom: .5rem; }
 .sign-mode button { min-height: 2.4rem; }
@@ -799,7 +836,9 @@ body[data-sign="draw"] .signature-preview { display: none; }
 .alert-red { color: var(--danger); font-weight: 700; }
 .disclaimer p { margin: 0 0 .5rem; }
 .disclaimer .check { font-weight: 600; }
-.dl-grid { grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); }
+.dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dl.recommended { grid-column: 1 / -1; }   /* le conseillé sur toute la largeur, les deux autres dessous : pas de case vide */
+@media (max-width: 560px) { .dl-grid { grid-template-columns: 1fr; } }
 .dl button { white-space: nowrap; }
 /* Un seul bouton plein : le conseillé ; les autres en contour */
 .dl:not(.recommended) button { background: transparent; color: var(--ink); border-color: var(--line-strong); }
@@ -818,7 +857,7 @@ body[data-view="start"] .time-saved, body[data-view="back"] .time-saved, body[da
 /* Sous-titre de la carte (route / dégagement de l'étape) : le titre et les boutons ne bougent plus */
 .map-ctx { margin: -.4rem 0 .5rem; font: 600 .8rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
 .map-ctx:empty { display: none; }
-.map-legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: .45rem 0 0; font-size: .78rem; color: var(--ink-soft); }
+.map-legend { display: flex; flex-wrap: wrap; gap: .25rem .7rem; margin: .45rem 0 0; font-size: .76rem; color: var(--ink-soft); }
 .map-legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .map-legend i { width: .7rem; height: .7rem; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px var(--line-strong); }
 .map-legend .lg-ad { background: #C67A26; }
@@ -831,9 +870,9 @@ body[data-view="start"] .time-saved, body[data-view="back"] .time-saved, body[da
 /* ===== Page de l'outil : la préparation sur table (cartes, rapporteur, logbook) en fond, teinte unie par-dessus ===== */
 body:not(.gated)::before, body:not(.gated)::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
 body:not(.gated)::before { z-index: -2; background: #1D3550 url("img/bg-desk.jpg") 40% 60% / cover no-repeat; }   /* photo déjà floutée : ambiance seulement */
-body:not(.gated)::after { z-index: -1; background: rgba(11, 18, 27, .8); }
+body:not(.gated)::after { z-index: -1; background: rgba(14, 22, 32, .88); }   /* photo du fond : ambiance seulement, plus de taches de couleur */
 :root:not([data-theme="dark"]) body:not(.gated)::after { background: rgba(239, 232, 214, .86); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:not(.gated)::after { background: rgba(11, 18, 27, .8); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:not(.gated)::after { background: rgba(14, 22, 32, .88); } }
 body:not(.gated) { background: transparent; }
 html { background: var(--bg); }
 body:not(.gated) .top { border-bottom-color: transparent; }
@@ -846,7 +885,7 @@ body:not(.gated) .top { border-bottom-color: transparent; }
   border-radius: 20px; background: #12202E; color: #F6F1E4; }
 .back-panel::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("img/bg-apron.jpg") 60% 62% / cover no-repeat; }
 .back-panel::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(12, 22, 34, .62); }
-.back-panel .back-hello { display: block; margin: 0 0 .9rem; font: 700 clamp(2.6rem, 6vw, 4.2rem)/.95 var(--head); letter-spacing: -.035em; color: #F6F1E4; }
+.back-panel .back-hello { display: block; margin: 0 0 .9rem; font: 700 clamp(1.35rem, 3vw, 1.9rem)/1.05 var(--head); letter-spacing: -.02em; color: #F6F1E4; }   /* plus petit que « Navlog Maker » */
 .back-flight { margin: 0 0 .35rem; font: 600 clamp(1.25rem, 2.4vw, 1.6rem)/1.2 var(--head); color: #F6F1E4; }
 .back-route { color: rgba(246, 241, 228, .88); font-size: .9rem; }
 .back-status { font-size: 1rem; color: rgba(246, 241, 228, .82); }
@@ -859,9 +898,10 @@ body:not(.gated) .top { border-bottom-color: transparent; }
 .bact:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .bact:active { transform: translateY(0); filter: brightness(.95); }
 .bact:focus-visible { outline: 3px solid #F6F1E4; outline-offset: 2px; }
-.bact-go { background: #23704A; color: #fff; }                    /* télécharger : vert, comme le bouton conseillé */
-.bact-edit { background: #E8AE48; color: #182430; }                /* modifier : l'ambre du site */
-.bact-new { background: #2563A8; color: #fff; }                    /* nouveau vol : le bleu du ciel */
+/* Un seul bouton plein (crème) : l'action principale ; les autres en contour clair sur la photo */
+.bact-go { background: #F1ECDF; color: #182430; }
+.bact-edit, .bact-new, .bact-std { background: rgba(14, 22, 32, .35); color: #F6F1E4; box-shadow: inset 0 0 0 1.5px rgba(246, 241, 228, .45); }
+.bact-edit:hover, .bact-new:hover, .bact-std:hover { background: rgba(14, 22, 32, .55); }
 
 @media (max-width: 560px) {
   .back-actions { display: grid; grid-template-columns: 1fr; }
@@ -872,10 +912,11 @@ body:not(.gated) .top { border-bottom-color: transparent; }
 @media (pointer: coarse) {
   .top .back, .site-foot a, .report-line .link { display: inline-flex; align-items: center; min-height: 44px; }
   .prefs .top-link, .prefs button.small, .ghost.small { min-height: 44px; }
+  .prefs .top-link { display: inline-flex; align-items: center; }   /* lien : texte centré dans sa hauteur */
 }
 
 /* Accueil « What do you need today? » : même présence */
-.start-panel h2 { font-size: clamp(2rem, 4.5vw, 3rem); letter-spacing: -.03em; }
+.start-panel h2 { font-size: clamp(1.35rem, 3vw, 1.9rem); letter-spacing: -.02em; }   /* sous le titre de la page, jamais plus grand */
 /* Accueil et retour : le bandeau du haut sans sa propre photo (la page en a déjà une) */
 body[data-view="back"] .app-head, body[data-view="start"] .app-head, body[data-view="std"] .app-head { min-height: 0; background: transparent; padding-inline: 0; }
 body[data-view="back"] .app-head-photo, body[data-view="start"] .app-head-photo, body[data-view="std"] .app-head-photo,
@@ -896,7 +937,7 @@ body[data-view="back"] .app-head::before, body[data-view="start"] .app-head::bef
 .back-std p b { display: block; font: 600 1.15rem var(--head); }
 .back-std p span { font-size: .9rem; color: rgba(246, 241, 228, .85); }
 .back-std .bact { flex: 0 0 auto; }
-.bact-std { background: #F6F1E4; color: #182430; }                 /* M&B standard : le crème du site */
+
 @media (max-width: 560px) { .back-std .bact { flex: 1 1 100%; } }
 /* Téléphone : un bouton par document, chacun ouvert dans un nouvel onglet */
 .docs { display: grid; gap: .5rem; margin-top: .9rem; }

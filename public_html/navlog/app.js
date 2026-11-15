@@ -892,7 +892,8 @@ function buildMap() {
   map.on('click focus', () => map.scrollWheelZoom.enable());
   map.on('blur mouseout', () => map.scrollWheelZoom.disable());
   map.on('click', (e) => { peek(null); mapClickEmpty(e.latlng); });   // à côté des points : ville la plus proche
-  map.attributionControl.addAttribution('Town names &copy; <a href="https://www.geonames.org">GeoNames</a> (CC BY 4.0)');
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');   // sans le drapeau : crédit sur une ligne
+  map.attributionControl.addAttribution('&copy; <a href="https://www.geonames.org">GeoNames</a> (CC BY 4.0)');
 
   MAP.map = map;
   MAP.markers = new Map();
