@@ -33,7 +33,11 @@ strong { font-weight: 600; }
 /* ----- Barre du haut ----- */
 .top { border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); position: sticky; top: 0; z-index: 10; background: var(--bg); }
 .top .wrap { display: flex; align-items: center; gap: 1rem; min-height: 4rem; }
-.brand { font: italic 700 1.3rem/1 var(--head); letter-spacing: -.01em; color: var(--accent-text); text-decoration: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: italic 700 1.3rem/1 var(--head); letter-spacing: -.01em; color: var(--accent-text); text-decoration: none; white-space: nowrap; }
+/* Ambre de la marque Berthier Flight Digital, le même que Navlog Maker */
+.brand .mark { width: 24px; height: 24px; flex: none; color: #E8AE48; }
+.publisher { font-weight: 600; text-decoration: none; }
+.publisher span { color: #E8AE48; }
 .tabs { display: flex; gap: .2rem; margin-inline: auto; }
 .tabs a { text-decoration: none; padding: .4rem .75rem; border-radius: 8px; font-size: .9rem; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
 .tabs a:hover { color: var(--ink); }

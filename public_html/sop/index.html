@@ -5,21 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <!-- Version du site (posée par tools/deploy.php, comparée à version.json au retour sur la page) -->
-  <meta name="app-version" content="9dafd14e0f49" />
+  <meta name="app-version" content="d49bde24f64a" />
   <!-- Numéro de version affiché : à augmenter à chaque mise en ligne de /sop -->
-  <meta name="app-release" content="1.2.0" />
+  <meta name="app-release" content="1.2.1" />
   <title>SOP Trainer · Nicolas Berthier</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230D1A34'/%3E%3Ctext x='14' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%23FFFFFF'%3ENB%3C/text%3E%3Ccircle cx='52' cy='40' r='4' fill='%231264FF'/%3E%3C/svg%3E" />
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="sop.css?v=a020aaa4" />
+  <link rel="stylesheet" href="sop.css?v=284e0de3" />
 </head>
 <body class="booting">
   <div class="boot" aria-hidden="true"><span class="boot-ring"></span><span class="boot-name">SOP Trainer</span></div>
   <header class="top">
     <div class="wrap">
-      <a href="#home" class="brand">SOP Trainer</a>
+      <!-- Marque de la famille Berthier Flight Digital (même dessin que img/mark.svg et que Navlog Maker) et nom du produit -->
+      <a href="#home" class="brand" aria-label="SOP Trainer, home">
+        <svg class="mark" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 39 20 22 41 13"/><path d="M20 13.5 27.5 27h-15z" fill="currentColor" stroke-width="2.5"/><circle cx="41" cy="13" r="4.5" fill="currentColor"/><circle cx="7" cy="39" r="3"/></svg>
+        <span>SOP Trainer</span></a>
       <nav class="tabs" id="tabs" aria-label="SOP Trainer" hidden>
         <a href="#home" data-tab="home">Home</a>
         <a href="#study" data-tab="study">Study</a>
@@ -136,8 +139,8 @@
 
   <footer class="site-foot">
     <div class="wrap">
-      <a href="/">berthiernicolas.fr</a> · <a href="/navlog/legal.html">Legal notice</a> · <a href="/navlog/terms.html">Terms of sale</a> · <a href="/navlog/privacy.html">Privacy policy</a> · <a href="/navlog/">Navlog Maker</a>
-      <span class="release" id="release">SOP Trainer</span>
+      <a href="/navlog/legal.html">Legal notice</a> · <a href="/navlog/terms.html">Terms of sale</a> · <a href="/navlog/privacy.html">Privacy policy</a> · <a href="/navlog/">Navlog Maker</a>
+      <span class="release"><a href="/" class="publisher">NB<span>.</span> Berthier Flight Digital</a> · <span id="release">SOP Trainer</span></span>
     </div>
   </footer>
   <script src="glossary.js?v=0610256a"></script>
