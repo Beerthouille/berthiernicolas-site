@@ -401,14 +401,27 @@ h2 { font-size: 1.4rem; letter-spacing: -.01em; }
 /* Téléphone : barre des chiffres clés en bas de l'écran (flotte au-dessus de la page) */
 .sum-bar { position: fixed; z-index: 50; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-radius: 14px; background: #0B1118; color: #F1ECDF;
-  font-size: .88rem; text-decoration: none; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+  font: 400 .88rem var(--body); text-align: left; border: 0; cursor: pointer; text-decoration: none; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 .sum-bar b { font-family: var(--head); }
+.sum-bar-status::after { content: " ▴"; }
+.sum-bar[aria-expanded="true"] .sum-bar-status::after { content: " ▾"; }
+/* Liste ouverte par la barre : ce qui reste, chaque ligne mène à son étape */
+.sum-pop { position: fixed; z-index: 51; right: 12px; width: min(34rem, calc(100% - 24px)); bottom: calc(12px + 3.6rem + env(safe-area-inset-bottom, 0px));
+  max-height: 55vh; overflow: auto; margin: 0; padding: .5rem; list-style: none; border-radius: 14px; background: var(--panel);
+  border: 1.5px solid var(--line-strong); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.sum-pop li { border-left: 4px solid var(--line-strong); border-radius: 6px; margin: .25rem 0; font-size: .9rem; padding: .55rem .75rem; }
+.sum-pop li:has(button) { padding: 0; }
+.sum-pop li.warn { border-left-color: #E8AE48; }
+.sum-pop li.bad { border-left-color: var(--danger); }
+.sum-pop li.ok { border-left-color: var(--ok); }
+.sum-pop button { display: block; width: 100%; min-height: 44px; padding: .55rem .75rem; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.sum-pop button:hover { background: var(--panel-2); }
 .sum-bar .dot { flex: none; width: .6rem; height: .6rem; border-radius: 50%; background: #B9B4A6; }
 .sum-bar.ok .dot { background: #8BC79A; }
 .sum-bar.bad .dot { background: #F2867D; }
 .sum-bar.warn .dot { background: #E8AE48; }
 .sum-bar-status { margin-left: auto; color: #B9B4A6; white-space: nowrap; }
-@media (max-width: 999px) { body:not(.gated) main { padding-bottom: 6rem; } }
+@media (max-width: 999px) { body:not(.gated) main { padding-bottom: 6rem; } html { scroll-padding-bottom: 5rem; } }
 
 /* Fichiers de route dans le bandeau ; barre du bas sur une ligne */
 .app-head { justify-content: space-between; gap: 1.2rem 2rem; flex-wrap: wrap; }
@@ -425,8 +438,9 @@ h2 { font-size: 1.4rem; letter-spacing: -.01em; }
    le résumé du vol passe dans la barre du bas comme sur téléphone */
 @media (min-width: 1000px) and (max-height: 920px) {
   .side .summary { display: none; }
-  .sum-bar:not(.off) { display: flex !important; }
+  .sum-bar:not(.off):not([hidden]) { display: flex !important; }   /* vide (pas encore de route) : rien en bas de l'écran */
   body:not(.gated) main { padding-bottom: 6rem; }
+  html { scroll-padding-bottom: 5rem; }
 }
 
 /* Carte en plein écran (bouton « Full screen ») : le cadre est sorti de la page et posé sur tout l'écran */

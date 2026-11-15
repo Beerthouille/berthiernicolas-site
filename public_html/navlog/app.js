@@ -468,7 +468,7 @@ function wireDir(dir) {
   for (const el of inDir(dir, '[data-field]')) el.dataset.path = `${dir}.${el.dataset.field}`;
   const time = inDir(dir, '[data-field="departureTime"]')[0];
   time.value = nav.departureTime;
-  time.addEventListener('input', () => { nav.departureTime = time.value; scheduleCheck(); });
+  time.addEventListener('input', () => { nav.departureTime = time.value; renderChips(dir); scheduleCheck(); });
   time.addEventListener('blur', () => touch(time.dataset.path));
 
   // Listes (« Edit as a list ») : même effet qu'un clic sur la carte
@@ -596,7 +596,7 @@ function sameRouteBack() {
   mapMsg('inbound', lost ? 'Outbound route reversed. Check the CTR exit and entry: they are not the same procedures this way.' : 'Outbound route reversed: check it on the map.');
 }
 
-/** Dégagement : oui / non (retour), ou « sans dégagement » (aller). */
+/** Dégagement : même question oui / non à l'aller et au retour ; « Next » pour continuer (pas de saut tout seul). */
 function answerAlternate(dir, yes) {
   const nav = state.form[dir];
   nav.wantAlt = yes;
@@ -605,26 +605,21 @@ function answerAlternate(dir, yes) {
     nav.alternate = emptyNav().alternate;
   }
   routeChanged(dir);
-  if (!yes && wz.current === `${dir}-alternate`) wizardNext();
 }
 
 function renderAltStep(dir) {
   const sec = stepEl(`${dir}-alternate`);
   if (!sec) return;
   const nav = state.form[dir];
-  if (nav.alternate.arrival) nav.wantAlt = true;
-  // Retour : question oui / non d'abord ; aller : directement la carte, « sans dégagement » possible
-  const asking = dir === 'inbound' ? nav.wantAlt !== true : nav.wantAlt === false;
-  $('.alt-ask', sec).hidden = !asking;
-  $('.alt-content', sec).hidden = asking;
-  $('.alt-ask .wz-q', sec).textContent = dir === 'inbound' ? 'Do you need an alternate for your inbound flight too?' : 'No alternate for this flight.';
+  if (nav.alternate.arrival) nav.wantAlt = true;              // un clic sur la carte vaut « oui »
+  $('.alt-ask', sec).hidden = false;
+  $('.alt-content', sec).hidden = nav.wantAlt !== true;
+  $('.alt-ask .wz-q', sec).textContent = `Do you need an alternate for your ${dir} flight?`;
   for (const b of $$('.alt-ask [data-alt-answer]', sec)) {
-    const yes = b.dataset.altAnswer === 'yes';
-    b.textContent = dir === 'inbound' ? (yes ? 'Yes' : 'No') : 'Add an alternate';
-    b.hidden = dir === 'outbound' && !yes;
-    b.classList.toggle('on', nav.wantAlt === yes && dir === 'inbound');
+    const on = nav.wantAlt === (b.dataset.altAnswer === 'yes');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
   }
-  $('.skip-alt', sec).hidden = Boolean(nav.alternate.arrival);
   $('.alt-legs', sec).hidden = !(state.legs[dir] || []).some((l) => l.alternate);
 }
 
@@ -675,8 +670,9 @@ function renderChips(dir) {
   if (q) {
     q.textContent = !t.departure ? 'Where are you flying from? Click your departure aerodrome on the map.'
       : !t.arrival ? 'Where are you going? Click your arrival aerodrome.'
-      : '✓ Route set. Click the map to add your waypoints in flying order: towns and villages anywhere, or the published points. Then set your take-off time.';
-    q.classList.toggle('ok', Boolean(t.departure && t.arrival));
+      : !nav.departureTime ? 'Departure and arrival set. Now click the map to add your waypoints in flying order (towns and villages anywhere, or the published points): each one goes before the arrival. Then set your take-off time.'
+      : '✓ Route and take-off time set. Click the map to add more waypoints if you need them.';
+    q.classList.toggle('ok', Boolean(t.departure && t.arrival && nav.departureTime));
   }
   renderProcPick(dir);
   const qa = inDir(dir, '.wz[data-kind="alternate"] .route-q')[0];
@@ -939,15 +935,20 @@ $('#mapDock .map-undo').addEventListener('click', () => {
   mapMsg(activeDir, '');
   routeChanged(activeDir);
 });
-$('#mapDock .map-clear').addEventListener('click', () => {
+// « Clear » : seulement la route de l'étape en cours (route ou dégagement). Le dégagement part de l'arrivée :
+// effacer une route qui en a un efface les deux, après confirmation. « Undo » proposé juste après (8 s).
+$('#mapDock .map-clear').addEventListener('click', async () => {
   const dir = activeDir;
   const nav = state.form[dir];
+  const alt = maps[dir].mode === 'alternate';
+  const both = !alt && Boolean(nav.alternate.arrival);
+  if (both && !(await NavModal.confirm(`Your alternate (${nav.alternate.arrival}) starts from this route's arrival: it will be cleared too.`,
+    { title: `Clear the ${dir} route and its alternate?`, ok: 'Clear both', danger: true }))) return;
   maps[dir].undo.push(JSON.stringify({ trip: nav.trip, alternate: nav.alternate }));
-  nav.trip = emptyNav().trip;
+  if (!alt) nav.trip = emptyNav().trip;
   nav.alternate = emptyNav().alternate;
-  setMapMode(dir, 'trip');
-  mapMsg(dir, '');
   routeChanged(dir);
+  mapMsg(dir, `${DIR_NAME[dir]} ${alt ? 'alternate' : both ? 'route and alternate' : 'route'} cleared.`, true);
 });
 
 // Plein écran : le cadre de la carte posé sur tout l'écran (sorti de la page : rien au-dessus ne peut le rogner) ;
@@ -1084,10 +1085,40 @@ async function mapClickEmpty(latlng) {
   } catch (e) { /* hors ligne : rien */ }
 }
 
-function mapMsg(dir, text) {
+/** Message sous la carte ; sans texte, la consigne de ce qu'il reste à cliquer. undo : bouton « Undo » pendant 8 s. */
+let mapNote = '';
+let mapNoteTimer = 0;
+function mapMsg(dir, text, undo = false) {
   if (dir !== activeDir) return;
-  $('#mapDock .map-msg').textContent = text
-    || (TOUCH ? 'Tap the points in flying order. Long press to remove one.' : 'Click the points in flying order. Right-click to remove one.');
+  mapNote = text;
+  clearTimeout(mapNoteTimer);
+  paintMapMsg();
+  if (!undo) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'link';
+  b.textContent = 'Undo';
+  b.addEventListener('click', () => $('#mapDock .map-undo').click());
+  $('#mapDock .map-msg').append(' ', b);
+  mapNoteTimer = setTimeout(() => mapMsg(dir, ''), 8000);
+}
+function paintMapMsg() {
+  $('#mapDock .map-msg').textContent = mapNote || mapHint(activeDir);
+}
+function mapHint(dir) {
+  const nav = state.form[dir];
+  const kind = wz.current.split('-')[1];
+  if (!nav || !(kind === 'route' || kind === 'alternate')) {
+    return state.form.outbound.trip.departure ? 'Click the map to change your route.' : 'Click the map to start your route.';
+  }
+  const remove = `Remove a point with × on its chip${TOUCH ? ' or a long press' : ' or a right-click'}.`;
+  if (maps[dir]?.mode === 'alternate') {
+    return !nav.alternate.arrival ? `Click your alternate aerodrome (from ${nav.trip.arrival || 'your destination'}).`
+      : `Add waypoints to the alternate if you need them: they go before ${nav.alternate.arrival}. ${remove}`;
+  }
+  return !nav.trip.departure ? 'Click your departure aerodrome.'
+    : !nav.trip.arrival ? 'Click your arrival aerodrome.'
+    : `Add your waypoints in flying order: each one goes before ${nav.trip.arrival}. ${remove}`;
 }
 
 function mapPick(dir, p) {
@@ -1143,7 +1174,7 @@ function routeChanged(dir) {
   if (dir === 'outbound') prefillInbound();
   renderChips(dir);
   renderAltStep(dir);
-  if (dir === activeDir) $('#mapDock .map-undo').disabled = (maps[dir]?.undo.length ?? 0) === 0;
+  if (dir === activeDir) { $('#mapDock .map-undo').disabled = (maps[dir]?.undo.length ?? 0) === 0; paintMapMsg(); }
   drawRoute(dir);
   refreshWizard();
   scheduleCheck(0);
@@ -1571,6 +1602,7 @@ const num = (v, d = 0) => (v === null || v === undefined ? '—' : Number(v).toF
 function renderSummary(res, missing) {
   const blocks = [];
   let bar = '';
+  const legsDone = [];
   for (const { dir, title } of NAVS) {
     const s = res.summary?.[dir];
     if (!s) continue;
@@ -1590,7 +1622,14 @@ function renderSummary(res, missing) {
       </dl>
       ${fuel || mass ? `<ul class="sum-checks">${fuel}${mass}</ul>` : ''}
     </div>`);
-    if (!bar) bar = `<b>${esc(t.departure)}→${esc(t.arrival)}</b><span>${hm(s.timeMin)} · ${s.timeMin === null ? '—' : num(s.tripL, 1)} L${s.tom !== null ? ` · ${num(s.tom)} ${esc(s.unit)}` : ''}</span>`;
+    if (t.departure && t.arrival && (dir === 'outbound' || (inboundNeeded() && s.timeMin !== null))) legsDone.push({ t, s });
+  }
+  // Barre du bas : l'aller, puis l'aller-retour en entier dès que le retour existe (temps et carburant additionnés)
+  if (legsDone.length) {
+    const total = (k) => (legsDone.some((p) => p.s.timeMin === null) ? null : legsDone.reduce((a, p) => a + Number(p.s[k] || 0), 0));
+    const time = total('timeMin');
+    const { s } = legsDone[0];
+    bar = `<b>${[legsDone[0].t.departure, ...legsDone.map((p) => p.t.arrival)].map(esc).join('→')}</b><span>${hm(time)} · ${time === null ? '—' : num(total('tripL'), 1)} L${s.tom !== null ? ` · ${num(s.tom)} ${esc(s.unit)}` : ''}</span>`;
   }
   const issues = res.alerts.length;
   const warns = warningCount();
@@ -1605,11 +1644,47 @@ function renderSummary(res, missing) {
   sumBar.hidden = !bar;
   sumBar.className = `sum-bar ${status[0]}${document.body.dataset.view === 'wizard' ? '' : ' off'}`;   // seulement dans le parcours
   sumBar.innerHTML = bar ? `<span class="dot" aria-hidden="true"></span>${bar}<span class="sum-bar-status">${esc(status[1])}</span>` : '';
+  if (!bar) showSumPop(false);
+  else if (!$('#sumPop').hidden) renderSumPop();
   // Le résumé change de hauteur : la carte au-dessus, dans la même colonne, prend la place qui reste
   MAP.map?.invalidateSize({ pan: false });
 }
 
 $('#sumStatus').addEventListener('click', () => { if (!$('#wizard').hidden) goTo('check'); });
+
+// Barre du bas : un clic ouvre la liste de ce qui reste (étapes à finir, alertes, avertissements), chaque ligne mène à son étape
+function renderSumPop() {
+  const order = stepOrder();
+  const items = [];
+  for (const s of order) {
+    if (s === 'check' || s === 'download' || stepOk(s)) continue;
+    const msgs = [...stepProblems(s), ...stepErrors(s).map(errorLabel)];
+    items.push({ step: order.indexOf(s) <= wz.reached ? s : null, cls: 'todo', text: `${stepName(s)}: ${msgs[0] || 'to do'}${msgs.length > 1 ? ` (+${msgs.length - 1})` : ''}` });
+  }
+  for (const a of state.alerts || []) items.push({ step: 'check', cls: 'bad', text: a });
+  for (const w of warnings()) items.push({ step: w.step || (order.indexOf('check') <= wz.reached ? 'check' : null), cls: 'warn', text: w.text });
+  const pop = $('#sumPop');
+  pop.replaceChildren(...(items.length ? items : [{ cls: 'ok', text: 'Nothing left: your flight is ready.' }]).map((it) => {
+    const li = document.createElement('li');
+    li.className = it.cls;
+    if (it.step) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = it.text;
+      b.addEventListener('click', () => { showSumPop(false); goTo(it.step); });
+      li.append(b);
+    } else li.textContent = it.text;
+    return li;
+  }));
+}
+function showSumPop(on) {
+  $('#sumPop').hidden = !on;
+  $('#sumBar').setAttribute('aria-expanded', String(on));
+  if (on) renderSumPop();
+}
+$('#sumBar').addEventListener('click', () => showSumPop($('#sumPop').hidden));
+document.addEventListener('click', (e) => { if (!$('#sumPop').hidden && !e.target.closest('#sumPop, #sumBar')) showSumPop(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sumPop').hidden) { showSumPop(false); $('#sumBar').focus(); } });
 
 // ----- Téléchargement : navs, fiches M&B (plus tard, TAF à jour) ou tout -----
 let noteTimer = 0;
@@ -2055,8 +2130,14 @@ const inboundNeeded = () => {
   const t = state.form.outbound.trip;
   return Boolean(t.departure && t.arrival && !same(t.departure, t.arrival));
 };
+// Le retour compte dès le début (12 étapes) : seule une nav locale (arrivée = départ) en retire 4,
+// pour que le total ne grandisse jamais en route et que la barre n'aille jamais en arrière
+const localFlight = () => {
+  const t = state.form.outbound.trip;
+  return Boolean(t.departure && t.arrival && same(t.departure, t.arrival));
+};
 const stepOrder = () => ['flight', 'weights', 'outbound-route', 'outbound-wind', 'outbound-alt', 'outbound-alternate',
-  ...(inboundNeeded() ? ['inbound-route', 'inbound-wind', 'inbound-alt', 'inbound-alternate'] : []), 'check', 'download'];
+  ...(localFlight() ? [] : ['inbound-route', 'inbound-wind', 'inbound-alt', 'inbound-alternate']), 'check', 'download'];
 const STEP_NAME = { flight: 'Your flight', weights: 'Weights', check: 'Checks', download: 'Sign and download' };
 const stepName = (id) => STEP_NAME[id] || `${DIR_NAME[id.split('-')[0]]} ${KIND_TITLE[id.split('-')[1]]}`;
 
@@ -2117,8 +2198,8 @@ function stepProblems(id) {
   if (kind === 'route' && (!nav.trip.departure || !nav.trip.arrival)) return ['Choose the departure and the arrival on the map.'];
   if (kind === 'wind' && !nav.wind.perLeg && (nav.wind.dir === '' || nav.wind.speed === '')) return ['Enter the wind direction and speed.'];
   if (kind === 'alternate') {
-    if (dir === 'inbound' && nav.wantAlt === null) return ['Answer: do you need an alternate?'];
-    if (nav.wantAlt !== false && !nav.alternate.arrival) return ['Click your alternate on the map, or choose "No alternate".'];
+    if (nav.wantAlt === null) return ['Answer: do you need an alternate?'];
+    if (nav.wantAlt !== false && !nav.alternate.arrival) return ['Click your alternate on the map, or answer "No".'];
   }
   return [];
 }
@@ -2223,22 +2304,33 @@ function goTo(id, scroll = true) {
     setMapMode(dir, kind === 'alternate' ? 'alternate' : 'trip');
   }
   if (!(kind === 'route' || kind === 'alternate')) $('#mapTitle').textContent = 'Route map';
+  $('#mapDock .map-clear').hidden = !(kind === 'route' || kind === 'alternate');   // rien à effacer ailleurs
+  mapNote = '';
+  clearTimeout(mapNoteTimer);
+  paintMapMsg();
   refreshWizard();
   placeDock();
   if (kind === 'wind') fetchWind(dir);
   if (id === 'flight') renderNotamUpload();
   if (id === 'check') runFinalCheck();
   if (id === 'download') { agreedNow = false; renderDownloadPlan(); showSignature(); }
-  if (scroll) setTimeout(() => scrollToEl(stepEl(id)), 30);   // après la mise en page de l'étape ouverte
+  if (scroll) setTimeout(() => {                                // après la mise en page de l'étape ouverte
+    const sec = stepEl(id);
+    scrollToEl(sec);
+    const h = sec && $('.wz-head h2', sec);                     // clavier et lecteur d'écran : on est sur la nouvelle étape
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }, 30);
 }
 
-/** Défile jusqu'à l'élément (sous la barre de progression) ; si le défilement doux n'a pas lieu, saut direct. */
+/**
+ * Défile jusqu'à l'élément, juste sous la barre de progression collante (mesurée, + 16 px).
+ * Saut direct, pas d'animation : la page ne bouge plus quand l'élève vise le bouton suivant.
+ */
 function scrollToEl(el) {
   if (!el) return;
-  const target = () => Math.max(0, el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0));
-  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: target(), behavior: smooth ? 'smooth' : 'auto' });
-  if (smooth) setTimeout(() => { if (Math.abs(scrollY - target()) > 40) window.scrollTo(0, target()); }, 900);
+  const bar = $('.wz-progress');
+  const offset = (bar && !bar.closest('[hidden]') ? bar.offsetHeight : 0) + 16;
+  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - offset), behavior: 'auto' });
 }
 
 function stepMsgText(probs, errs) {
@@ -2634,6 +2726,7 @@ function showView(view) {
   $('.side').hidden = !side;
   $('.app-layout').classList.toggle('single', !side);
   $('#sumBar').classList.toggle('off', view !== 'wizard');
+  if (view !== 'wizard') showSumPop(false);
   document.body.dataset.view = view;
   placeDock();
   if (view === 'back') renderBackPanel();
