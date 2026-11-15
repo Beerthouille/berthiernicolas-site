@@ -299,17 +299,20 @@ function buildForm() {
   date.min = day(-14);
   date.max = day(105);
 
-  // Avions groupés par type (formulaire complet et « Mass and balance standard »)
+  // Avions groupés par type, types puis immatriculations par ordre alphabétique (formulaire complet et M&B standard) ;
+  // « (navlog only) » sur chaque avion sans fiche M&B, pour le voir avant de le choisir
+  const fleet = [...d.fleet].sort((a, b) => String(a.type).localeCompare(String(b.type)) || String(a.registration).localeCompare(String(b.registration)));
   for (const reg of $$('[data-path="flight.registration"]')) {
     reg.replaceChildren(opt('', 'Choose…'));
     const groups = new Map();
-    for (const a of d.fleet) {
+    for (const a of fleet) {
       if (!groups.has(a.type)) {
         const g = document.createElement('optgroup');
-        g.label = a.hasMassBalance ? a.type : `${a.type} — nav only, no M&B sheet`;
+        // « nav only » sur le type seulement si aucun de ses avions n'a de fiche (P2006 : EC-OON et EC-OPL en ont une)
+        g.label = fleet.some((b) => b.type === a.type && b.hasMassBalance) ? a.type : `${a.type} — nav only, no M&B sheet`;
         groups.set(a.type, g);
       }
-      groups.get(a.type).append(opt(a.registration));
+      groups.get(a.type).append(opt(a.registration, a.hasMassBalance ? a.registration : `${a.registration} (navlog only)`));
     }
     reg.append(...groups.values());
   }
@@ -349,7 +352,7 @@ function onFlightChange(check = true) {
   $('#signaturePreview').textContent = (state.form.flight.signature || '').trim();
   const a = state.data.fleet.find((f) => f.registration === state.form.flight.registration);
   for (const l of $$('.lockers')) l.hidden = !(a && a.wingLockers);
-  $('#stdDownload').disabled = Boolean($('#stdDownload').dataset.busy) || Boolean(a && !a.hasMassBalance);
+  $('#stdDownload').disabled = Boolean($('#stdDownload').dataset.busy) || Boolean(a && !a.hasMassBalance) || !$('#stdAgree').checked;
   if (a && !a.hasMassBalance) $('#stdNote').textContent = 'No M&B sheet for this aircraft type.';
   else if ($('#stdNote').dataset.noWb) $('#stdNote').textContent = '';
   $('#stdNote').dataset.noWb = a && !a.hasMassBalance ? '1' : '';
@@ -429,6 +432,28 @@ function showSignature() {
   img.src = src;
 }
 $('#signClear').addEventListener('click', () => { state.form.flight.signatureImage = ''; showSignature(); scheduleCheck(); });
+
+// Signature : écrite OU dessinée (« Type my name » / « Draw it »), un seul choix visible et utilisé. Le nom reste gardé :
+// la fiche PA-28 l'écrit dans « Student name ». « Type » met le dessin de côté pour la session, « Draw » le rend.
+let drawnAside = '';
+function setSignMode(mode) {
+  const f = state.form.flight;
+  if (mode === 'type' && f.signatureImage) { drawnAside = f.signatureImage; f.signatureImage = ''; scheduleCheck(); }
+  if (mode === 'draw' && !f.signatureImage && drawnAside) { f.signatureImage = drawnAside; scheduleCheck(); }
+  document.body.dataset.sign = mode;
+  for (const b of $$('[data-sign-mode]')) {
+    const on = b.dataset.signMode === mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  }
+  for (const l of $$('.sig-label')) l.textContent = mode === 'draw' ? 'Your name' : 'Signature (your name)';
+  $('.sign-hint').textContent = mode === 'draw'
+    ? 'Sign below with your finger, Apple Pencil or mouse: your drawing goes in the Signature box. Your name is still written where a sheet asks for it.'
+    : 'Your name is written as a signature in the Signature box (P2008, PS-28, P-Mentor). Optional.';
+  showSignature();
+}
+const initSignMode = () => setSignMode(state.form.flight.signatureImage ? 'draw' : (document.body.dataset.sign || 'type'));
+for (const b of $$('[data-sign-mode]')) b.addEventListener('click', () => setSignMode(b.dataset.signMode));
 
 // Avertissement de l'étape de téléchargement : à recocher à chaque arrivée sur l'étape (rien en mémoire)
 let agreedNow = false;
@@ -584,6 +609,7 @@ function sameRouteBack() {
   const inb = state.form.inbound;
   const procs = (icao) => state.data.procedures[(icao || '').toUpperCase()] || { exits: [], entries: [] };
   maps.inbound?.undo.push(JSON.stringify({ trip: inb.trip, alternate: inb.alternate }));
+  if (maps.inbound) maps.inbound.fitted = false;          // la route retournée entière dans le cadre
   inb.trip = {
     departure: out.arrival,
     exit: procs(out.arrival).exits.includes(out.entry) ? out.entry : '',
@@ -620,7 +646,16 @@ function renderAltStep(dir) {
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', String(on));
   }
-  $('.alt-legs', sec).hidden = !(state.legs[dir] || []).some((l) => l.alternate);
+  const legsShown = (state.legs[dir] || []).some((l) => l.alternate);
+  $('.alt-legs', sec).hidden = !legsShown;
+  // Consigne : « ✓ » seulement quand le tableau des altitudes du dégagement est là
+  const t = nav.trip;
+  const qa = $('.route-q', sec);
+  qa.textContent = !t.arrival ? 'Choose the route first: the alternate starts from your destination.'
+    : !nav.alternate.arrival ? `Click your alternate aerodrome on the map (from ${t.arrival}), with its CTR exit and entry points if needed.`
+    : !legsShown ? 'Alternate chosen. Pick its CTR exit and entry below if you need them: the altitudes come next.'
+    : '✓ Alternate set. Now choose the altitude of each alternate leg.';
+  qa.classList.toggle('ok', legsShown);
 }
 
 /** Points choisis, dans l'ordre de vol, en pastilles avec × ; et la question de l'étape. */
@@ -675,13 +710,6 @@ function renderChips(dir) {
     q.classList.toggle('ok', Boolean(t.departure && t.arrival && nav.departureTime));
   }
   renderProcPick(dir);
-  const qa = inDir(dir, '.wz[data-kind="alternate"] .route-q')[0];
-  if (qa) {
-    qa.textContent = !t.arrival ? 'Choose the route first: the alternate starts from your destination.'
-      : !nav.alternate.arrival ? `Click your alternate aerodrome on the map (from ${t.arrival}), with its CTR exit and entry points if needed.`
-      : '✓ Alternate set. Now choose the altitude of each alternate leg.';
-    qa.classList.toggle('ok', Boolean(nav.alternate.arrival));
-  }
 }
 
 /**
@@ -1000,7 +1028,7 @@ function setActiveDir(dir) {
 function setMapMode(dir, mode) {
   if (!maps[dir]) return;
   maps[dir].mode = mode;
-  if (dir === activeDir) $('#mapTitle').textContent = `${DIR_NAME[dir]} ${mode === 'alternate' ? 'alternate' : 'route'}`;
+  if (dir === activeDir) $('#mapCtx').textContent = `${DIR_NAME[dir]} ${mode === 'alternate' ? 'alternate' : 'route'}`;   // titre fixe, le contexte dessous
 }
 
 // ----- Villes et villages (GeoNames, côté serveur) : clic à côté des points publiés, sur les étapes route et dégagement.
@@ -1238,9 +1266,22 @@ function drawRoute(dir) {
   for (const [names, set, color, style] of [[tripNames, used, '#C67A26', {}], [altNames, usedAlt, ALT_COLOR, { dashArray: '7 8' }]]) {
     const pts = path(names, set);
     if (pts.length < 2) continue;
+    L.polyline(pts, { color: '#182430', weight: 9, opacity: .35, interactive: false, ...style }).addTo(m.line);   // bord sombre : lisible sur le relief
     L.polyline(pts, { color: '#FFFFFF', weight: 7, opacity: .8, interactive: false, ...style }).addTo(m.line);
     L.polyline(pts, { color, weight: 4, interactive: false, ...style }).addTo(m.line);
     all.push(...pts);
+  }
+  // Noms des points de la route un coup à droite, un coup à gauche : deux points proches ne se cachent plus
+  const order = new Map();
+  [...tripNames, ...altNames].map(pos).filter(Boolean).forEach((x, i) => { if (!order.has(x)) order.set(x, i); });   // rang sur la route d'abord
+  for (const x of m.markers.values()) {
+    const tip = x.mk.getTooltip();
+    const left = order.has(x) && order.get(x) % 2 === 1;
+    if (tip && (tip.options.direction === 'left') !== left) {
+      tip.options.direction = left ? 'left' : 'right';
+      tip.options.offset = [left ? -7 : 7, 0];
+      tip.update();
+    }
   }
   for (const x of m.markers.values()) {
     const trip = used.has(x);
@@ -1263,7 +1304,7 @@ function drawRoute(dir) {
     // Téléphone : la carte a pu être posée dans une étape encore cachée (question « dégagement ? ») et mesurée à 0 :
     // on la remesure avant de cadrer, sinon elle zoome sur un coin vide
     m.map.invalidateSize({ pan: false });
-    m.map.fitBounds(frame, { padding: [30, 30], maxZoom: 10 });
+    m.map.fitBounds(frame, { padding: [40, 40], maxZoom: 10 });
   }
   m.fitted = true;
 }
@@ -1299,6 +1340,8 @@ function semiOk(leg, raw) {
   if (!hasMc(leg) || s === '' || !Number.isFinite(ft)) return null;
   return ft % 1000 === 500 && (Math.floor(ft / 1000) % 2 === 1) === semiOdd(leg);
 }
+/** Numéro affiché : 1, 2… sur la route, A1, A2… dans le tableau du dégagement (chaque tableau commence à 1). */
+const legNo = (dir, leg) => (leg.alternate ? `A${(state.legs[dir] || []).filter((l) => l.alternate).indexOf(leg) + 1}` : String(leg.n));
 const legsHead = () => {
   const head = document.createElement('div');
   head.className = 'legs-head';
@@ -1389,12 +1432,12 @@ function renderLegs(dir, legs) {
     row.dataset.leg = leg.n;
     const p = `${dir}.legs.${leg.n}`;
     row.innerHTML = `
-      <span class="n">${leg.n}</span>
+      <span class="n">${legNo(dir, leg)}</span>
       <span class="names ${leg.over ? 'over' : ''}"></span>
       <span class="mc-cell"><span class="mc" title="Magnetic track"></span><small class="semi-tip" id="semi-${dir}-${leg.n}"></small></span>
-      <input class="f-alt" list="altChoices" autocomplete="off" placeholder="e.g. 5500" data-path="${p}.altitude" aria-label="Altitude leg ${leg.n}" aria-describedby="semi-${dir}-${leg.n}" />
-      <span class="unit w-dir-cell"><input class="f-dir" type="number" min="0" max="360" inputmode="numeric" placeholder="Wind" data-path="${p}.windDir" aria-label="Wind direction leg ${leg.n}" /><i>°</i></span>
-      <span class="unit w-spd-cell"><input class="f-spd" type="number" min="0" max="99" inputmode="numeric" placeholder="Speed" data-path="${p}.windSpeed" aria-label="Wind speed leg ${leg.n}" /><i>kt</i></span>`;
+      <input class="f-alt" list="altChoices" autocomplete="off" placeholder="e.g. 5500" data-path="${p}.altitude" aria-label="Altitude leg ${legNo(dir, leg)}" aria-describedby="semi-${dir}-${leg.n}" />
+      <span class="unit w-dir-cell"><input class="f-dir" type="number" min="0" max="360" inputmode="numeric" placeholder="Wind" data-path="${p}.windDir" aria-label="Wind direction leg ${legNo(dir, leg)}" /><i>°</i></span>
+      <span class="unit w-spd-cell"><input class="f-spd" type="number" min="0" max="99" inputmode="numeric" placeholder="Speed" data-path="${p}.windSpeed" aria-label="Wind speed leg ${legNo(dir, leg)}" /><i>kt</i></span>`;
     const names = $('.names', row);
     names.textContent = `${leg.from} → ${leg.to}`;
     const small = document.createElement('small');
@@ -2300,10 +2343,11 @@ function goTo(id, scroll = true) {
   for (const m of $$('#wizard .wz-msg')) m.textContent = '';
   const [dir, kind] = id.split('-');
   if (state.form[dir]) {
+    if (maps[dir]) maps[dir].fitted = false;             // chaque étape : la route entière dans le cadre
     setActiveDir(dir);
     setMapMode(dir, kind === 'alternate' ? 'alternate' : 'trip');
   }
-  if (!(kind === 'route' || kind === 'alternate')) $('#mapTitle').textContent = 'Route map';
+  if (!(kind === 'route' || kind === 'alternate')) $('#mapCtx').textContent = '';
   $('#mapDock .map-clear').hidden = !(kind === 'route' || kind === 'alternate');   // rien à effacer ailleurs
   mapNote = '';
   clearTimeout(mapNoteTimer);
@@ -2313,7 +2357,7 @@ function goTo(id, scroll = true) {
   if (kind === 'wind') fetchWind(dir);
   if (id === 'flight') renderNotamUpload();
   if (id === 'check') runFinalCheck();
-  if (id === 'download') { agreedNow = false; renderDownloadPlan(); showSignature(); }
+  if (id === 'download') { agreedNow = false; renderDownloadPlan(); initSignMode(); }
   if (scroll) setTimeout(() => {                                // après la mise en page de l'étape ouverte
     const sec = stepEl(id);
     scrollToEl(sec);
@@ -2439,7 +2483,7 @@ function renderDownloadPlan() {
       : '<p><b>Your flight is today.</b> Download everything: the M&amp;B sheets come with the latest TAF.</p>';
 }
 
-// ----- « Almost done! » : une ligne par contrôle (détails, carburant et M&B, vents, TAF, NOTAM), verte ou ambre -----
+// ----- « Checks » : une ligne par contrôle (détails, carburant et M&B, vents, TAF, NOTAM), verte ou ambre -----
 // Bulletin NOTAM lu par le serveur, gardé sur cet appareil (hors du brouillon : il peut être gros) et renvoyé déjà lu
 const notamStore = { get: () => store.get('navlog-notam'), set: (b) => store.set('navlog-notam', b) };
 const checks = { weather: null, notam: null, notamError: '' };
@@ -2499,7 +2543,7 @@ function notamMismatch() {
 /** Branches en route hors règle semi-circulaire. */
 const semiWarnings = () => navDirs().flatMap((dir) => (state.legs[dir] || []).filter((leg) => semiBad(dir, leg)).map((leg) => ({
   step: `${dir}-${leg.alternate ? 'alternate' : 'alt'}`,
-  text: `${DIR_NAME[dir]}${leg.alternate ? ' alternate' : ''} leg ${leg.n}, ${leg.from} → ${leg.to} (${track(leg)}): ${legValue(dir, leg).altitude} ft. Use ${semiTip(leg)} (${semiLevels(leg)}).`,
+  text: `${DIR_NAME[dir]}${leg.alternate ? ' alternate' : ''} leg ${legNo(dir, leg)}, ${leg.from} → ${leg.to} (${track(leg)}): ${legValue(dir, leg).altitude} ft. Use ${semiTip(leg)} (${semiLevels(leg)}).`,
 })));
 /**
  * Ce qui laisse télécharger mais doit être lu : altitudes, vents, TAF et NOTAM (ces deux-là connus après « Checks »).
@@ -2713,14 +2757,23 @@ $('#ckWindUpdate').addEventListener('click', async () => {
 // ----- Accueil : « What do you need today? », retour d'un élève, M&B standard -----
 const hasFlight = () => Boolean(state.form.outbound.trip.departure || state.form.flight.registration);
 
+const APP_INTRO = $('#appHead .intro').textContent;
+const STD_INTRO = 'Standard M&B: one sheet with 1h30 of fuel and the TAF of your aerodrome, ready in 10 seconds.';
+$('#stdAgree').addEventListener('change', () => onFlightChange(false));
 function showView(view) {
   $('#startPanel').hidden = view !== 'start';
   $('#backPanel').hidden = view !== 'back';
   $('#stdCard').hidden = view !== 'std';
-  if (view === 'std') { renderNotamUpload(); loadStdNotam(); }
+  if (view === 'std') { renderNotamUpload(); loadStdNotam(); $('#stdAgree').checked = false; onFlightChange(false); }
+  // Accueil : le texte du bandeau suit l'écran ; « Save flight » n'a rien à garder pour la fiche standard
+  $('#appHead .intro').textContent = view === 'std' ? STD_INTRO : APP_INTRO;
+  for (const b of $$('#appHead [data-flight-save]')) b.hidden = view === 'std';
+  if (view === 'back' || view === 'std') flightMsg('');   // « New flight: fill in the steps. » ne reste pas après coup
   // Une seule zone de signature à la main : dans la fiche standard quand elle est ouverte, sinon à l'étape de téléchargement
-  if (view === 'std') $('#stdSignSlot').append($('.sign-pad')); else $('#dlPlan').before($('.sign-pad'));
+  if (view === 'std') $('#stdSignSlot').append($('.sign-pad')); else $('.wz[data-step="download"] .signature-row').before($('.sign-pad'));
+  if (view === 'std') initSignMode();
   $('#accountCard').hidden = view !== 'account';
+  if (view === 'account') $('#accountLink').setAttribute('aria-current', 'page'); else $('#accountLink').removeAttribute('aria-current');
   $('#wizard').hidden = view !== 'wizard';
   const side = view === 'wizard';                     // carte et résumé : seulement là où le vol se prépare
   $('.side').hidden = !side;
@@ -2763,6 +2816,8 @@ $('#startFlight').addEventListener('click', () => openWizard('flight'));
 $('#startStd').addEventListener('click', () => showView('std'));
 // Vol déjà préparé : sa propre M&B est prête, la standard n'est que pour une mission locale de 1 h 30
 $('#backStd').addEventListener('click', async () => {
+  // Vol préparé pour un autre jour : rien à proposer, directement la fiche standard
+  if (state.form.flight.date !== new Date().toLocaleDateString('en-CA')) { showView('std'); return; }
   const choice = await NavModal.open({
     title: 'Is this what you need today?',
     text: 'Your M&B for the flight you prepared is already ready: get it here. The standard M&B is only for a standard 1h30 mission (local nav, manoeuvres…).',

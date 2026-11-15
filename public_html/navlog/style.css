@@ -1,6 +1,6 @@
 /* Navlog Maker — mêmes couleurs, polices et thème clair/sombre que le reste du site */
 :root {
-  --bg: #EFE8D6; --panel: #FBF8EF; --panel-2: #F2ECDD; --ink: #182430; --ink-soft: #46515E; --accent: #C67A26;
+  --bg: #EFE8D6; --panel: #FBF8EF; --panel-2: #F2ECDD; --ink: #182430; --ink-soft: #46515E; --accent: #8F520E;   /* orange foncé : texte lisible sur crème (5:1) */
   --line: rgba(24, 36, 48, .16); --line-strong: rgba(24, 36, 48, .34);
   --field: #FFFDF7; --danger: #B3261E; --danger-bg: rgba(179, 38, 30, .08); --ok: #2E6B3F; --warn: #8A5300;
   --placeholder: #ABA597;
@@ -44,8 +44,8 @@ a { color: inherit; text-underline-offset: 3px; }
 @media (max-width: 480px) {
   .top .wrap { gap: .4rem; }
   .top .back { white-space: nowrap; }
-  .prefs { flex-wrap: wrap; justify-content: flex-end; gap: .25rem; }
-  .prefs .top-link, .prefs button.small { padding: .34rem .4rem; font-size: .74rem; white-space: nowrap; }
+  .prefs { flex-wrap: wrap; justify-content: flex-end; gap: .2rem; }
+  .prefs .top-link, .prefs button.small { padding: .34rem .3rem; font-size: .74rem; white-space: nowrap; }   /* « Sign out » : tout sur une ligne à 375 px */
   .prefs .theme-toggle { width: 2rem; height: 2rem; }
 }
 .top-link { font-size: .85rem; font-weight: 600; text-decoration: none; padding: .38rem .8rem; border-radius: 999px; border: 1.5px solid var(--accent); color: var(--accent); white-space: nowrap; }
@@ -263,7 +263,7 @@ button.ghost.on { background: var(--ink); color: var(--bg); border-color: var(--
 .map .pin-wp, .map .pin-ctr { display: none; }
 .map .pin-label.hover, .map .pin-label.sel, .map .pin-label.sel-alt, .map .pin-label.peek { display: block; }
 .map .pin-label.sel-alt { background: #7B4FC4; color: #fff; }   /* point du dégagement : violet, comme sa route */
-.map .pin-label.sel { background: #C67A26; color: #fff; }
+.map .pin-label.sel { background: #A35F14; color: #fff; }   /* blanc dessus : 5:1 */
 .map-dock .map-msg { margin-top: .5rem; }
 
 /* Branches */
@@ -312,7 +312,8 @@ textarea { font: inherit; width: 100%; box-sizing: border-box; padding: .55rem .
 .std-head h2 { margin-bottom: .2rem; }
 .std-head .hint { margin: 0; max-width: 34rem; }
 .std-panel { margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px dashed var(--line-strong); }
-.std-weights { margin-top: .9rem; }
+.std-weights { margin-top: .9rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }   /* 3 champs : pas de 4e colonne vide */
+.std-agree { margin-top: 1rem; }
 .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
 .dl { display: flex; flex-direction: column; align-items: flex-start; }
 .dl .hint { margin-top: .5rem; }
@@ -344,7 +345,7 @@ body:not(.gated) .wrap { max-width: 1380px; }
 body:not(.gated) main { padding-block: 1.25rem 4rem; }
 .card { border-color: transparent; border-radius: 16px; }
 :root:not([data-theme="dark"]) .card { border-color: var(--line); }
-.step { background: var(--accent); color: #182430; }
+.step { background: #E8AE48; color: #182430; }
 h2 { font-size: 1.4rem; letter-spacing: -.01em; }
 
 /* Bandeau : la photo du vol, comme la page de connexion */
@@ -649,7 +650,7 @@ body[data-view="start"] .report-line, body[data-view="back"] .report-line, body[
 .wz.current .wz-body { display: block; animation: wz-in .3s ease both; }
 .wz.current .wz-head { padding-top: 1.1rem; }
 .wz.current .wz-head h2 { font-size: 1.35rem; }
-.wz.current .wz-n { background: var(--accent); color: #182430; }
+.wz.current .wz-n { background: #E8AE48; color: #182430; }
 .wz.done .wz-n { background: rgba(139, 199, 154, .2); color: var(--ok); font-size: 1rem; }
 .wz.warn .wz-n { background: var(--danger-bg); color: var(--danger); }
 .wz.todo { opacity: .55; }
@@ -773,7 +774,7 @@ details.as-list .route { margin-top: .9rem; }
 .notam-up.done { border-style: solid; border-color: var(--ok); background: rgba(139, 199, 154, .1); }
 .notam-up .notam-title { display: flex; align-items: center; gap: .5rem; margin: 0 0 .6rem; font-weight: 700; }
 .notam-up .notam-title svg { width: 1.3rem; height: 1.3rem; }
-.notam-up .notam-title small { font: 600 .65rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #C67A26; }
+.notam-up .notam-title small { font: 600 .65rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--warn); }
 .notam-up.done .notam-title small { color: var(--ok); }
 .notam-up .file-btn.accent { padding: .7rem 1.3rem; font-size: .95rem; border: 1.5px solid #E8AE48; border-radius: 999px; background: #E8AE48; color: #182430; font-weight: 700; }
 .notam-up .file-btn.accent:hover { filter: brightness(1.08); }
@@ -786,6 +787,11 @@ details.as-list .route { margin-top: .9rem; }
 .proc-row p { margin: 0 0 .35rem; font-weight: 600; font-size: .92rem; }
 .proc-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
 .sign-pad { margin: 0 0 1.1rem; }
+.sign-mode { margin-bottom: .5rem; }
+.sign-mode button { min-height: 2.4rem; }
+/* Un seul mode de signature visible : le cadre en « Draw », l'aperçu manuscrit du nom en « Type » */
+body[data-sign="type"] .sign-pad canvas, body[data-sign="type"] .sign-pad .row { display: none; }
+body[data-sign="draw"] .signature-preview { display: none; }
 .sign-pad canvas { display: block; width: 100%; max-width: 30rem; aspect-ratio: 10 / 3; background: #FBFAF6; border: 1.5px dashed var(--line); border-radius: 12px; touch-action: none; cursor: crosshair; }
 .sign-pad .row { display: flex; align-items: center; gap: .8rem; margin-top: .4rem; }
 .disclaimer { margin: 0 0 1.1rem; padding: .8rem 1rem; border-radius: 12px; background: rgba(217, 68, 61, .2); border: 1.5px solid #D9443D; font-size: .9rem; }
@@ -793,19 +799,33 @@ details.as-list .route { margin-top: .9rem; }
 .alert-red { color: var(--danger); font-weight: 700; }
 .disclaimer p { margin: 0 0 .5rem; }
 .disclaimer .check { font-weight: 600; }
-.dl-grid { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.dl-grid { grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); }
+.dl button { white-space: nowrap; }
+/* Un seul bouton plein : le conseillé ; les autres en contour */
+.dl:not(.recommended) button { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 .dl { padding: .9rem; border-radius: 12px; border: 1.5px solid var(--line); }
 .dl.recommended { order: -1; border-color: var(--ok); background: rgba(139, 199, 154, .08); }
-.dl.recommended button { background: #2E8B57; border-color: #2E8B57; color: #fff; }
+.dl.recommended button { background: #23704A; border-color: #23704A; color: #fff; }   /* blanc dessus : 6:1 */
 .dl.recommended::before { content: "Recommended"; font: 600 .65rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ok); margin-bottom: .5rem; }
 .dl.later { border-color: #E8AE48; }
 .dl.later button { background: transparent; color: var(--ink); border-color: #E8AE48; }
-.dl.later::before { content: "On the day of the flight"; font: 600 .65rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #C67A26; margin-bottom: .5rem; }
+.dl.later::before { content: "On the day of the flight"; font: 600 .65rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--warn); margin-bottom: .5rem; }
 .is-dark .dl.later::before { color: #E8AE48; }
 .dl-foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 #generateNote:empty { display: none; }
 body[data-view="start"] .time-saved, body[data-view="back"] .time-saved, body[data-view="std"] .time-saved { max-width: 860px; margin-inline: auto; }
-.map-slot #mapTitle { display: none; }
+.map-slot #mapTitle, .map-slot .map-ctx { display: none; }
+/* Sous-titre de la carte (route / dégagement de l'étape) : le titre et les boutons ne bougent plus */
+.map-ctx { margin: -.4rem 0 .5rem; font: 600 .8rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+.map-ctx:empty { display: none; }
+.map-legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: .45rem 0 0; font-size: .78rem; color: var(--ink-soft); }
+.map-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.map-legend i { width: .7rem; height: .7rem; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px var(--line-strong); }
+.map-legend .lg-ad { background: #C67A26; }
+.map-legend .lg-wp { background: #2E6B3F; }
+.map-legend .lg-ctr { background: #2F6DB5; }
+.map-legend .lg-route, .map-legend .lg-alt { width: 1.2rem; height: 0; border: 0; border-radius: 0; box-shadow: none; border-top: 3px solid #C67A26; }
+.map-legend .lg-alt { border-top: 3px dashed #7B4FC4; }
 .map-slot .dock-head { justify-content: flex-start; }
 
 /* ===== Page de l'outil : la préparation sur table (cartes, rapporteur, logbook) en fond, teinte unie par-dessus ===== */
@@ -839,15 +859,20 @@ body:not(.gated) .top { border-bottom-color: transparent; }
 .bact:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .bact:active { transform: translateY(0); filter: brightness(.95); }
 .bact:focus-visible { outline: 3px solid #F6F1E4; outline-offset: 2px; }
-.bact-go { background: #2E8B57; color: #fff; }                    /* télécharger : vert, comme le bouton conseillé */
+.bact-go { background: #23704A; color: #fff; }                    /* télécharger : vert, comme le bouton conseillé */
 .bact-edit { background: #E8AE48; color: #182430; }                /* modifier : l'ambre du site */
-.bact-new { background: #3E86D6; color: #fff; }                    /* nouveau vol : le bleu du ciel */
+.bact-new { background: #2563A8; color: #fff; }                    /* nouveau vol : le bleu du ciel */
 
 @media (max-width: 560px) {
   .back-actions { display: grid; grid-template-columns: 1fr; }
   .bact { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .bact { transition: none; } .bact:hover { transform: none; } }
+/* Écran tactile : cibles d'au moins 44 px pour les petits liens et boutons */
+@media (pointer: coarse) {
+  .top .back, .site-foot a, .report-line .link { display: inline-flex; align-items: center; min-height: 44px; }
+  .prefs .top-link, .prefs button.small, .ghost.small { min-height: 44px; }
+}
 
 /* Accueil « What do you need today? » : même présence */
 .start-panel h2 { font-size: clamp(2rem, 4.5vw, 3rem); letter-spacing: -.03em; }

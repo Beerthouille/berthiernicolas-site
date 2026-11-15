@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <!-- Version du site (posée par tools/deploy.php, comparée à version.json au retour sur la page) -->
-  <meta name="app-version" content="6f1a2aa29c73" />
+  <meta name="app-version" content="6160c80e2c55" />
   <!-- Numéro de version affiché (pied de page, fenêtre de mise à jour) : à augmenter à chaque mise en ligne -->
-  <meta name="app-release" content="1.3.9" />
+  <meta name="app-release" content="1.4.0" />
   <title>Navlog Maker · Nicolas Berthier</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23182430'/%3E%3Ctext x='14' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%23EFE8D6'%3ENB%3C/text%3E%3Ccircle cx='52' cy='40' r='4' fill='%23C67A26'/%3E%3C/svg%3E" />
   <!-- Thème de l'appareil ; le bouton ne le change que pour l'onglet en cours -->
@@ -16,18 +16,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Great+Vibes&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=c02c12fe" />
-  <link rel="stylesheet" href="style.css?v=c0f93189" />
+  <link rel="stylesheet" href="style.css?v=298e78cf" />
 </head>
 <body class="booting">
   <!-- Chargement : rien de l'app ni de la connexion tant que la page n'a pas choisi (app.js retire « booting ») -->
   <div class="boot" aria-hidden="true"><span class="boot-ring"></span><span class="boot-name">Navlog Maker</span></div>
   <header class="top">
     <div class="wrap">
-      <a href="/" class="back">← NB<span>.</span></a>
+      <a href="/" class="back" aria-label="Back to berthiernicolas.fr" title="Back to berthiernicolas.fr">← NB<span>.</span></a>
       <div class="prefs">
         <a href="/sop/" class="top-link" id="sopLink" hidden>SOP Trainer</a>
         <button type="button" class="ghost small" id="accountLink" hidden>My account</button>
-        <button type="button" class="ghost small" id="logout" hidden>Lock</button>
+        <button type="button" class="ghost small" id="logout" hidden>Sign out</button>
         <button type="button" class="theme-toggle" aria-label="Toggle theme">
           <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.35 15.35A9 9 0 0 1 8.65 3.65 9 9 0 1 0 20.35 15.35z"/></svg>
           <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -239,10 +239,10 @@
           <div class="grid">
             <label>Date of flight<input type="date" data-path="flight.date" /></label>
             <label>Aircraft<select data-path="flight.registration"></select></label>
-            <label>Aerodrome <small>for the TAF</small><select data-path="standard.aerodrome"></select></label>
+            <label>TAF aerodrome<select data-path="standard.aerodrome"></select></label>
             <label>Student code<input data-path="flight.studentCode" maxlength="20" autocapitalize="characters" /></label>
             <label>NOTAM number<input data-path="flight.notam" maxlength="40" /></label>
-            <label>Signature<input data-path="flight.signature" maxlength="40" autocomplete="name" placeholder="Your name" /></label>
+            <label><span class="sig-label">Signature (your name)</span><input data-path="flight.signature" maxlength="40" autocomplete="name" placeholder="Your name" /></label>
           </div>
           <!-- Même bulletin NOTAM que la nav : numéro rempli, NOTAM de l'aérodrome choisi listés dessous -->
           <div class="notam-up">
@@ -254,13 +254,15 @@
             <div class="std-notam" id="stdNotam" aria-live="polite"></div>
           </div>
           <div class="grid four std-weights">
-            <label>Pilot <small>kg</small><input type="number" inputmode="decimal" min="30" max="160" step="0.1" data-path="flight.pilotKg" /></label>
-            <label>Instructor <small>kg</small><input type="number" inputmode="decimal" min="0" max="160" step="0.1" data-path="flight.instructorKg" placeholder="0" /></label>
-            <label>Baggage <small>kg</small><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-path="flight.baggageKg" placeholder="0" /></label>
-            <label class="lockers" hidden>Wing lockers <small>kg</small><input type="number" inputmode="decimal" min="0" max="20" step="0.1" data-path="flight.wingLockersKg" placeholder="0" /></label>
+            <label>Pilot (kg)<input type="number" inputmode="decimal" min="30" max="160" step="0.1" data-path="flight.pilotKg" /></label>
+            <label>Instructor (kg)<input type="number" inputmode="decimal" min="0" max="160" step="0.1" data-path="flight.instructorKg" placeholder="0" /></label>
+            <label>Baggage (kg)<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-path="flight.baggageKg" placeholder="0" /></label>
+            <label class="lockers" hidden>Wing lockers (kg)<input type="number" inputmode="decimal" min="0" max="20" step="0.1" data-path="flight.wingLockersKg" placeholder="0" /></label>
           </div>
           <p class="hint">Fuel: maximum under MTOW. Landing condition after 1h30 at the standard fuel flow.</p>
           <div id="stdSignSlot"></div><!-- la zone de signature à la main vient ici (app.js, showView) -->
+          <!-- Même avertissement que la nav, à cocher avant de télécharger -->
+          <label class="check std-agree"><input type="checkbox" id="stdAgree" /> <span>Navlog Maker is a planning aid: I will check my M&amp;B sheet against the aircraft flight manual and the school SOPs before the flight.</span></label>
           <div class="row end">
             <button type="button" class="primary" id="stdDownload">Download standard M&amp;B sheet</button>
           </div>
@@ -289,7 +291,7 @@
               <label>Student code<input data-path="flight.studentCode" maxlength="20" autocapitalize="characters" /></label>
               <label>NOTAM number<input data-path="flight.notam" maxlength="40" /></label>
             </div>
-            <!-- Bulletin NOTAM ICARO (PDF de l'élève) : lu par le serveur, numéro rempli ici, NOTAM triés à « Almost done » -->
+            <!-- Bulletin NOTAM ICARO (PDF de l'élève) : lu par le serveur, numéro rempli ici, NOTAM triés à « Checks » -->
             <div class="notam-up" id="notamUp">
               <p class="notam-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 NOTAM bulletin <small>Required: PDF or bulletin number</small></p>
@@ -318,7 +320,7 @@
         <div id="dirSteps"></div>
 
         <section class="wz" data-step="check">
-          <header class="wz-head"><span class="wz-n"></span><div><h2>Almost done!</h2><p class="wz-sum"></p></div></header>
+          <header class="wz-head"><span class="wz-n"></span><div><h2>Checks</h2><p class="wz-sum"></p></div></header>
           <div class="wz-body" aria-live="polite">
             <!-- Vérification finale : barre qui se remplit, l'avion la parcourt, les étapes du contrôle défilent (app.js) -->
             <div class="checking" id="checking">
@@ -366,17 +368,21 @@
         <section class="wz" data-step="download">
           <header class="wz-head"><span class="wz-n"></span><div><h2>Sign and download</h2><p class="wz-sum"></p></div></header>
           <div class="wz-body">
-            <p class="wz-q">Your file is about to get ready, all you need is to sign the Mass and Balance!</p>
+            <p class="wz-q">Last step: sign your M&amp;B sheets.</p>
             <div class="signature-row">
-              <label>Signature on the M&amp;B sheets
+              <label><span class="sig-label">Signature (your name)</span>
                 <input data-path="flight.signature" maxlength="40" autocomplete="name" placeholder="Your name" />
-                <span class="hint">Written as a signature in the Signature box (P2008, PS-28, P-Mentor). Optional.</span>
               </label>
               <div class="signature-preview" id="signaturePreview" aria-hidden="true"></div>
             </div>
             <!-- Signature à la main (doigt, Apple Pencil, souris) : remplace le nom dans la case Signature -->
             <div class="sign-pad">
-              <p class="hint">Or sign by hand with your finger or Apple Pencil: your drawing goes in the Signature box instead of your name.</p>
+              <!-- Écrite OU dessinée : un seul choix visible et utilisé (app.js, setSignMode) -->
+              <div class="seg sign-mode" role="group" aria-label="How to sign">
+                <button type="button" data-sign-mode="type" aria-pressed="true">Type my name</button>
+                <button type="button" data-sign-mode="draw" aria-pressed="false">Draw it</button>
+              </div>
+              <p class="hint sign-hint"></p>
               <canvas id="signPad" width="600" height="180" role="img" aria-label="Signature pad"></canvas>
               <div class="row"><button type="button" class="ghost small" id="signClear">Clear</button><span class="hint" id="signState"></span></div>
             </div>
@@ -442,7 +448,7 @@
           <p class="error-text" id="accPwError" hidden></p>
           <p class="gate-msg ok" id="accPwDone" hidden></p>
         </div>
-        <p class="hint">Forgot your password? Lock the page, then use <b>Forgot password?</b> on the sign-in page. To change your email address, write to <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>.</p>
+        <p class="hint">Forgot your password? Sign out, then use <b>Forgot password?</b> on the sign-in page. To change your email address, write to <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>.</p>
       </section>
     </div>
 
@@ -459,7 +465,9 @@
               <button type="button" class="ghost small map-full" aria-pressed="false" aria-label="Show the map full screen">⤢ Full screen</button>
             </div>
           </div>
+          <p class="map-ctx" id="mapCtx"></p>
           <div class="map" aria-label="Map of the published points"></div>
+          <p class="map-legend"><span><i class="lg-ad"></i>Aerodromes</span><span><i class="lg-wp"></i>Recommended points</span><span><i class="lg-ctr"></i>CTR / VFR points</span><span><i class="lg-route"></i>Route</span><span><i class="lg-alt"></i>Alternate</span></p>
           <p class="hint map-msg" aria-live="polite"></p>
         </section>
       </div>
@@ -477,7 +485,7 @@
     <p class="report-line" id="reportLine" hidden>Found a bug? Something not working? <button type="button" class="link" id="reportBtn">Click here</button></p>
     <!-- Temps gagné avec l'outil (20 min par nav + 3 min par fiche M&B − 5 min par vol), et partage -->
     <section class="time-saved" id="timeSaved" aria-live="polite" hidden>
-      <p><span class="ts-icon" aria-hidden="true">⏱</span> Time saved with Navlog Maker: <strong id="savedValue">—</strong>
+      <p><span class="ts-icon" aria-hidden="true">⏱</span> You have saved <strong id="savedValue">—</strong> with Navlog Maker.
         <span class="hint" id="savedHint"></span></p>
       <button type="button" class="ghost small" id="shareBtn">Share Navlog Maker</button>
     </section>
@@ -505,7 +513,7 @@
         <div class="map-slot"></div>
         <div class="chips" data-chips="trip"></div>
         <div class="proc-pick" data-proc-block="trip"></div>
-        <label class="inline-field">Take-off time <small>UTC</small><input type="time" step="300" data-field="departureTime" /></label>
+        <label class="inline-field">Take-off time (UTC)<input type="time" step="300" data-field="departureTime" /></label>
         <details class="as-list">
           <summary>Edit as a list</summary>
           <div class="route" data-block="trip">
@@ -613,6 +621,6 @@
   <datalist id="altChoices"></datalist>
   <script src="vendor/leaflet/leaflet.js?v=35b48eb9" defer></script>
   <script src="modal.js?v=fa6e9c96" defer></script>
-  <script src="app.js?v=33d34694" defer></script>
+  <script src="app.js?v=3915c109" defer></script>
 </body>
 </html>
