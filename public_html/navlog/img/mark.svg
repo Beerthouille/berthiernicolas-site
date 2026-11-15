@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Marque Berthier Flight Digital (Navlog Maker, SOP Trainer) : une route VFR, un point de report (triangle), l'arrivée -->
+  <rect width="64" height="64" rx="14" fill="#0E1620"/>
+  <g transform="translate(8 8)" fill="none" stroke="#E8AE48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 39 20 22 41 13"/>
+    <path d="M20 13.5 27.5 27h-15z" fill="#E8AE48" stroke-width="2.5"/>
+    <circle cx="41" cy="13" r="4.5" fill="#E8AE48"/>
+    <circle cx="7" cy="39" r="3"/>
+  </g>
+</svg>

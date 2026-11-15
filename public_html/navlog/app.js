@@ -80,6 +80,7 @@ $('.theme-toggle').addEventListener('click', () => {
   document.documentElement.dataset.theme = next;
   try { sessionStorage.setItem('nb-theme', next); } catch (e) { /* rien */ }
   applyTheme();
+  if (MAP.map) drawRoute(activeDir);                   // couleur du dégagement selon le thème
 });
 darkQuery.addEventListener('change', applyTheme);
 applyTheme();
@@ -156,6 +157,7 @@ async function start(message = '') {
   $('#gate').hidden = true;
   $('#app').hidden = false;
   $('#logout').hidden = false;
+  $('#menuBtn').hidden = false;
   $('#sopLink').hidden = !SOP_LIVE;                   // SOP Trainer : même compte, même abonnement
   $('#accountLink').hidden = false;
   restoreDraft();
@@ -654,7 +656,7 @@ function renderAltStep(dir) {
   qa.textContent = !t.arrival ? 'Choose the route first: the alternate starts from your destination.'
     : !nav.alternate.arrival ? `Click your alternate aerodrome on the map (from ${t.arrival}), with its CTR exit and entry points if needed.`
     : !legsShown ? 'Alternate chosen. Pick its CTR exit and entry below if you need them: the altitudes come next.'
-    : '✓ Alternate set. Now choose the altitude of each alternate leg.';
+    : 'Alternate set. Now choose the altitude of each alternate leg.';   // coche : .route-q.ok (CSS)
   qa.classList.toggle('ok', legsShown);
 }
 
@@ -678,6 +680,7 @@ function renderChips(dir) {
     box.replaceChildren(...items.flatMap(([role, name, remove], i) => {
       const chip = document.createElement('span');
       chip.className = `chip${role === 'Departure' || role === 'Arrival' || role === 'Alternate' ? ' ad' : ''}`;
+      chip.dataset.kind = /CTR/.test(role) ? 'ctr' : role === 'Waypoint' ? 'wp' : 'ad';   // point de couleur, comme la légende de la carte
       chip.innerHTML = `<small>${esc(role)}</small><b>${esc(name)}</b>`;
       if (remove) {
         const x = document.createElement('button');
@@ -692,11 +695,14 @@ function renderChips(dir) {
         chip.append(x);
       }
       if (i === 0) return [chip];
-      const arrow = document.createElement('span');
-      arrow.className = 'chip-arrow';
+      // La flèche reste avec la pastille qui la suit : jamais seule en bout de ligne
+      const arrow = document.createElement('i');
+      arrow.className = 'ic ic-chev chip-arrow';
       arrow.setAttribute('aria-hidden', 'true');
-      arrow.textContent = '→';
-      return [arrow, chip];
+      const pair = document.createElement('span');
+      pair.className = 'chip-pair';
+      pair.append(arrow, chip);
+      return [pair];
     }));
     box.hidden = items.length === 0;
   }
@@ -706,7 +712,7 @@ function renderChips(dir) {
     q.textContent = !t.departure ? 'Where are you flying from? Click your departure aerodrome on the map.'
       : !t.arrival ? 'Where are you going? Click your arrival aerodrome.'
       : !nav.departureTime ? 'Departure and arrival set. Now click the map to add your waypoints in flying order (towns and villages anywhere, or the published points): each one goes before the arrival. Then set your take-off time.'
-      : '✓ Route and take-off time set. Click the map to add more waypoints if you need them.';
+      : 'Route and take-off time set. Click the map to add more waypoints if you need them.';
     q.classList.toggle('ok', Boolean(t.departure && t.arrival && nav.departureTime));
   }
   renderProcPick(dir);
@@ -742,7 +748,8 @@ function renderProcPick(dir) {
         btn.type = 'button';
         btn.className = `small ${on ? 'accent' : 'ghost'}`;
         btn.setAttribute('aria-pressed', String(on));
-        btn.textContent = label;
+        if (value === '') { btn.innerHTML = '<span class="long">' + esc(label) + '</span><span class="short">None</span>'; btn.setAttribute('aria-label', label); }   // téléphone : « None »
+        else btn.textContent = label;
         btn.addEventListener('click', () => {
           if (on) return;
           maps[dir]?.undo.push(JSON.stringify({ trip: nav.trip, alternate: nav.alternate }));
@@ -857,19 +864,25 @@ function openSuggest() {
 // Départ, point de sortie CTR, waypoints, point d'entrée CTR, arrivée ; en mode « Alternate »,
 // les clics vont au dégagement. Fond OpenStreetMap (ou OpenTopoMap pour le relief), centré sur Burgos.
 const MAP_CENTER = [42.36, -3.62];
-const PIN = { Aerodrome: ['#C67A26', 7, 'ad'], 'CTR point': ['#2F6DB5', 5, 'ctr'], Waypoint: ['#2E6B3F', 6, 'wp'], Town: ['#5B6F82', 5, 'wp'] };
-const ALT_COLOR = '#7B4FC4';                          // dégagement : violet (la route est orange)
+// Couleurs de la palette (1.6.0) : aérodrome crème cerclé de marine (comme un symbole de carte), points CTR / VFR bleu clair,
+// points recommandés vert clair ; route ambre, dégagement en pointillé crème (encre en thème clair)
+const PIN = { Aerodrome: ['#F1ECDF', 7, 'ad'], 'CTR point': ['#7FB2E5', 5, 'ctr'], Waypoint: ['#8BC79A', 6, 'wp'], Town: ['#9AA4B0', 5, 'wp'] };
+const ROUTE_COLOR = '#E8AE48';
+const altColor = () => (document.documentElement.classList.contains('is-dark') ? 'rgba(241, 236, 223, .8)' : '#182430');
 const maps = {};                                      // dir -> { map, markers, line, mode, undo, fitted }
+// Icônes au trait (même jeu que le CSS) : <i class="ic ic-NOM">
+const ic = (n) => `<i class="ic ic-${n}" aria-hidden="true"></i>`;
+const ICON_BTN = { Duplicate: 'copy', PDF: 'file', Delete: 'trash' };   // My flights : boutons d'icône (nom lu et en info-bulle)
 const same = (a, b) => String(a || '').toUpperCase() === String(b || '').toUpperCase();
 
 function pinStyle(p, inRoute) {
   const [color, r] = PIN[p.type] || PIN.Waypoint;
-  return { radius: inRoute ? r + 2 : r, color: inRoute ? '#182430' : '#FFFFFF', weight: inRoute ? 3 : 1.5, fillColor: color, fillOpacity: 1 };
+  return { radius: inRoute ? r + 2 : r, color: '#182430', weight: inRoute ? 3 : (p.type === 'Aerodrome' ? 2.5 : 1.5), fillColor: color, fillOpacity: 1 };
 }
 
 // Une seule carte pour l'aller et le retour (onglets Outbound / Inbound) : à côté du formulaire
 // sur grand écran (colonne fixe), au-dessus des navs sur téléphone et tablette en portrait.
-const WIDE = matchMedia('(min-width: 1000px)');
+const WIDE = matchMedia('(min-width: 768px)');   // deux colonnes (carte à droite) dès la tablette
 const MAP = { map: null, markers: new Map(), line: null, names: null };
 let activeDir = 'outbound';
 
@@ -987,7 +1000,7 @@ function setMapFull(on) {
   const btn = $('#mapDock .map-full');
   document.body.classList.toggle('map-full', on);
   btn.setAttribute('aria-pressed', String(on));
-  btn.textContent = on ? '✕ Close' : '⤢ Full screen';
+  btn.innerHTML = on ? '<i class="ic ic-x" aria-hidden="true"></i><span class="lbl">Close</span>' : '<i class="ic ic-expand" aria-hidden="true"></i><span class="lbl">Full screen</span>';
   btn.setAttribute('aria-label', on ? 'Close the full screen map' : 'Show the map full screen');
   if (on) {
     document.body.append(dock);
@@ -1264,7 +1277,7 @@ function drawRoute(dir) {
   const [tripNames, altNames] = routeNames(state.form[dir]);
   const path = (names, set) => names.map(pos).filter(Boolean).map((x) => { set.add(x); return [x.p.lat, x.p.lon]; });
   const all = [];
-  for (const [names, set, color, style] of [[tripNames, used, '#C67A26', {}], [altNames, usedAlt, ALT_COLOR, { dashArray: '7 8' }]]) {
+  for (const [names, set, color, style] of [[tripNames, used, ROUTE_COLOR, {}], [altNames, usedAlt, altColor(), { dashArray: '7 8' }]]) {
     const pts = path(names, set);
     if (pts.length < 2) continue;
     L.polyline(pts, { color: '#182430', weight: 9, opacity: .35, interactive: false, ...style }).addTo(m.line);   // bord sombre : lisible sur le relief
@@ -1287,7 +1300,7 @@ function drawRoute(dir) {
   for (const x of m.markers.values()) {
     const trip = used.has(x);
     const alt = !trip && usedAlt.has(x);
-    x.mk.setStyle({ ...pinStyle(x.p, trip || alt), ...(alt ? { color: ALT_COLOR } : {}) });
+    x.mk.setStyle({ ...pinStyle(x.p, trip || alt), ...(alt ? { color: altColor(), dashArray: '3 3' } : { dashArray: null }) });
     if (trip || alt) x.mk.bringToFront();
     x.label?.classList.toggle('sel', trip);
     x.label?.classList.toggle('sel-alt', alt);
@@ -1687,7 +1700,8 @@ function renderSummary(res, missing) {
   const sumBar = $('#sumBar');
   sumBar.hidden = !bar;
   sumBar.className = `sum-bar ${status[0]}${document.body.dataset.view === 'wizard' ? '' : ' off'}`;   // seulement dans le parcours
-  sumBar.innerHTML = bar ? `<span class="dot" aria-hidden="true"></span>${bar}<span class="sum-bar-status">${esc(status[1])}</span>` : '';
+  // Téléphone : l'état sans « Ready · » (le point de couleur le dit déjà)
+  sumBar.innerHTML = bar ? `<span class="dot" aria-hidden="true"></span>${bar}<span class="sum-bar-status">${esc(status[1]).replace(/^Ready · /, '<span class="long">Ready · </span>')}</span>` : '';
   if (!bar) showSumPop(false);
   else if (!$('#sumPop').hidden) renderSumPop();
   // Le résumé change de hauteur : la carte au-dessus, dans la même colonne, prend la place qui reste
@@ -1905,7 +1919,8 @@ function renderTimeSaved() {
   const min = Number(state.data?.account?.savedMin) || 0;
   $('#timeSaved').hidden = false;
   $('#reportLine').hidden = false;
-  $('#savedValue').textContent = min > 0 ? formatSaved(min) : '—';
+  // Chiffres en palettes du tableau des départs (page de connexion) : la même pièce, dans l'app
+  $('#savedValue').innerHTML = min > 0 ? esc(formatSaved(min)).replace(/\d/g, (d) => `<span class="flap">${d}</span>`) : '—';
   $('#savedHint').textContent = min > 0 ? '' : 'Each navlog you make here saves you about 20 minutes.';
 }
 $('#shareBtn').addEventListener('click', () => shareModal(false));
@@ -2023,6 +2038,13 @@ async function openFlights() {
     for (const f of flights) {
       const row = document.createElement('article');
       row.className = `flight${f.id === state.flightId ? ' current' : ''}`;
+      // Bande de vol : la date en bloc mono à gauche (jour, mois), comme une fiche de strip
+      const [, mm, dd] = String(f.date || '').split('-');
+      const strip = document.createElement('div');
+      strip.className = 'flight-strip';
+      strip.setAttribute('aria-hidden', 'true');
+      strip.innerHTML = dd ? `<b>${esc(dd)}</b><span>${esc(new Date(`${f.date}T12:00:00Z`).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }))}</span>` : '<b>—</b>';
+      row.append(strip);
       const info = document.createElement('div');
       info.className = 'flight-info';
       const when = document.createElement('p');
@@ -2038,19 +2060,19 @@ async function openFlights() {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = cls;
-        b.textContent = label;
+        if (ICON_BTN[label]) { b.innerHTML = ic(ICON_BTN[label]); b.setAttribute('aria-label', label); b.title = title || label; } else b.textContent = label;
         if (title) b.title = title;
         b.addEventListener('click', () => fn(b));
         acts.append(b);
         return b;
       };
-      btn('Open', 'primary small', async (b) => {
+      btn('Open', 'ghost', async (b) => {
         b.disabled = true;
         const { status, data } = await apiRaw('flightGet', { id: f.id });
         if (status === 200) loadDraft(data.flight.draft, f.id, `Flight of ${flightDay(f.date)} opened from My flights.`);
         else b.disabled = false;
       });
-      btn('Duplicate', 'ghost small', async (b) => {
+      btn('Duplicate', 'ghost small icon-btn', async (b) => {
         b.disabled = true;
         const { status, data } = await apiRaw('flightGet', { id: f.id });
         if (status !== 200) { b.disabled = false; return; }
@@ -2061,7 +2083,7 @@ async function openFlights() {
         loadDraft(draft, newId(), 'Copy of a saved flight: choose the date, then check the take-off times and winds.');
       }, 'Same route and inputs for a new flight');
       if (f.pdf) {
-        btn('PDF', 'ghost small', async (b) => {
+        btn('PDF', 'ghost small icon-btn', async (b) => {
           b.disabled = true;
           b.textContent = 'Preparing…';
           try {
@@ -2078,11 +2100,11 @@ async function openFlights() {
         }, 'Navlogs and M&B sheets again, with the TAF published now');
       }
       // Suppression confirmée dans la ligne (une seule fenêtre à la fois)
-      btn('Delete', 'ghost small danger-text', (b) => {
+      btn('Delete', 'ghost small icon-btn danger-text', (b) => {
         if (b.dataset.sure !== '1') {
           b.dataset.sure = '1';
           b.textContent = 'Sure? Delete';
-          setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Delete'; } }, 4000);
+          setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.innerHTML = ic('trash'); } }, 4000);
           return;
         }
         b.disabled = true;
@@ -2325,7 +2347,7 @@ function refreshWizard() {
     sec.classList.toggle('done', i !== cur && i <= wz.reached && ok);
     sec.classList.toggle('warn', i !== cur && i <= wz.reached && !ok && i < cur);
     sec.classList.toggle('todo', i > wz.reached);
-    $('.wz-n', sec).textContent = i !== cur && i <= wz.reached && ok ? '✓' : String(i + 1);
+    $('.wz-n', sec).textContent = i !== cur && i <= wz.reached && ok ? '' : String(i + 1);   // étape faite : coche dessinée (CSS)
     $('.wz-sum', sec).textContent = i === cur || i > wz.reached ? '' : stepSummary(id);
     const head = $('.wz-head', sec);
     const clickable = i !== cur && i <= wz.reached;
@@ -2569,7 +2591,7 @@ function renderChecks(bad) {
   const semi = semiWarnings();
   const vac = 'CTR legs keep the altitudes of the VAC chart.';
   setRow('ckAlt', semi.length ? 'warn' : 'ok', semi.length
-    ? `<ul class="ck-list">${semi.map((w) => `<li class="warn">⚠ ${esc(w.text)} <button type="button" class="link" data-goto="${w.step}">Fix it</button></li>`).join('')}</ul><p class="hint">Semicircular rule on the magnetic track: 090°–269° odd thousands + 500, 270°–089° even thousands + 500. ${vac}</p>`
+    ? `<ul class="ck-list">${semi.map((w) => `<li class="warn">${esc(w.text)} <button type="button" class="link" data-goto="${w.step}">Fix it</button></li>`).join('')}</ul><p class="hint">Semicircular rule on the magnetic track: 090°–269° odd thousands + 500, 270°–089° even thousands + 500. ${vac}</p>`
     : `<p>Every en-route leg follows the semicircular rule. ${vac}</p>`);
   const windLines = navDirs().map((dir) => {
     const w = state.form[dir].wind;
@@ -2597,10 +2619,10 @@ function renderChecks(bad) {
     !checks.weather ? '<p class="hint">The TAFs could not be read right now. Check them on AEMET.</p>' : `<ul class="ck-list">${wx.map((w) => {
       const head = `<b>${esc(w.icao)}</b> · ${role[w.role]}${inboundNeeded() ? ` (${w.dir})` : ''} · ${esc(w.time)} UTC ±1 h`;
       const taf = w.taf ? `<details><summary class="hint">TAF</summary><code>${esc(w.taf)}</code></details>` : '';
-      if (uncovered(w)) return `<li class="warn">${head}<p class="alert-red">⚠ The TAF does not cover this time yet.</p>${taf}</li>`;
+      if (uncovered(w)) return `<li class="warn">${head}<p class="alert-red"><i class="ic ic-warn" aria-hidden="true"></i> The TAF does not cover this time yet.</p>${taf}</li>`;
       if (w.issues === null) return `<li class="none">${head}<p class="hint">No TAF for this aerodrome: check the METAR and the nearest TAF.</p>${taf}</li>`;
       if (!w.issues.length) return `<li>${head}<p>Above the school minima.</p>${taf}</li>`;
-      return `<li class="warn">${head}${w.issues.map((i) => `<p>⚠ ${esc(i)}</p>`).join('')}${taf}</li>`;
+      return `<li class="warn">${head}${w.issues.map((i) => `<p><i class="ic ic-warn" aria-hidden="true"></i> ${esc(i)}</p>`).join('')}${taf}</li>`;
     }).join('')}</ul><p class="hint">School minima ${min} (Phase 3 Training Manual p. 10). A help only: read the METAR and TAF yourself, and check the wind against your aircraft's crosswind limits.</p>`);
   renderNotamRow();
   renderCheckSummary();
@@ -2615,9 +2637,9 @@ function renderCheckSummary() {
   const ok = rows.filter((r) => r.classList.contains('ok'));
   const link = (r) => `<button type="button" class="link" data-row="${r.id}">${esc(title(r))}</button>`;
   $('#ckSummary').innerHTML = [
-    ok.length ? `<span class="ok">✓ ${ok.length} passed</span>` : '',
-    warn.length ? `<span class="warn">⚠ ${plural(warn.length, 'warning')}: ${warn.map(link).join(', ')}</span>` : '',
-    fix.length ? `<span class="bad">✗ To fix first: ${fix.map(link).join(', ')}</span>` : '',
+    ok.length ? `<span class="ok"><i class="ic ic-check" aria-hidden="true"></i> ${ok.length} passed</span>` : '',
+    warn.length ? `<span class="warn"><i class="ic ic-warn" aria-hidden="true"></i> ${plural(warn.length, 'warning')}: ${warn.map(link).join(', ')}</span>` : '',
+    fix.length ? `<span class="bad"><i class="ic ic-x" aria-hidden="true"></i> To fix first: ${fix.map(link).join(', ')}</span>` : '',
   ].filter(Boolean).join('');
   if (state.lastCheck) renderSummary(state.lastCheck, Object.keys(state.errors).length);
   renderBackPanel();
@@ -2645,13 +2667,13 @@ function renderNotamUpload() {
   const b = stored && typed === stored.id ? stored : null;   // bulletin de CE vol
   const odd = notamMismatch();
   const off = bulletinOffDay(b);
-  for (const l of $$('.notam-label')) l.textContent = b ? 'Replace the NOTAM bulletin' : 'Add your ICARO NOTAM bulletin (PDF)';
+  for (const l of $$('.notam-label')) l.innerHTML = b ? 'Replace the NOTAM bulletin' : 'Add <span class="long">your ICARO </span>NOTAM bulletin (PDF)';   // téléphone : libellé court
   for (const s of $$('.notam-status')) {
     const where = s.closest('#stdPanel') ? 'The ones for this aerodrome are listed below.' : 'The ones for your aerodromes and route are listed at "Checks".';
     s.innerHTML = checks.notamError ? esc(checks.notamError)
-      : odd ? `<b class="warn-text">⚠ Your bulletin is n° ${esc(odd.id)} (valid ${esc(bulletinDay(odd.validFrom))}), but you typed ${esc(typed)}. Which one is correct?</b>
+      : odd ? `<b class="warn-text"><i class="ic ic-warn" aria-hidden="true"></i> Your bulletin is n° ${esc(odd.id)} (valid ${esc(bulletinDay(odd.validFrom))}), but you typed ${esc(typed)}. Which one is correct?</b>
           <span class="notam-pick"><button type="button" class="ghost small" data-notam="use">${esc(odd.id)}, my bulletin</button><button type="button" class="ghost small" data-notam="keep">${esc(typed)}, the number I typed</button></span>`
-      : off ? `<b class="warn-text">⚠ Using bulletin ${esc(b.id)} from ${esc(bulletinDay(b.validFrom))}: it is not for your flight on ${esc(flightDay(state.form.flight.date))}. Replace it with a new one from ICARO.</b>`
+      : off ? `<b class="warn-text"><i class="ic ic-warn" aria-hidden="true"></i> Using bulletin ${esc(b.id)} from ${esc(bulletinDay(b.validFrom))}: it is not for your flight on ${esc(flightDay(state.form.flight.date))}. Replace it with a new one from ICARO.</b>`
       : b ? `Bulletin ${esc(b.id)} added (${b.items.length} NOTAM), valid ${esc(bulletinDay(b.validFrom))} to ${esc(bulletinDay(b.validTo))}. ${where}`
       : 'Save the aerodromes bulletin from ICARO as PDF and add it here: its number fills in above, and the NOTAM of your flight are listed before you download.';
     s.classList.toggle('error-text', Boolean(checks.notamError));
@@ -2685,7 +2707,7 @@ function renderNotamRow() {
   const err = checks.notamError ? `<p class="error-text">${esc(checks.notamError)}</p>` : '';
   const odd = notamMismatch();
   if (odd) {
-    setRow('ckNotam', 'warn', `${err}<p class="alert-red">⚠ Your NOTAM number is ${esc(state.form.flight.notam)}, but the bulletin you added is n° ${esc(odd.id)}.</p>
+    setRow('ckNotam', 'warn', `${err}<p class="alert-red"><i class="ic ic-warn" aria-hidden="true"></i> Your NOTAM number is ${esc(state.form.flight.notam)}, but the bulletin you added is n° ${esc(odd.id)}.</p>
       <p><button type="button" class="link" data-goto="flight">Choose the right one at step 1</button></p>`);
     return;
   }
@@ -2711,7 +2733,7 @@ function notamListHtml(n, scope) {
   const group = (title, list) => (list.length ? `<h4>${title} (${list.length})</h4><ul class="ck-list">${list.map(item).join('')}</ul>` : '');
   const mine = [...n.aerodromes, ...n.route];
   return `<p>Bulletin <b>${esc(n.id)}</b> · valid ${esc(day(n.validFrom))} to ${esc(day(n.validTo))} UTC</p>
-    ${n.coversFlight ? '' : `<p class="alert-red">⚠ This bulletin is not for ${flight ? 'the time of your flight' : 'the date of your flight'}. Save a new one from ICARO.</p>`}
+    ${n.coversFlight ? '' : `<p class="alert-red"><i class="ic ic-warn" aria-hidden="true"></i> This bulletin is not for ${flight ? 'the time of your flight' : 'the date of your flight'}. Save a new one from ICARO.</p>`}
     ${mine.length ? '' : `<p>${flight ? 'No NOTAM for your aerodromes or near your route during the flight.' : 'No NOTAM for this aerodrome or within 5 NM on that day.'}</p>`}
     ${group(flight ? 'Your aerodromes' : 'This aerodrome', n.aerodromes)}${group(flight ? 'Near your route' : 'Within 5 NM', n.route)}
     ${n.notActive?.length ? `<details><summary class="hint">Not active ${flight ? 'during your flight' : 'on that day'}, from the days and hours they give (${n.notActive.length})</summary><ul class="ck-list">${n.notActive.map(item).join('')}</ul></details>` : ''}
@@ -2806,8 +2828,8 @@ function renderBackPanel() {
   const missing = Object.keys(state.errors).length;
   const toRead = (state.alerts?.length || 0) + warningCount();
   $('#backStatus').className = `back-status ${state.ready ? (toRead ? 'warn' : 'ok') : 'todo'}`;
-  $('#backStatus').textContent = !state.checked ? 'Checking your flight…'
-    : state.ready ? (toRead ? `⚠ Ready to download · ${plural(toRead, 'warning')} to read.` : '✓ Ready to download.')
+  $('#backStatus').innerHTML = !state.checked ? 'Checking your flight…'
+    : state.ready ? (toRead ? `<i class="ic ic-warn" aria-hidden="true"></i> Ready to download · ${plural(toRead, 'warning')} to read.` : '<i class="ic ic-check" aria-hidden="true"></i> Ready to download.')
     : `${missing} field${missing === 1 ? '' : 's'} still to fill in.`;
   $('#backGo span').textContent = state.ready ? 'Get my PDFs' : 'Continue where I left off';
   $('#backGo').classList.toggle('pending', !state.ready);
@@ -2891,6 +2913,7 @@ function showPanel(id, message = '', ok = false) {
   document.body.classList.remove('booting');          // chargement fini : la page de connexion apparaît d'un coup
   $('#app').hidden = true;
   $('#logout').hidden = true;
+  $('#menuBtn').hidden = true;
   $('#sopLink').hidden = true;
   $('#accountLink').hidden = true;
   $('#gate').hidden = false;
@@ -2907,6 +2930,16 @@ function signOut(message = '') {
   showPanel('loginForm', message);
 }
 $('#logout').addEventListener('click', () => signOut());
+
+// Téléphone (moins de 600 px) : SOP Trainer, My account et Sign out dans un menu derrière un seul bouton
+function setMenu(open) {
+  $('#prefsLinks').classList.toggle('open', open);
+  $('#menuBtn').setAttribute('aria-expanded', String(open));
+}
+$('#menuBtn').addEventListener('click', () => setMenu(!$('#prefsLinks').classList.contains('open')));
+$('#prefsLinks').addEventListener('click', (e) => { if (e.target.closest('a, button')) setMenu(false); });
+document.addEventListener('click', (e) => { if (!e.target.closest('#menuBtn, #prefsLinks')) setMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#prefsLinks').classList.contains('open')) { setMenu(false); $('#menuBtn').focus(); } });
 for (const b of $$('#gate [data-show]')) b.addEventListener('click', () => {
   if (b.dataset.show === 'subscribeForm') subscribeMode('new');
   showPanel(b.dataset.show);

@@ -180,7 +180,7 @@ body.booting::before, body.booting::after { display: none; }
   .iphone { left: 0; }
 }
 /* Mon compte : sa propre page, comme sur SOP Trainer (le bandeau du haut est caché) */
-body[data-view="account"] .app-head { display: none; }
+
 .account { display: grid; gap: 1rem; }
 .account > * { margin: 0; }
 .account .back-link { justify-self: start; }
@@ -403,8 +403,9 @@ h2 { font-size: 1.25rem; letter-spacing: 0; }
 .dir-seg.single { display: none; }
 .map { border: 0; border-radius: 12px; }
 
-@media (min-width: 1000px) {
-  .app-layout { grid-template-columns: minmax(0, 1fr) minmax(400px, .8fr); align-items: start; }
+/* Deux colonnes dès la tablette (768 px) : les étapes à gauche, la carte fixe à droite (58 / 42), comme sur ordinateur */
+@media (min-width: 768px) {
+  .app-layout { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); align-items: start; }
   .side { position: sticky; top: 1rem; height: calc(100vh - 2rem); grid-template-rows: minmax(0, 1fr) auto; }
   #dockSlot { min-height: 0; }
   .side .map-dock { height: 100%; display: flex; flex-direction: column; }
@@ -460,7 +461,7 @@ h2 { font-size: 1.25rem; letter-spacing: 0; }
 .sum-bar.warn .dot { background: #E8AE48; }
 .sum-bar-status { margin-left: auto; color: #B9B4A6; white-space: nowrap; }
 /* Place sous la barre du bas (hauteur + 24 px) : elle ne cache ni la fin de la page ni le pied de page */
-@media (max-width: 999px) { body[data-view="wizard"]:not(.gated) { padding-bottom: 6rem; } html { scroll-padding-bottom: 5rem; } }
+@media (max-width: 767px) { body[data-view="wizard"]:not(.gated) { padding-bottom: 6rem; } html { scroll-padding-bottom: 5rem; } }
 
 /* Fichiers de route dans le bandeau ; barre du bas sur une ligne */
 .app-head { justify-content: space-between; gap: 1.5rem 2rem; flex-wrap: wrap; }
@@ -469,17 +470,17 @@ h2 { font-size: 1.25rem; letter-spacing: 0; }
 /* « My flights / Save flight » : boutons secondaires (contour), l'ambre est gardé pour l'actif et l'attention */
 .app-head .routefile button.accent { padding: .75rem 1.5rem; color: #F6F1E4; background: rgba(14, 22, 32, .35); border-color: rgba(246, 241, 228, .45); }
 .app-head .routefile button.accent:hover { background: rgba(14, 22, 32, .55); }
-body[data-view="back"] .app-head .routefile button.accent, body[data-view="start"] .app-head .routefile button.accent,
-body[data-view="std"] .app-head .routefile button.accent { color: var(--ink); background: transparent; border-color: var(--line-strong); }
+
 .app-head .route-msg { color: rgba(246, 241, 228, .85); max-width: 22rem; }
 .sum-bar { white-space: nowrap; overflow: hidden; }
 .sum-bar span:not(.dot) { overflow: hidden; text-overflow: ellipsis; }
 .sum-bar .sum-bar-status { flex: none; overflow: visible; }   /* l'état se lit en entier, les chiffres se coupent */
 @media (max-width: 420px) { .sum-bar b { display: none; } }
-@media (min-width: 1000px) and (max-width: 1279px) { .side .sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .app-layout { grid-template-columns: minmax(0, 1fr) minmax(400px, .8fr); } }
+@media (min-width: 768px) and (max-width: 1279px) { .side .sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Écran large mais peu haut (iPad à l'horizontale, petit portable) : toute la colonne pour la carte,
    le résumé du vol passe dans la barre du bas comme sur téléphone */
-@media (min-width: 1000px) and (max-height: 920px) {
+@media (min-width: 768px) and (max-height: 920px) {
   .side .summary { display: none; }
   .sum-bar:not(.off):not([hidden]) { display: flex !important; }   /* vide (pas encore de route) : rien en bas de l'écran */
   body[data-view="wizard"]:not(.gated) { padding-bottom: 6rem; }
@@ -626,7 +627,7 @@ button.icon.danger { padding: 0; }   /* × de suppression : reste centré dans s
 .report-line { margin: 1.5rem 0 0; padding: .75rem 1.5rem; border-radius: 16px; background: var(--panel); font-size: 1rem; color: var(--ink-soft); }
 .report-line .link { font-weight: 600; }
 .report-line:not([hidden]) + .time-saved { margin-top: .75rem; }
-body[data-view="start"] .report-line, body[data-view="back"] .report-line, body[data-view="std"] .report-line { max-width: 860px; margin-inline: auto; box-sizing: border-box; }
+body:not([data-view="wizard"]) .report-line { max-width: 800px; margin-inline: auto; box-sizing: border-box; }
 
 /* ----- My flights ----- */
 .flights-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem; flex-wrap: wrap; margin-bottom: .75rem; }
@@ -644,7 +645,7 @@ body[data-view="start"] .report-line, body[data-view="back"] .report-line, body[
 .flights-empty { margin: .5rem 0; color: var(--ink-soft); }
 /* ===== Parcours guidé : accueil, retour d'un élève, étapes ===== */
 .app-layout.single { grid-template-columns: minmax(0, 1fr) !important; }
-.app-layout.single .app-col { max-width: 860px; width: 100%; margin: 0 auto; }
+.app-layout.single .app-col { max-width: 800px; width: 100%; margin: 0 auto; }
 .sum-bar.off { display: none !important; }
 .back-link { display: inline-block; margin-bottom: .75rem; text-decoration: none; }
 
@@ -774,7 +775,8 @@ details.as-list .route { margin-top: 1rem; }
 .ck-row.warn { border-left-color: #E8AE48; }
 .ck-row h3 { margin: 0 0 .5rem; font-size: 1rem; display: flex; align-items: center; gap: .5rem; }
 .ck-row h3::before { content: "…"; font: 700 .875rem var(--mono); width: 1.3rem; height: 1.3rem; border-radius: 50%; display: inline-grid; place-items: center; background: var(--line); }
-.ck-row.ok h3::before { content: "✓"; background: var(--ok); color: #fff; }
+.ck-row.ok h3::before { content: ""; background: var(--ok) var(--ic-check-white) center / 62% no-repeat; }
+.is-dark .ck-row.ok h3::before { background-image: var(--ic-check-ink); }   /* vert clair en sombre : coche marine */
 .ck-row.warn h3::before { content: "!"; background: #E8AE48; color: #fff; }
 .ck-row.none h3::before { content: "–"; }
 .ck-row:focus { outline: 2.5px solid var(--accent); outline-offset: 2px; }
@@ -854,7 +856,7 @@ body[data-sign="draw"] .signature-preview { display: none; }
 .is-dark .dl.later::before { color: #E8AE48; }
 .dl-foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 #generateNote:empty { display: none; }
-body[data-view="start"] .time-saved, body[data-view="back"] .time-saved, body[data-view="std"] .time-saved { max-width: 860px; margin-inline: auto; }
+body:not([data-view="wizard"]) .time-saved { max-width: 800px; margin-inline: auto; }   /* pages étroites : une seule largeur, 800 px */
 .map-slot #mapTitle, .map-slot .map-ctx { display: none; }
 /* Sous-titre de la carte (route / dégagement de l'étape) : le titre et les boutons ne bougent plus */
 .map-ctx { margin: -0.5rem 0 .5rem; font: 600 .875rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
@@ -871,7 +873,7 @@ body[data-view="start"] .time-saved, body[data-view="back"] .time-saved, body[da
 
 /* ===== Page de l'outil : la préparation sur table (cartes, rapporteur, logbook) en fond, teinte unie par-dessus ===== */
 body:not(.gated)::before, body:not(.gated)::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
-body:not(.gated)::before { z-index: -2; background: #1D3550 url("img/bg-desk.jpg") 40% 60% / cover no-repeat; }   /* photo déjà floutée : ambiance seulement */
+body:not(.gated)::before { z-index: -2; background: #1D3550 url("img/bg-blur.jpg") 60% 50% / cover no-repeat; }   /* l'avion de l'école réduit à 48 px : un flou d'ambiance, sans filtre à calculer */   /* photo déjà floutée : ambiance seulement */
 body:not(.gated)::after { z-index: -1; background: rgba(14, 22, 32, .88); }   /* photo du fond : ambiance seulement, plus de taches de couleur */
 :root:not([data-theme="dark"]) body:not(.gated)::after { background: rgba(239, 232, 214, .86); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:not(.gated)::after { background: rgba(14, 22, 32, .88); } }
@@ -885,8 +887,8 @@ body:not(.gated) .top { border-bottom-color: transparent; }
 /* ===== Retour d'un élève : grand, sur la photo, trois actions de couleurs différentes ===== */
 .back-panel { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 1.5rem; padding: clamp(1.5rem, 4vw, 2.6rem);
   border-radius: 16px; background: #12202E; color: #F6F1E4; }
-.back-panel::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("img/bg-apron.jpg") 60% 62% / cover no-repeat; }
-.back-panel::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(12, 22, 34, .62); }
+.back-panel::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("img/sky-burgos.jpg") 50% 70% / cover no-repeat; filter: saturate(.85); }
+.back-panel::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14, 22, 32, .35) 0%, rgba(14, 22, 32, .88) 100%); }   /* voile marine du bas vers le haut : le texte reste lisible */
 .back-panel .back-hello { display: block; margin: 0 0 1rem; font: 700 clamp(1.25rem, .9rem + 1.6vw, 1.75rem)/1.2 var(--head); letter-spacing: -.015em; color: #F6F1E4; }   /* plus petit que « Navlog Maker » */
 .back-flight { margin: 0 0 .25rem; font: 600 1.25rem/1.3 var(--head); color: #F6F1E4; }
 .back-route { color: rgba(246, 241, 228, .88); font-size: 1rem; }
@@ -920,16 +922,10 @@ body:not(.gated) .top { border-bottom-color: transparent; }
 /* Accueil « What do you need today? » : même présence */
 .start-panel h2 { font-size: clamp(1.25rem, .9rem + 1.6vw, 1.75rem); letter-spacing: -.015em; }   /* sous le titre de la page, jamais plus grand */
 /* Accueil et retour : le bandeau du haut sans sa propre photo (la page en a déjà une) */
-body[data-view="back"] .app-head, body[data-view="start"] .app-head, body[data-view="std"] .app-head { min-height: 0; background: transparent; padding-inline: 0; }
-body[data-view="back"] .app-head-photo, body[data-view="start"] .app-head-photo, body[data-view="std"] .app-head-photo,
-body[data-view="back"] .app-head::before, body[data-view="start"] .app-head::before, body[data-view="std"] .app-head::before { display: none; }
-:root:not([data-theme="dark"]) body[data-view="back"] .app-head, :root:not([data-theme="dark"]) body[data-view="start"] .app-head,
-:root:not([data-theme="dark"]) body[data-view="std"] .app-head { color: var(--ink); }
-:root:not([data-theme="dark"]) body[data-view="back"] .app-head .intro, :root:not([data-theme="dark"]) body[data-view="start"] .app-head .intro,
-:root:not([data-theme="dark"]) body[data-view="std"] .app-head .intro { color: var(--ink-soft); }/* « Continue where I left off » : flèche au lieu du téléchargement */
+/* « Continue where I left off » : flèche au lieu du téléchargement */
 .bact-go.pending svg { transform: rotate(-90deg); }
 @media (max-width: 560px) {
-  body[data-view="back"] .app-head .intro, body[data-view="start"] .app-head .intro { display: none; }
+  .app-head .intro { display: none; }   /* téléphone : le titre et les boutons, partout pareil */
   body[data-view="back"] .app-head h1, body[data-view="start"] .app-head h1 { margin: 0; }   /* taille : la règle commune (clamp) */
   body[data-view="back"] .app-head, body[data-view="start"] .app-head { margin-bottom: 1rem; }
 }/* M&B standard depuis l'accueil : une rangée à part, bouton plein de la même taille que les autres */
@@ -1031,3 +1027,150 @@ input:not([type="checkbox"]):focus-visible, select:focus-visible { outline: none
 /* M&B standard : les poids sur les mêmes colonnes que les champs du dessus, 24 px entre les groupes */
 .grid.four.std-weights { grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); }
 #stdSignSlot { margin-top: var(--s6); }
+
+/* ----- En-tête et pied de page (1.6.0) : la marque de la famille et le nom du produit ; l'éditeur en bas ----- */
+.brand { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: 600 1rem var(--head); color: inherit; text-decoration: none; white-space: nowrap; }
+.brand .mark { width: 22px; height: 22px; flex: none; color: var(--active); }
+.prefs-links { display: contents; }
+.menu-btn { display: none; }
+@media (max-width: 599px) {
+  .prefs { position: relative; flex-wrap: nowrap; }
+  .menu-btn:not([hidden]) { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: inherit; cursor: pointer; }
+  .menu-btn svg { width: 20px; height: 20px; }
+  .prefs-links { display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; min-width: 13rem; flex-direction: column; align-items: stretch; gap: 4px;
+    padding: 8px; border-radius: var(--r-md); background: var(--panel); border: 1px solid var(--line-strong); box-shadow: var(--shadow-float); color: var(--ink); }
+  .prefs-links.open { display: flex; }
+  #prefsLinks > :not([hidden]) { display: flex; justify-content: flex-start; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink); font: 500 .875rem var(--body); }
+  #prefsLinks > :not([hidden]):hover { background: var(--panel-2); }
+}
+.site-foot .wrap { align-items: center; gap: .5rem 1.5rem; }
+.foot-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.foot-links [hidden] { display: none; }
+.publisher { font-weight: 600; text-decoration: none; }
+.publisher span { color: var(--active); }
+@media (max-width: 480px) { .foot-links { flex-direction: column; } .site-foot .release { margin-left: 0; } }
+
+/* ----- Bandeau (1.6.0) : le même sur tous les écrans (accueil, étapes, M&B standard, compte) ----- */
+.app-head { min-height: 200px; align-items: flex-end; }
+@media (max-width: 560px) { .app-head { min-height: 160px; } }
+/* Une seule direction photo : l'avion de l'école, même étalonnage partout (un peu moins saturé, ombres marine) */
+.app-head-photo, .hero-photo { filter: saturate(.85); }
+.hero-photo { object-position: 30% 60%; }
+/* État du vol sous le bandeau, en pastille sur la surface (plus sur la photo) */
+.flight-msg { display: inline-block; margin: .75rem 0 0; padding: 4px 12px; border-radius: var(--r-pill); background: var(--panel); border: 1px solid var(--line); font-size: .8125rem; color: var(--ink-soft); }
+.flight-msg:empty { display: none; }
+/* Compte : son titre passe sous le bandeau, à la taille d'un titre de carte */
+.acc-title { font-size: 1.75rem; margin: 0; }
+
+/* ----- Icônes (1.6.0) : un seul jeu au trait (style Lucide), dessinées dans la couleur du texte : <i class="ic ic-NOM"> ----- */
+.ic { display: inline-block; flex: none; width: 1.05em; height: 1.05em; vertical-align: -.17em; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+.ic-check { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M20%206%209%2017l-5-5%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-warn { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M10.3%203.9%201.8%2018a2%202%200%200%200%201.7%203h17a2%202%200%200%200%201.7-3L13.7%203.9a2%202%200%200%200-3.4%200z%22%2F%3E%3Cpath%20d%3D%22M12%209v4M12%2017h.01%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-x { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M18%206%206%2018M6%206l12%2012%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-clock { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%207v5l3%202%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-hourglass { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M5%2022h14M5%202h14M17%2022v-4.2a2%202%200%200%200-.6-1.4L12%2012l-4.4%204.4a2%202%200%200%200-.6%201.4V22M7%202v4.2a2%202%200%200%200%20.6%201.4L12%2012l4.4-4.4a2%202%200%200%200%20.6-1.4V2%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-expand { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M15%203h6v6M9%2021H3v-6M21%203l-7%207M3%2021l7-7%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-chev { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22m9%2018%206-6-6-6%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-back { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22m12%2019-7-7%207-7M19%2012H5%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-undo { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M9%2014%204%209l5-5%22%2F%3E%3Cpath%20d%3D%22M4%209h10.5a5.5%205.5%200%200%201%200%2011H11%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-trash { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M3%206h18M8%206V4h8v2M19%206l-1%2014H6L5%206%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-layers { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22m12%202%209%205-9%205-9-5z%22%2F%3E%3Cpath%20d%3D%22m3%2012%209%205%209-5M3%2017l9%205%209-5%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-copy { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%229%22%20y%3D%229%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M5%2015H4a1%201%200%200%201-1-1V4a1%201%200%200%201%201-1h10a1%201%200%200%201%201%201v1%22%2F%3E%3C%2Fsvg%3E"); }
+.ic-file { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M14%203H7a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h10a2%202%200%200%200%202-2V8z%22%2F%3E%3Cpath%20d%3D%22M14%203v5h5M12%2012v6M9%2015l3%203%203-3%22%2F%3E%3C%2Fsvg%3E"); }
+/* Coche dans un rond (étape faite, bloc de Checks bon) : dessinée en blanc par-dessus le rond */
+:root { --ic-check-white: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M20%206%209%2017l-5-5%22%2F%3E%3C%2Fsvg%3E"); --ic-check-ink: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23182430%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M20%206%209%2017l-5-5%22%2F%3E%3C%2Fsvg%3E"); }
+/* Coches dessinées : étape faite, consigne remplie */
+.wz.done .wz-n::before, .route-q.ok::before { content: ""; display: inline-block; width: 1em; height: 1em; background: currentColor;
+  -webkit-mask: var(--ic-check-white) center / contain no-repeat; mask: var(--ic-check-white) center / contain no-repeat; }
+.route-q.ok::before { margin-right: .4em; vertical-align: -.15em; }
+/* Icône + texte dans un bouton ; au téléphone, les boutons de la carte ne gardent que l'icône (leur nom reste lu) */
+button .ic + .lbl { margin-left: .4em; }
+.ts-icon .ic, .trial-icon .ic { width: 1.15em; height: 1.15em; }
+@media (max-width: 560px) { .map-tools .lbl { display: none; } .map-tools button.small { min-width: 44px; padding: 0 12px; } }
+
+/* ----- Carte, pastilles, signature (1.6.0) ----- */
+/* Noms des points : 12/600 Inter, liseré marine pour se lire sur le fond ; route en ambre, dégagement en crème */
+.map .pin-label { font: 600 .75rem/1.5 var(--body); border-radius: var(--r-sm); box-shadow: 0 0 0 1px rgba(24, 36, 48, .55); }
+.map .pin-label.sel { background: #E8AE48; color: #182430; }
+.map .pin-label.sel-alt { background: #F1ECDF; color: #182430; }
+.map-legend .lg-ad { background: #F1ECDF; box-shadow: 0 0 0 2px #182430; border-color: transparent; }
+.map-legend .lg-wp { background: #8BC79A; }
+.map-legend .lg-ctr { background: #7FB2E5; }
+.map-legend .lg-route { border-top-color: #E8AE48; }
+.map-legend .lg-alt { border-top: 3px dashed var(--ink); opacity: .8; }
+/* Pastilles de la route : un point de la couleur de la carte, les flèches restent avec leur pastille */
+.chip::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--ink-soft)); box-shadow: 0 0 0 1.5px #182430; }
+.chip[data-kind="ad"] { --c: #F1ECDF; }
+.chip[data-kind="ctr"] { --c: #7FB2E5; }
+.chip[data-kind="wp"] { --c: #8BC79A; }
+.chip-pair { display: inline-flex; align-items: center; gap: .5rem; }
+.chip-arrow { width: 16px; height: 16px; color: var(--ink-soft); }
+/* Cadre de signature : le papier de la fiche, un ton plus doux ; ligne « Sign here » ; « Clear » dans le coin */
+.pad-box { position: relative; max-width: none; }
+.sign-pad canvas { max-width: none; border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  background: #EDE7D8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='180'%3E%3Cline x1='30' y1='136' x2='570' y2='136' stroke='%23182430' stroke-opacity='.35' stroke-width='1.5' stroke-dasharray='6 6'/%3E%3Ctext x='30' y='160' font-family='Inter,Arial,sans-serif' font-size='18' fill='%23182430' fill-opacity='.45'%3ESign here%3C/text%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.pad-box #signClear { position: absolute; top: 8px; right: 8px; background: rgba(237, 231, 216, .9); color: #182430; border-color: rgba(24, 36, 48, .3); }
+body[data-sign="type"] .pad-box { display: none; }
+
+/* ----- Étapes, barre d'étape, compteur (1.6.0) ----- */
+/* Liste des étapes comme une bande de vol : rangées faites compactes, un rail relie les ronds (ambre jusqu'à l'étape en cours) ;
+   il s'arrête au rond de l'étape ouverte pour ne pas traverser son contenu */
+.wz { position: relative; }
+.wz:not(.current) .wz-head { padding-block: .625rem; }
+.wz.done .wz-head h2, .wz.warn .wz-head h2 { color: var(--ink-soft); }
+.wz::before, .wz:not(.current)::after { content: ""; position: absolute; left: calc(1.95rem - 1px); width: 2px; background: var(--line-strong); pointer-events: none; }
+.wz::before { top: -.75rem; height: calc(.75rem + .625rem); }
+.wz.current::before { height: calc(.75rem + 1rem); }
+.wz:not(.current)::after { top: calc(.625rem + 1.9rem); bottom: 0; }
+.wz.done::before, .wz.warn::before, .wz.current::before, .wz.done::after, .wz.warn::after { background: var(--active); }
+.wz[data-step="flight"]::before, .wz[data-step="download"]::after { display: none; }
+/* Barre « Step N of 12 » : collée au bord du haut, sans coins en haut, un filet dessous ; progression en ambre plein */
+.wz-progress { border-radius: 0 0 var(--r-md) var(--r-md); border-bottom: 1px solid var(--line); }
+.wz-bar span { background: var(--active); }
+/* « You have saved » : les palettes du tableau des départs */
+.time-saved { --fids-amber: #F2B53A; }
+.time-saved strong .flap { width: 1.25rem; height: 1.75rem; margin: 0 1px; font-size: 1.125rem; vertical-align: middle; }
+
+/* ----- Téléphone (1.6.0) : libellés courts, bouton NOTAM pleine largeur, étiquette sous le titre ----- */
+.short { display: none; }
+@media (max-width: 480px) {
+  .long { display: none; }
+  .short { display: inline; }
+  .notam-up .file-btn { width: 100%; }
+  .notam-up .notam-title { flex-wrap: wrap; row-gap: 4px; }
+  .notam-up .notam-title small { flex-basis: 100%; }
+}
+/* My flights : bande de vol, la date en bloc mono à gauche ; Dupliquer / PDF / Supprimer en boutons d'icône */
+.flight-strip { flex: none; display: grid; place-items: center; align-content: center; width: 3.25rem; min-height: 3.25rem; border-radius: var(--r-sm); background: var(--panel-2); }
+.flight-strip b { font: 600 1.25rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+.flight-strip span { margin-top: 2px; font: 600 .6875rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+button.icon-btn { width: 32px; min-width: 32px; padding: 0; }
+@media (pointer: coarse) { button.icon-btn { width: 44px; min-width: 44px; } }
+button.icon-btn.danger-text { color: var(--ink-soft); }
+button.icon-btn.danger-text:hover, button.icon-btn.danger-text[data-sure="1"] { color: var(--danger); border-color: var(--danger); }
+button.icon-btn[data-sure="1"], button.icon-btn:disabled { width: auto; padding: 0 .75rem; }   /* « Sure? Delete », « Preparing… » : le texte prend sa place */
+.flight-actions { align-items: center; gap: 6px; }
+/* Tableau des branches : sa mise en page étroite suit la largeur de l'étape, pas celle de l'écran
+   (tablette à deux colonnes : la colonne des étapes est étroite alors que l'écran est large) */
+.wz-body { container: step / inline-size; }
+@container step (max-width: 560px) {
+  .legs .legs-head { display: none; }
+  .legs .leg { grid-template-columns: 1fr auto; grid-template-areas: "names mc" "alt alt"; }
+  .legs.show-wind .leg { grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "names names mc" "alt dir spd"; }
+  .leg .n { display: none; }
+  .leg .names { grid-area: names; }
+  .leg .mc-cell { grid-area: mc; justify-self: end; text-align: right; }
+  .leg .f-alt { grid-area: alt; }
+  .leg .w-dir-cell { grid-area: dir; } .leg .w-spd-cell { grid-area: spd; }
+  .wind-fields { grid-template-columns: 1fr 1fr auto; }
+}
+/* Carte dans une colonne étroite (tablette) : boutons en icônes seules, sur une ligne */
+.map-dock { container: dock / inline-size; }
+@container dock (max-width: 420px) { .map-tools .lbl { display: none; } .map-tools button.small { min-width: 40px; padding: 0 10px; } }
+/* Le rond reste en haut de sa rangée (titre sur deux lignes au téléphone) : le rail le rejoint toujours au même endroit */
+.wz-head { align-items: flex-start; }
+.wz.current .wz-n { margin-top: 3px; }
+.wz.current::before { height: calc(.75rem + 1rem + 3px); }
+@media (max-width: 900px) { .hero-photo { object-position: 74% 60%; } }   /* téléphone : le ciel et la campagne de Burgos, pas le dessous de l'aile */
+/* Page en cours dans l'en-tête (My account) : marquée en ambre (état actif) */
+#accountLink[aria-current="page"] { border-color: var(--active); color: var(--active); }
