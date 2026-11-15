@@ -332,6 +332,7 @@ function buildForm() {
       // Même champ dans la fiche standard et dans le formulaire complet : on garde les deux à jour
       for (const twin of $$(`#app [data-path="${el.dataset.path}"]`)) if (twin !== el) twin.value = el.value;
       onFlightChange();
+      if (key === 'notam') { renderNotamUpload(); paintErrors(); refreshStepMsg(); }   // règle de la page : sans attendre le serveur
     });
     el.addEventListener('change', () => touch(el.dataset.path));
     el.addEventListener('blur', () => touch(el.dataset.path));
@@ -1255,11 +1256,18 @@ function legValue(dir, leg) {
 
 // Altitude conseillée par la règle semi-circulaire espagnole (route magnétique) : vers le sud (090°–269°) impair + 500,
 // vers le nord (270°–089°) pair + 500
-const semiTip = (leg) => {
-  if (leg.mc === null || leg.mc === undefined) return '';
-  const mc = ((Number(leg.mc) % 360) + 360) % 360;
-  return mc >= 90 && mc < 270 ? 'odd + 500' : 'even + 500';
-};
+// (règle confirmée par l'école : pré-remplissage 5500 / 6500, vérification de la saisie et alerte à « Checks »)
+const hasMc = (leg) => leg.mc !== null && leg.mc !== undefined;
+const semiOdd = (leg) => { const mc = ((Number(leg.mc) % 360) + 360) % 360; return mc >= 90 && mc < 270; };
+const semiTip = (leg) => (!hasMc(leg) ? '' : semiOdd(leg) ? 'odd + 500' : 'even + 500');
+const semiLevels = (leg) => (semiOdd(leg) ? '3500 / 5500 / 7500' : '4500 / 6500');
+/** Altitude saisie (« 5500 » ou « FL75 ») conforme à la règle ? null : rien à juger (vide, illisible, route inconnue). */
+function semiOk(leg, raw) {
+  const s = String(raw ?? '').trim().toUpperCase();
+  const ft = s.startsWith('FL') ? Number(s.slice(2)) * 100 : Number(s);
+  if (!hasMc(leg) || s === '' || !Number.isFinite(ft)) return null;
+  return ft % 1000 === 500 && (Math.floor(ft / 1000) % 2 === 1) === semiOdd(leg);
+}
 const legsHead = () => {
   const head = document.createElement('div');
   head.className = 'legs-head';
@@ -1268,34 +1276,40 @@ const legsHead = () => {
   return head;
 };
 
-/** Branches : celles du trajet à l'étape « altitudes », celles du dégagement à l'étape « alternate ». */
 /**
- * Altitudes pré-remplies, seulement sur les branches vides (jamais par-dessus une valeur de l'élève) :
- * dans une procédure CTR, celles de la carte VAC saisies dans l'admin (sortie, entrée, dernière branche vers le terrain),
- * sinon laissées vides ; en route, règle semi-circulaire VFR : cap magnétique 000-179° → 5500 ft, 180-359° → 6500 ft.
- * @return {boolean} au moins une branche remplie
+ * Branche d'une procédure CTR : altitude de la carte VAC saisie dans l'admin (sortie, entrée, dernière branche vers
+ * le terrain), null si la carte ne la donne pas (à voir sur la carte) ; undefined = en route (règle semi-circulaire).
  */
-function prefillAltitudes(dir, legs) {
+function vacAltitude(dir, leg) {
   const nav = state.form[dir];
   const procs = state.data.map?.procedures || [];
   const proc = (ad, kind, name) => (name ? procs.find((r) => same(r.airfield, ad) && r.kind === kind && same(r.name, name)) : null);
   const has = (p, name) => Boolean(p) && p.points.some((x) => same(x, name));
-  const blocks = {
-    trip: [nav.trip.departure, proc(nav.trip.departure, 'exit', nav.trip.exit), nav.trip.arrival, proc(nav.trip.arrival, 'entry', nav.trip.entry)],
-    alternate: [nav.trip.arrival, proc(nav.trip.arrival, 'exit', nav.alternate.exit), nav.alternate.arrival, proc(nav.alternate.arrival, 'entry', nav.alternate.entry)],
-  };
+  const [dep, exit, arr, entry] = leg.alternate
+    ? [nav.trip.arrival, proc(nav.trip.arrival, 'exit', nav.alternate.exit), nav.alternate.arrival, proc(nav.alternate.arrival, 'entry', nav.alternate.entry)]
+    : [nav.trip.departure, proc(nav.trip.departure, 'exit', nav.trip.exit), nav.trip.arrival, proc(nav.trip.arrival, 'entry', nav.trip.entry)];
+  if (exit && (same(leg.from, dep) || has(exit, leg.from)) && has(exit, leg.to)) return exit.alt ?? null;    // sortie CTR
+  if (entry && has(entry, leg.from) && same(leg.to, arr)) return entry.final ?? entry.alt ?? null;          // dernière branche
+  if (entry && has(entry, leg.to)) return entry.alt ?? (has(entry, leg.from) ? null : undefined);          // vers l'entrée CTR (en route sans altitude VAC)
+  if (same(leg.to, arr)) return null;                                                                       // arrivée directe : à voir sur la carte
+  return undefined;
+}
+/** Branche en route avec une altitude saisie qui ne suit pas la règle semi-circulaire. */
+const semiBad = (dir, leg) => vacAltitude(dir, leg) === undefined && semiOk(leg, legValue(dir, leg).altitude) === false;
+
+/**
+ * Altitudes pré-remplies, seulement sur les branches vides (jamais par-dessus une valeur de l'élève) :
+ * dans une procédure CTR, celles de la carte VAC (vacAltitude), sinon laissées vides ;
+ * en route, règle semi-circulaire : impair + 500 → 5500 ft, pair + 500 → 6500 ft.
+ * @return {boolean} au moins une branche remplie
+ */
+function prefillAltitudes(dir, legs) {
   let changed = false;
   for (const leg of legs) {
     const v = legValue(dir, leg);
     if (String(v.altitude ?? '') !== '') continue;
-    const [dep, exit, arr, entry] = blocks[leg.alternate ? 'alternate' : 'trip'];
-    const semi = (Number(leg.mc) % 360) < 180 ? 5500 : 6500;
-    let alt;
-    if (exit && (same(leg.from, dep) || has(exit, leg.from)) && has(exit, leg.to)) alt = exit.alt;    // sortie CTR
-    else if (entry && has(entry, leg.from) && same(leg.to, arr)) alt = entry.final ?? entry.alt;       // dernière branche
-    else if (entry && has(entry, leg.to)) alt = entry.alt ?? (has(entry, leg.from) ? null : semi);     // vers l'entrée CTR (en route sans altitude VAC)
-    else if (same(leg.to, arr)) alt = null;                                                             // arrivée directe : à voir sur la carte
-    else alt = semi;
+    const vac = vacAltitude(dir, leg);
+    const alt = vac !== undefined ? vac : hasMc(leg) ? (semiOdd(leg) ? 5500 : 6500) : null;
     if (alt === null || alt === undefined) continue;
     v.altitude = String(alt);
     changed = true;
@@ -1324,9 +1338,8 @@ function renderLegs(dir, legs) {
       if (small) small.textContent = legCaption(leg);
       const mc = inDir(dir, `[data-leg="${leg.n}"] .mc`)[0];
       if (mc) mc.textContent = track(leg);
-      const tip = inDir(dir, `[data-leg="${leg.n}"] .semi-tip`)[0];
-      if (tip) tip.textContent = semiTip(leg);
     }
+    paintSemi();
     return;
   }
   state.legSig[dir] = sig;
@@ -1347,8 +1360,8 @@ function renderLegs(dir, legs) {
     row.innerHTML = `
       <span class="n">${leg.n}</span>
       <span class="names ${leg.over ? 'over' : ''}"></span>
-      <span class="mc-cell"><span class="mc" title="Magnetic track"></span><small class="semi-tip"></small></span>
-      <input class="f-alt" list="altChoices" autocomplete="off" placeholder="e.g. 5500" data-path="${p}.altitude" aria-label="Altitude leg ${leg.n}" />
+      <span class="mc-cell"><span class="mc" title="Magnetic track"></span><small class="semi-tip" id="semi-${dir}-${leg.n}"></small></span>
+      <input class="f-alt" list="altChoices" autocomplete="off" placeholder="e.g. 5500" data-path="${p}.altitude" aria-label="Altitude leg ${leg.n}" aria-describedby="semi-${dir}-${leg.n}" />
       <span class="unit w-dir-cell"><input class="f-dir" type="number" min="0" max="360" inputmode="numeric" placeholder="Wind" data-path="${p}.windDir" aria-label="Wind direction leg ${leg.n}" /><i>°</i></span>
       <span class="unit w-spd-cell"><input class="f-spd" type="number" min="0" max="99" inputmode="numeric" placeholder="Speed" data-path="${p}.windSpeed" aria-label="Wind speed leg ${leg.n}" /><i>kt</i></span>`;
     const names = $('.names', row);
@@ -1361,7 +1374,7 @@ function renderLegs(dir, legs) {
     for (const [cls, field] of [['f-alt', 'altitude'], ['f-dir', 'windDir'], ['f-spd', 'windSpeed']]) {
       const el = $(`.${cls}`, row);
       el.value = v[field] ?? '';
-      el.addEventListener('input', () => { v[field] = el.value; scheduleCheck(); });
+      el.addEventListener('input', () => { v[field] = el.value; if (field === 'altitude') paintSemi(); scheduleCheck(); });
       el.addEventListener('change', () => { v[field] = el.value; touch(el.dataset.path); scheduleCheck(); });
       el.addEventListener('blur', () => touch(el.dataset.path));
     }
@@ -1393,6 +1406,7 @@ function altitudeSelect(input, v) {
   sel.className = 'f-alt';
   sel.dataset.path = input.dataset.path;
   sel.setAttribute('aria-label', input.getAttribute('aria-label'));
+  sel.setAttribute('aria-describedby', input.getAttribute('aria-describedby'));
   const choices = state.data.altitudeChoices.map(String);
   const cur = String(v.altitude ?? '');
   sel.append(opt('', 'Choose…'), ...(cur && !choices.includes(cur) ? [opt(cur)] : []), ...choices.map((a) => opt(a)), opt('__other', 'Other…'));
@@ -1483,6 +1497,7 @@ async function runCheck() {
   state.errors = res.errors || {};
   renderStatus(res);
   refreshWizard();
+  refreshStepMsg();
   checkSettled();
 }
 
@@ -1493,10 +1508,37 @@ function touch(path) {
 
 function paintErrors() {
   for (const el of $$('#app [data-path]').filter((e) => !e.closest('#stdPanel'))) {   // fiche standard : ses propres erreurs
-    const msg = state.errors[el.dataset.path];
-    const show = msg && (state.showAll || state.touched.has(el.dataset.path));
-    el.classList.toggle('invalid', Boolean(show));
+    const path = el.dataset.path;
+    const msg = state.errors[path] || (path === 'flight.notam' ? stepProblems('flight')[0] : '');   // n° NOTAM : règle de la page
+    const show = Boolean(msg) && (state.showAll || state.touched.has(path));
+    el.classList.toggle('invalid', show);
     el.title = show ? msg : '';
+    if (show) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+    // Le message sous « Next » de l'étape décrit le champ (lecteurs d'écran)
+    const sec = el.closest('.wz[data-step]');
+    const box = sec && $('.wz-msg', sec);
+    if (box) {
+      box.id ||= `wzMsg-${sec.dataset.step}`;
+      if (show && !el.hasAttribute('aria-describedby')) el.setAttribute('aria-describedby', box.id);
+      else if (!show && el.getAttribute('aria-describedby') === box.id) el.removeAttribute('aria-describedby');
+    }
+  }
+  paintSemi();
+}
+
+/** Altitudes hors règle semi-circulaire : bord rouge et règle rappelée sous la route magnétique (sans attendre le serveur). */
+function paintSemi() {
+  for (const { dir } of NAVS) {
+    for (const leg of state.legs[dir] || []) {
+      const tip = $(`#semi-${dir}-${leg.n}`);
+      if (!tip) continue;
+      const bad = semiBad(dir, leg);
+      tip.textContent = bad ? `${semiTip(leg)}: ${semiLevels(leg)}` : semiTip(leg);
+      tip.classList.toggle('bad', bad);
+      const field = $('.f-alt', tip.closest('.leg'));
+      field.classList.toggle('semi-bad', bad);
+      if (bad || field.classList.contains('invalid')) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid');
+    }
   }
 }
 
@@ -1508,11 +1550,12 @@ function renderStatus(res) {
   if (res.alerts.length === 0 && res.ready) {
     const li = document.createElement('li');
     li.className = 'ok';
-    li.textContent = 'All checks passed: weights, balance, fuel and route.';
+    li.textContent = 'Weights, balance and fuel within limits.';
     list.append(li);
   }
   $('#pending').textContent = missing ? `${missing} field${missing > 1 ? 's' : ''} still to fill or correct.` : '';
   state.checked = true;
+  state.lastCheck = res;
   state.ready = Boolean(res.ready);
   state.alerts = res.alerts;
   refreshButtons();
@@ -1550,7 +1593,8 @@ function renderSummary(res, missing) {
     if (!bar) bar = `<b>${esc(t.departure)}→${esc(t.arrival)}</b><span>${hm(s.timeMin)} · ${s.timeMin === null ? '—' : num(s.tripL, 1)} L${s.tom !== null ? ` · ${num(s.tom)} ${esc(s.unit)}` : ''}</span>`;
   }
   const issues = res.alerts.length;
-  const status = res.ready && !issues ? ['ok', 'Ready to download']
+  const warns = warningCount();
+  const status = res.ready && !issues ? (warns ? ['warn', `Ready · ${plural(warns, 'warning')}`] : ['ok', 'Ready to download'])
     : issues ? ['bad', `${issues} alert${issues > 1 ? 's' : ''}`]
     : missing ? ['todo', `${missing} field${missing > 1 ? 's' : ''} to fill`] : ['todo', 'Checking…'];
   $('#sumStatus').className = `sum-status ${status[0]}`;
@@ -2095,7 +2139,10 @@ function stepSummary(id) {
   const nav = state.form[dir];
   if (id === 'flight') return [f.date ? flightDay(f.date) : '', f.registration, f.callsignOut].filter(Boolean).join(' · ');
   if (id === 'weights') return f.pilotKg ? `Pilot ${f.pilotKg} kg · instructor ${f.instructorKg || 0} kg · baggage ${f.baggageKg || 0} kg` : '';
-  if (id === 'check') return stepOk('check') ? (state.alerts?.length ? `Ready, ${state.alerts.length} alert${state.alerts.length > 1 ? 's' : ''} to read` : 'All checks passed') : '';
+  if (id === 'check') {
+    const n = (state.alerts?.length || 0) + warningCount();
+    return stepOk('check') ? (n ? `Ready, ${plural(n, 'warning')} to read` : 'All checks passed') : '';
+  }
   if (!nav) return '';
   const legs = (state.legs[dir] || []);
   const alts = (alt) => legs.filter((l) => Boolean(l.alternate) === alt).map((l) => legValue(dir, l).altitude || '…');
@@ -2194,6 +2241,18 @@ function scrollToEl(el) {
   if (smooth) setTimeout(() => { if (Math.abs(scrollY - target()) > 40) window.scrollTo(0, target()); }, 900);
 }
 
+function stepMsgText(probs, errs) {
+  const msgs = [...probs, ...errs.map(errorLabel)];
+  return msgs.slice(0, 3).join(' · ') + (msgs.length > 3 ? ` (+${msgs.length - 3} more)` : '');
+}
+/** Message déjà affiché sous « Next » : refait à chaque changement, chaque partie s'efface dès que son champ est bon. */
+function refreshStepMsg() {
+  const sec = stepEl(wz.current);
+  const box = sec && $('.wz-msg', sec);
+  if (!box?.textContent || wz.current === 'check') return;
+  box.textContent = stepMsgText(stepProblems(wz.current), stepErrors(wz.current));
+}
+
 async function wizardNext() {
   const id = wz.current;
   const sec = stepEl(id);
@@ -2205,9 +2264,9 @@ async function wizardNext() {
   const probs = id === 'check' ? (state.ready ? [] : ['Fix the steps listed above first.']) : stepProblems(id);
   if (errs.length || probs.length) {
     for (const k of errs) state.touched.add(k);
+    state.touched.add('flight.notam');
     paintErrors();
-    const msgs = [...probs, ...errs.map(errorLabel)];
-    $('.wz-msg', sec).textContent = msgs.slice(0, 3).join(' · ') + (msgs.length > 3 ? ` (+${msgs.length - 3} more)` : '');
+    $('.wz-msg', sec).textContent = stepMsgText(probs, errs);
     $('.invalid', sec)?.focus({ preventScroll: false });
     return;
   }
@@ -2301,7 +2360,7 @@ async function loadWeather() {
 }
 async function loadNotam(pdf = null) {
   const bulletin = notamStore.get();
-  if (!pdf && !bulletin) { checks.notam = null; return; }
+  if (!pdf && (!bulletin || notamMismatch())) { checks.notam = null; return; }   // jamais le bulletin d'un autre numéro
   try {
     const { status, data } = await apiRaw('notam', { ...payload(), ...(pdf ? { pdf } : { bulletin }) });
     if (status !== 200) { checks.notamError = data.message || `Server error (${status}).`; return; }
@@ -2328,29 +2387,62 @@ function setRow(id, status, html) {
   if (body && html !== undefined) body.innerHTML = html;
 }
 
+const navDirs = () => (inboundNeeded() ? ['outbound', 'inbound'] : ['outbound']);
+// Vent de la prévision trop vieux (3 h) ou pour une autre heure que le décollage (+30 min) : à mettre à jour
+function windOld(dir) {
+  const n = state.form[dir];
+  const w = n.wind;
+  if (w.perLeg || w.dir === '' || !w.auto) return false;
+  const [h, m] = (n.departureTime || '00:00').split(':').map(Number);
+  const [fh, fm] = w.auto.hour.split(':').map(Number);
+  return Date.now() - new Date(w.auto.at).getTime() > 3 * 3600e3 || Math.abs(fh * 60 + fm - (h * 60 + m + 30)) > 60;
+}
+const tafUncovered = (w) => w.issues === null && Boolean(w.taf);   // TAF publié qui ne couvre pas encore l'heure de passage
+/** Bulletin NOTAM gardé dont le numéro n'est pas celui tapé à l'étape 1. */
+function notamMismatch() {
+  const b = notamStore.get();
+  const typed = String(state.form.flight.notam || '').trim();
+  return b && typed && typed !== b.id ? b : null;
+}
+/** Branches en route hors règle semi-circulaire. */
+const semiWarnings = () => navDirs().flatMap((dir) => (state.legs[dir] || []).filter((leg) => semiBad(dir, leg)).map((leg) => ({
+  step: `${dir}-${leg.alternate ? 'alternate' : 'alt'}`,
+  text: `${DIR_NAME[dir]}${leg.alternate ? ' alternate' : ''} leg ${leg.n}, ${leg.from} → ${leg.to} (${track(leg)}): ${legValue(dir, leg).altitude} ft. Use ${semiTip(leg)} (${semiLevels(leg)}).`,
+})));
+/**
+ * Ce qui laisse télécharger mais doit être lu : altitudes, vents, TAF et NOTAM (ces deux-là connus après « Checks »).
+ * Une seule liste pour la barre d'état, le résumé de « Checks » et l'accueil : jamais « Ready » en vert s'il y en a.
+ */
+function warnings() {
+  const out = semiWarnings().map((w) => ({ row: 'ckAlt', ...w }));
+  for (const dir of navDirs()) if (windOld(dir)) out.push({ row: 'ckWind', text: `${DIR_NAME[dir]} wind: update it from the forecast.` });
+  for (const w of checks.weather || []) if (w.issues?.length || tafUncovered(w)) out.push({ row: 'ckWeather', text: `TAF of ${w.icao}.` });
+  if (notamMismatch()) out.push({ row: 'ckNotam', text: 'NOTAM number and bulletin do not match.' });
+  else if (checks.notam && !checks.notam.coversFlight) out.push({ row: 'ckNotam', text: 'NOTAM bulletin not for your flight.' });
+  return out;
+}
+/** Nombre de blocs de « Checks » à lire (5 TAF hors heure = 1 avertissement « Weather »), comme la ligne du haut. */
+const warningCount = () => new Set(warnings().map((w) => w.row)).size;
+const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+
 function renderChecks(bad) {
   setRow('ckFlight', bad.length || !state.ready ? 'warn' : 'ok');
   if (!bad.length && state.ready) $('#pending').textContent = 'All steps are complete.';
   setRow('ckFuel', state.ready && !state.alerts?.length ? 'ok' : 'warn');
-  // Vents : prévision trop vieille (3 h) ou pour une autre heure que le décollage (+30 min) : à mettre à jour
-  const dirs = inboundNeeded() ? ['outbound', 'inbound'] : ['outbound'];
-  let windStatus = 'ok';
-  const windLines = dirs.map((dir) => {
-    const n = state.form[dir];
-    const w = n.wind;
-    const label = dir === 'outbound' ? 'Outbound' : 'Inbound';
+  const semi = semiWarnings();
+  const vac = 'CTR legs keep the altitudes of the VAC chart.';
+  setRow('ckAlt', semi.length ? 'warn' : 'ok', semi.length
+    ? `<ul class="ck-list">${semi.map((w) => `<li class="warn">⚠ ${esc(w.text)} <button type="button" class="link" data-goto="${w.step}">Fix it</button></li>`).join('')}</ul><p class="hint">Semicircular rule on the magnetic track: 090°–269° odd thousands + 500, 270°–089° even thousands + 500. ${vac}</p>`
+    : `<p>Every en-route leg follows the semicircular rule. ${vac}</p>`);
+  const windLines = navDirs().map((dir) => {
+    const w = state.form[dir].wind;
+    const label = DIR_NAME[dir];
     if (w.perLeg) return `<p><b>${label}</b>: set leg by leg.</p>`;
-    if (w.dir === '') { windStatus = 'warn'; return `<p><b>${label}</b>: no wind yet.</p>`; }
-    let old = false;
-    if (w.auto) {
-      const [h, m] = (n.departureTime || '00:00').split(':').map(Number);
-      const [fh, fm] = w.auto.hour.split(':').map(Number);
-      old = Date.now() - new Date(w.auto.at).getTime() > 3 * 3600e3 || Math.abs(fh * 60 + fm - (h * 60 + m + 30)) > 60;
-      if (old) windStatus = 'warn';
-    }
-    return `<p><b>${label}</b>: ${String(w.dir).padStart(3, '0')}° / ${esc(w.speed)} kt · ${esc(windText(w))}${old ? ' <b>Update it.</b>' : ''}</p>`;
+    if (w.dir === '') return `<p><b>${label}</b>: no wind yet.</p>`;
+    return `<p><b>${label}</b>: ${String(w.dir).padStart(3, '0')}° / ${esc(w.speed)} kt · ${esc(windText(w))}${windOld(dir) ? ' <b>Update it.</b>' : ''}</p>`;
   });
-  setRow('ckWind', windStatus, windLines.join(''));
+  const noWind = navDirs().some((dir) => !state.form[dir].wind.perLeg && state.form[dir].wind.dir === '');
+  setRow('ckWind', noWind || navDirs().some(windOld) ? 'warn' : 'ok', windLines.join(''));
   // TAF de chaque terrain comparé aux minima de l'école (ETA ±1 h)
   const solo = !(Number(state.form.flight.instructorKg) > 0);
   const min = solo ? 'solo: visibility 7000 m, ceiling 2500 ft' : 'with an instructor: visibility 5000 m, ceiling 1500 ft';
@@ -2359,10 +2451,11 @@ function renderChecks(bad) {
   if (!state.ready) {
     setRow('ckWeather', 'none', '<p class="hint">Finish the steps above first: the TAFs are read for your times over each aerodrome.</p>');
     renderNotamRow();
+    renderCheckSummary();
     return;
   }
   // Ambre : sous les minima, ou TAF publié qui ne couvre pas encore l'heure de passage
-  const uncovered = (w) => w.issues === null && Boolean(w.taf);
+  const uncovered = tafUncovered;
   setRow('ckWeather', !checks.weather ? 'none' : wx.some((w) => w.issues?.length || uncovered(w)) ? 'warn' : wx.every((w) => w.issues === null) ? 'none' : 'ok',
     !checks.weather ? '<p class="hint">The TAFs could not be read right now. Check them on AEMET.</p>' : `<ul class="ck-list">${wx.map((w) => {
       const head = `<b>${esc(w.icao)}</b> · ${role[w.role]}${inboundNeeded() ? ` (${w.dir})` : ''} · ${esc(w.time)} UTC ±1 h`;
@@ -2373,27 +2466,92 @@ function renderChecks(bad) {
       return `<li class="warn">${head}${w.issues.map((i) => `<p>⚠ ${esc(i)}</p>`).join('')}${taf}</li>`;
     }).join('')}</ul><p class="hint">School minima ${min} (Phase 3 Training Manual p. 10). A help only: read the METAR and TAF yourself, and check the wind against your aircraft's crosswind limits.</p>`);
   renderNotamRow();
+  renderCheckSummary();
 }
 
+/** Ligne du haut de « Checks » : ✓ passés · ⚠ à lire · ✗ à corriger, chaque ligne à lire mène à son bloc ; puis la barre d'état. */
+function renderCheckSummary() {
+  const rows = $$('#checkResult .ck-row');
+  const title = (r) => $('h3', r).textContent;
+  const fix = rows.filter((r) => r.id === 'ckFlight' && r.classList.contains('warn'));
+  const warn = rows.filter((r) => r.id !== 'ckFlight' && r.classList.contains('warn'));
+  const ok = rows.filter((r) => r.classList.contains('ok'));
+  const link = (r) => `<button type="button" class="link" data-row="${r.id}">${esc(title(r))}</button>`;
+  $('#ckSummary').innerHTML = [
+    ok.length ? `<span class="ok">✓ ${ok.length} passed</span>` : '',
+    warn.length ? `<span class="warn">⚠ ${plural(warn.length, 'warning')}: ${warn.map(link).join(', ')}</span>` : '',
+    fix.length ? `<span class="bad">✗ To fix first: ${fix.map(link).join(', ')}</span>` : '',
+  ].filter(Boolean).join('');
+  if (state.lastCheck) renderSummary(state.lastCheck, Object.keys(state.errors).length);
+  renderBackPanel();
+}
+$('#checkResult').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-row], button[data-goto]');
+  if (!b) return;
+  if (b.dataset.goto) { goTo(b.dataset.goto); return; }
+  const row = $(`#${b.dataset.row}`);
+  scrollToEl(row);
+  row.setAttribute('tabindex', '-1');
+  row.focus({ preventScroll: true });
+});
+
 // Bulletin ajouté dès l'étape 1 (« Flight ») ou remplacé ici : même bouton des deux côtés
+const bulletinDay = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '?');
+/** Bulletin dont les dates de validité ne touchent pas le jour du vol (gardé d'un vol précédent, par ex.). */
+function bulletinOffDay(b) {
+  const date = state.form.flight.date;
+  return Boolean(b && date) && ((b.validTo && b.validTo.slice(0, 10) < date) || (b.validFrom && b.validFrom.slice(0, 10) > date));
+}
 function renderNotamUpload() {
   const stored = notamStore.get();
-  const b = stored && String(state.form.flight.notam || '').trim() === stored.id ? stored : null;   // bulletin de CE vol
+  const typed = String(state.form.flight.notam || '').trim();
+  const b = stored && typed === stored.id ? stored : null;   // bulletin de CE vol
+  const odd = notamMismatch();
+  const off = bulletinOffDay(b);
   for (const l of $$('.notam-label')) l.textContent = b ? 'Replace the NOTAM bulletin' : 'Add your ICARO NOTAM bulletin (PDF)';
   for (const s of $$('.notam-status')) {
-    s.textContent = checks.notamError || (b
-      ? `Bulletin ${b.id} added (${b.items.length} NOTAM). ${s.closest('#stdPanel') ? 'The ones for this aerodrome are listed below.' : 'The ones for your aerodromes and route are listed at "Almost done!".'}`
-      : 'Save the aerodromes bulletin from ICARO as PDF and add it here: its number fills in above, and the NOTAM of your flight are listed before you download.');
+    const where = s.closest('#stdPanel') ? 'The ones for this aerodrome are listed below.' : 'The ones for your aerodromes and route are listed at "Checks".';
+    s.innerHTML = checks.notamError ? esc(checks.notamError)
+      : odd ? `<b class="warn-text">⚠ Your bulletin is n° ${esc(odd.id)} (valid ${esc(bulletinDay(odd.validFrom))}), but you typed ${esc(typed)}. Which one is correct?</b>
+          <span class="notam-pick"><button type="button" class="ghost small" data-notam="use">${esc(odd.id)}, my bulletin</button><button type="button" class="ghost small" data-notam="keep">${esc(typed)}, the number I typed</button></span>`
+      : off ? `<b class="warn-text">⚠ Using bulletin ${esc(b.id)} from ${esc(bulletinDay(b.validFrom))}: it is not for your flight on ${esc(flightDay(state.form.flight.date))}. Replace it with a new one from ICARO.</b>`
+      : b ? `Bulletin ${esc(b.id)} added (${b.items.length} NOTAM), valid ${esc(bulletinDay(b.validFrom))} to ${esc(bulletinDay(b.validTo))}. ${where}`
+      : 'Save the aerodromes bulletin from ICARO as PDF and add it here: its number fills in above, and the NOTAM of your flight are listed before you download.';
     s.classList.toggle('error-text', Boolean(checks.notamError));
   }
-  for (const box of $$('.notam-up')) box.classList.toggle('done', Boolean(b) && !checks.notamError);
-  for (const small of $$('.notam-up .notam-title small')) small.textContent = b ? 'added' : 'required';
+  for (const box of $$('.notam-up')) box.classList.toggle('done', Boolean(b) && !off && !checks.notamError);
+  for (const small of $$('.notam-up .notam-title small')) {
+    small.textContent = odd ? 'check the number' : b ? (off ? 'old bulletin' : 'added') : typed ? 'number typed' : 'Required: PDF or bulletin number';
+  }
 }
+// Numéro tapé ≠ bulletin gardé : l'élève dit lequel est le bon
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-notam]');
+  if (!btn) return;
+  const f = state.form.flight;
+  const b = notamStore.get();
+  if (btn.dataset.notam === 'use' && b) {
+    f.notam = f.notamAuto = b.id;
+    for (const el of $$('[data-path="flight.notam"]')) el.value = f.notam;
+  } else {
+    notamStore.set(null);                              // le bulletin gardé n'est pas celui de ce vol
+    checks.notam = null;
+  }
+  renderNotamRow();
+  onFlightChange();
+  if (!$('#stdCard').hidden) loadStdNotam();
+});
 
 function renderNotamRow() {
   const n = checks.notam;
   renderNotamUpload();
   const err = checks.notamError ? `<p class="error-text">${esc(checks.notamError)}</p>` : '';
+  const odd = notamMismatch();
+  if (odd) {
+    setRow('ckNotam', 'warn', `${err}<p class="alert-red">⚠ Your NOTAM number is ${esc(state.form.flight.notam)}, but the bulletin you added is n° ${esc(odd.id)}.</p>
+      <p><button type="button" class="link" data-goto="flight">Choose the right one at step 1</button></p>`);
+    return;
+  }
   if (!n) {
     const b = notamStore.get();
     setRow('ckNotam', 'none', `${err}<p class="hint">${b && !state.ready
@@ -2499,9 +2657,10 @@ function renderBackPanel() {
     .map(({ dir }) => routeText(state.form[dir])).filter(Boolean);
   $('#backRoute').textContent = routes.join('  ·  ') || 'Route not chosen yet';
   const missing = Object.keys(state.errors).length;
-  $('#backStatus').className = `back-status ${state.ready ? 'ok' : 'todo'}`;
+  const toRead = (state.alerts?.length || 0) + warningCount();
+  $('#backStatus').className = `back-status ${state.ready ? (toRead ? 'warn' : 'ok') : 'todo'}`;
   $('#backStatus').textContent = !state.checked ? 'Checking your flight…'
-    : state.ready ? `✓ Ready to download${state.alerts?.length ? ` · ${state.alerts.length} alert${state.alerts.length > 1 ? 's' : ''} to read` : ''}.`
+    : state.ready ? (toRead ? `⚠ Ready to download · ${plural(toRead, 'warning')} to read.` : '✓ Ready to download.')
     : `${missing} field${missing === 1 ? '' : 's'} still to fill in.`;
   $('#backGo span').textContent = state.ready ? 'Get my PDFs' : 'Continue where I left off';
   $('#backGo').classList.toggle('pending', !state.ready);

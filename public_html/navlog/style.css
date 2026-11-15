@@ -2,7 +2,7 @@
 :root {
   --bg: #EFE8D6; --panel: #FBF8EF; --panel-2: #F2ECDD; --ink: #182430; --ink-soft: #46515E; --accent: #C67A26;
   --line: rgba(24, 36, 48, .16); --line-strong: rgba(24, 36, 48, .34);
-  --field: #FFFDF7; --danger: #B3261E; --danger-bg: rgba(179, 38, 30, .08); --ok: #2E6B3F;
+  --field: #FFFDF7; --danger: #B3261E; --danger-bg: rgba(179, 38, 30, .08); --ok: #2E6B3F; --warn: #8A5300;
   --placeholder: #ABA597;
   --head: "Space Grotesk", "Segoe UI", sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -12,7 +12,7 @@
 :root[data-theme="dark"] {
   --bg: #0E1620; --panel: #17222F; --panel-2: #1E2B3A; --ink: #F1ECDF; --ink-soft: #B9B4A6; --accent: #E8AE48;
   --line: rgba(241, 236, 223, .12); --line-strong: rgba(241, 236, 223, .26);
-  --field: #0F1823; --danger: #F2867D; --danger-bg: rgba(242, 134, 125, .1); --ok: #8BC79A;
+  --field: #0F1823; --danger: #F2867D; --danger-bg: rgba(242, 134, 125, .1); --ok: #8BC79A; --warn: #E8AE48;
   --placeholder: #66707F;
   color-scheme: dark;
 }
@@ -20,7 +20,7 @@
   :root:not([data-theme="light"]) {
     --bg: #0E1620; --panel: #17222F; --panel-2: #1E2B3A; --ink: #F1ECDF; --ink-soft: #B9B4A6; --accent: #E8AE48;
     --line: rgba(241, 236, 223, .12); --line-strong: rgba(241, 236, 223, .26);
-    --field: #0F1823; --danger: #F2867D; --danger-bg: rgba(242, 134, 125, .1); --ok: #8BC79A;
+    --field: #0F1823; --danger: #F2867D; --danger-bg: rgba(242, 134, 125, .1); --ok: #8BC79A; --warn: #E8AE48;
     --placeholder: #66707F;
     color-scheme: dark;
   }
@@ -380,6 +380,7 @@ h2 { font-size: 1.4rem; letter-spacing: -.01em; }
 .sum-status { flex: none; padding: .3rem .75rem; border-radius: 999px; font-size: .82rem; font-weight: 600; text-decoration: none; background: var(--panel-2); color: var(--ink-soft); }
 .sum-status.ok { background: rgba(139, 199, 154, .16); color: var(--ok); }
 .sum-status.bad { background: var(--danger-bg); color: var(--danger); }
+.sum-status.warn { background: rgba(232, 174, 72, .16); color: var(--warn); }
 .sum-dir { padding: .9rem 1rem; border-radius: 12px; background: var(--panel-2); }
 .sum-dir + .sum-dir { margin-top: .75rem; }
 .sum-route { margin: 0 0 .6rem; font: 500 1rem var(--head); }
@@ -405,6 +406,7 @@ h2 { font-size: 1.4rem; letter-spacing: -.01em; }
 .sum-bar .dot { flex: none; width: .6rem; height: .6rem; border-radius: 50%; background: #B9B4A6; }
 .sum-bar.ok .dot { background: #8BC79A; }
 .sum-bar.bad .dot { background: #F2867D; }
+.sum-bar.warn .dot { background: #E8AE48; }
 .sum-bar-status { margin-left: auto; color: #B9B4A6; white-space: nowrap; }
 @media (max-width: 999px) { body:not(.gated) main { padding-bottom: 6rem; } }
 
@@ -416,6 +418,7 @@ h2 { font-size: 1.4rem; letter-spacing: -.01em; }
 .app-head .route-msg { color: rgba(246, 241, 228, .85); max-width: 22rem; }
 .sum-bar { white-space: nowrap; overflow: hidden; }
 .sum-bar span:not(.dot) { overflow: hidden; text-overflow: ellipsis; }
+.sum-bar .sum-bar-status { flex: none; overflow: visible; }   /* l'état se lit en entier, les chiffres se coupent */
 @media (max-width: 420px) { .sum-bar b { display: none; } }
 @media (min-width: 1000px) and (max-width: 1279px) { .side .sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Écran large mais peu haut (iPad à l'horizontale, petit portable) : toute la colonne pour la carte,
@@ -606,6 +609,7 @@ body[data-view="start"] .report-line, body[data-view="back"] .report-line, body[
 .back-route { font: 500 .95rem var(--mono); color: var(--ink); margin: 0 0 .5rem; overflow-wrap: anywhere; }
 .back-status { margin: 0 0 1.1rem; font-weight: 600; color: var(--ink-soft); }
 .back-status.ok { color: var(--ok); }
+.back-status.warn { color: var(--warn); }
 .back-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: .6rem; }
 
 /* Barre de progression */
@@ -676,6 +680,8 @@ details.as-list .route { margin-top: .9rem; }
 .semi b { font-family: var(--mono); color: var(--ink); font-weight: 600; margin-right: .3rem; }
 .mc-cell { display: grid; line-height: 1.2; }
 .semi-tip { font: 500 .66rem var(--mono); color: var(--ink-soft); text-transform: uppercase; letter-spacing: .03em; }
+.semi-tip.bad { color: var(--danger); font-weight: 700; }
+.semi-bad { border-color: var(--danger) !important; background: var(--danger-bg); }
 .legs .legs-head, .legs .leg { grid-template-columns: 2rem minmax(10rem, 1.8fr) 5.6rem 1.2fr; }
 .legs.show-wind .legs-head, .legs.show-wind .leg { grid-template-columns: 2rem minmax(10rem, 1.8fr) 5.6rem 1fr .9fr .9fr; }
 .legs:not(.show-wind) .wcol, .legs:not(.show-wind) .w-dir-cell, .legs:not(.show-wind) .w-spd-cell { display: none; }
@@ -718,6 +724,13 @@ details.as-list .route { margin-top: .9rem; }
 .ck-row.ok h3::before { content: "✓"; background: var(--ok); color: #fff; }
 .ck-row.warn h3::before { content: "!"; background: #E8AE48; color: #fff; }
 .ck-row.none h3::before { content: "–"; }
+.ck-row:focus { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.ck-summary { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0 0 .9rem; font-weight: 600; font-size: .92rem; }
+.ck-summary:empty { display: none; }
+.ck-summary .ok { color: var(--ok); }
+.ck-summary .warn { color: var(--warn); }
+.ck-summary .bad { color: var(--danger); }
+.ck-summary button.link { color: inherit; }
 .ck-row p { margin: .25rem 0; }
 .ck-row h4 { margin: .7rem 0 .3rem; font-size: .88rem; }
 .ck-row > button, .ck-row > .file-btn { margin-top: .5rem; }
@@ -752,6 +765,8 @@ details.as-list .route { margin-top: .9rem; }
 .notam-up .file-btn.accent:hover { filter: brightness(1.08); }
 .notam-up.done .file-btn.accent { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
 .notam-up .hint { margin: .5rem 0 0; }
+.warn-text { color: var(--warn); }
+.notam-pick { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 /* « Which departure / arrival will you use? » : procédures CTR en boutons sous la carte */
 .proc-pick { display: grid; gap: .6rem; margin: .6rem 0; }
 .proc-row p { margin: 0 0 .35rem; font-weight: 600; font-size: .92rem; }
@@ -802,6 +817,7 @@ body:not(.gated) .top { border-bottom-color: transparent; }
 .back-route { color: rgba(246, 241, 228, .88); font-size: .9rem; }
 .back-status { font-size: 1rem; color: rgba(246, 241, 228, .82); }
 .back-status.ok { color: #9DDBAE; }
+.back-status.warn { color: #F2C77A; }
 .back-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.4rem 0 1rem; }
 .bact { flex: 1 1 auto; justify-content: center; display: inline-flex; align-items: center; gap: .55rem; min-height: 3.2rem; padding: .8rem 1.5rem; border-radius: 999px; border: 0;
   font: 600 1.05rem var(--body); cursor: pointer; transition: transform .15s ease, filter .15s ease; }
