@@ -1342,7 +1342,7 @@ function legValue(dir, leg) {
 
 // Altitude conseillée par la règle semi-circulaire espagnole (route magnétique) : vers le sud (090°–269°) impair + 500,
 // vers le nord (270°–089°) pair + 500
-// (règle confirmée par l'école : pré-remplissage 5500 / 6500, vérification de la saisie et alerte à « Checks »)
+// (règle confirmée par l'école : pré-remplissage 5500 / 6500, rappel de la règle si la saisie s'en écarte, sans alerte)
 const hasMc = (leg) => leg.mc !== null && leg.mc !== undefined;
 const semiOdd = (leg) => { const mc = ((Number(leg.mc) % 360) + 360) % 360; return mc >= 90 && mc < 270; };
 const semiTip = (leg) => (!hasMc(leg) ? '' : semiOdd(leg) ? 'odd + 500' : 'even + 500');
@@ -1614,18 +1614,15 @@ function paintErrors() {
   paintSemi();
 }
 
-/** Altitudes hors règle semi-circulaire : bord rouge et règle rappelée sous la route magnétique (sans attendre le serveur). */
+/** Altitudes hors règle semi-circulaire : règle rappelée en couleur sous la route magnétique, sans alerte (l'élève peut avoir une raison). */
 function paintSemi() {
   for (const { dir } of NAVS) {
     for (const leg of state.legs[dir] || []) {
       const tip = $(`#semi-${dir}-${leg.n}`);
       if (!tip) continue;
-      const bad = semiBad(dir, leg);
-      tip.textContent = bad ? `${semiTip(leg)}: ${semiLevels(leg)}` : semiTip(leg);
-      tip.classList.toggle('bad', bad);
-      const field = $('.f-alt', tip.closest('.leg'));
-      field.classList.toggle('semi-bad', bad);
-      if (bad || field.classList.contains('invalid')) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid');
+      const off = semiBad(dir, leg);
+      tip.textContent = off ? `${semiTip(leg)}: ${semiLevels(leg)}` : semiTip(leg);
+      tip.classList.toggle('off', off);
     }
   }
 }
@@ -2572,7 +2569,7 @@ const semiWarnings = () => navDirs().flatMap((dir) => (state.legs[dir] || []).fi
  * Une seule liste pour la barre d'état, le résumé de « Checks » et l'accueil : jamais « Ready » en vert s'il y en a.
  */
 function warnings() {
-  const out = semiWarnings().map((w) => ({ row: 'ckAlt', ...w }));
+  const out = [];   // altitudes hors règle : rappel seulement, pas d'avertissement (ajustement voulu possible)
   for (const dir of navDirs()) if (windOld(dir)) out.push({ row: 'ckWind', text: `${DIR_NAME[dir]} wind: update it from the forecast.` });
   for (const w of checks.weather || []) if (w.issues?.length || tafUncovered(w)) out.push({ row: 'ckWeather', text: `TAF of ${w.icao}.` });
   if (notamMismatch()) out.push({ row: 'ckNotam', text: 'NOTAM number and bulletin do not match.' });
@@ -2589,8 +2586,8 @@ function renderChecks(bad) {
   setRow('ckFuel', state.ready && !state.alerts?.length ? 'ok' : 'warn');
   const semi = semiWarnings();
   const vac = 'CTR legs keep the altitudes of the VAC chart.';
-  setRow('ckAlt', semi.length ? 'warn' : 'ok', semi.length
-    ? `<ul class="ck-list">${semi.map((w) => `<li class="warn">${esc(w.text)} <button type="button" class="link" data-goto="${w.step}">Fix it</button></li>`).join('')}</ul><p class="hint">Semicircular rule on the magnetic track: 090°–269° odd thousands + 500, 270°–089° even thousands + 500. ${vac}</p>`
+  setRow('ckAlt', 'ok', semi.length
+    ? `<p>Off the semicircular rule, fine if you meant it:</p><ul class="ck-list">${semi.map((w) => `<li>${esc(w.text)} <button type="button" class="link" data-goto="${w.step}">Change it</button></li>`).join('')}</ul><p class="hint">Semicircular rule on the magnetic track: 090°–269° odd thousands + 500, 270°–089° even thousands + 500. ${vac}</p>`
     : `<p>Every en-route leg follows the semicircular rule. ${vac}</p>`);
   const windLines = navDirs().map((dir) => {
     const w = state.form[dir].wind;

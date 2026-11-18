@@ -735,8 +735,7 @@ details.as-list .route { margin-top: 1rem; }
 .semi b { font-family: var(--mono); color: var(--ink); font-weight: 600; margin-right: .25rem; }
 .mc-cell { display: grid; line-height: 1.2; }
 .semi-tip { font: 500 .6875rem var(--mono); color: var(--ink-soft); text-transform: uppercase; letter-spacing: .03em; }
-.semi-tip.bad { color: var(--danger); font-weight: 700; }
-.semi-bad { border-color: var(--danger) !important; background: var(--danger-bg); }
+.semi-tip.off { color: var(--accent); font-weight: 700; }
 .legs .legs-head, .legs .leg { grid-template-columns: 2rem minmax(10rem, 1.8fr) 5.6rem 1.2fr; }
 .legs.show-wind .legs-head, .legs.show-wind .leg { grid-template-columns: 2rem minmax(10rem, 1.8fr) 5.6rem 1fr .9fr .9fr; }
 .legs:not(.show-wind) .wcol, .legs:not(.show-wind) .w-dir-cell, .legs:not(.show-wind) .w-spd-cell { display: none; }
