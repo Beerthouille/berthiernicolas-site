@@ -243,7 +243,7 @@ final class NavCalculator
             $wca = $mh = $gs = null;
             if ($tas !== null && $wd !== null && $ws !== null && $mc !== null) {
                 $wca = 60 * $ws * sin(deg2rad($wd - $mc)) / $tas;            // règle du 60
-                $mh = $mc + $wca;
+                $mh = ExcelMath::mod($mc + $wca, 360);                        // 006 - 20 → 346, pas -014
                 $gs = ExcelMath::round($tas - cos(deg2rad(ExcelMath::mod($wd - $mc, 360))) * $ws);
             }
 
