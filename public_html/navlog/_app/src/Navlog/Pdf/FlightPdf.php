@@ -56,7 +56,7 @@ final class FlightPdf
             foreach (['outbound' => ['Nav Outbound', 'callsignOut'], 'inbound' => ['Nav Inbound', 'callsignIn']] as $dir => [$sheet, $cs]) {
                 $nav = $plan[$dir];
                 if ($nav === null) continue;
-                // Nav trop longue : le dégagement continue sur une 2e feuille
+                // Nav trop longue : le trajet continue sur d'autres feuilles, le dégagement a la sienne
                 foreach (NavCalculator::sheets($nav['route']) as $range) {
                     $pages[] = ['sheet' => $sheet, 'part' => 'nav', 'dir' => $dir, 'alt' => false, 'values' => SheetValues::nav($nav, [
                         'date' => $flight['date'], 'callsign' => $flight[$cs] ?? '', 'registration' => $reg,

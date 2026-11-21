@@ -1438,7 +1438,6 @@ function renderLegs(dir, legs) {
     if (v.windDir === '' && w.dir !== '') v.windDir = w.dir;
     if (v.windSpeed === '' && w.speed !== '') v.windSpeed = w.speed;
   }
-  const max = state.data.maxLegs;
   const rows = legs.map((leg) => {
     const v = legValue(dir, leg);
     const row = document.createElement('div');
@@ -1447,7 +1446,7 @@ function renderLegs(dir, legs) {
     const p = `${dir}.legs.${leg.n}`;
     row.innerHTML = `
       <span class="n">${legNo(dir, leg)}</span>
-      <span class="names ${leg.over ? 'over' : ''}"></span>
+      <span class="names"></span>
       <span class="mc-cell"><span class="mc" title="Magnetic track"></span><small class="semi-tip" id="semi-${dir}-${leg.n}"></small></span>
       <input class="f-alt" list="altChoices" autocomplete="off" placeholder="e.g. 5500" data-path="${p}.altitude" aria-label="Altitude leg ${legNo(dir, leg)}" aria-describedby="semi-${dir}-${leg.n}" />
       <span class="unit w-dir-cell"><input class="f-dir" type="number" min="0" max="360" inputmode="numeric" placeholder="Wind" data-path="${p}.windDir" aria-label="Wind direction leg ${legNo(dir, leg)}" /><i>°</i></span>
@@ -1472,17 +1471,12 @@ function renderLegs(dir, legs) {
   boxes.trip.replaceChildren(legsHead(), ...rows.filter((r) => !r.classList.contains('alt')));
   const altRows = rows.filter((r) => r.classList.contains('alt'));
   boxes.alternate?.replaceChildren(...(altRows.length ? [legsHead(), ...altRows] : []));
-  if (legs.some((l) => l.sheet2)) {
+  const sheets = Math.max(0, ...legs.map((l) => l.sheet ?? 0));
+  if (sheets > 1) {
     const info = document.createElement('p');
     info.className = 'hint';
-    info.textContent = `${legs.length} legs: the alternate goes on a second navlog sheet.`;
+    info.textContent = `${legs.length} legs: the navlog continues over ${sheets} sheets (14 legs per sheet, the alternate starts its own).`;
     (boxes.alternate || boxes.trip).append(info);
-  }
-  if (legs.some((l) => l.over)) {
-    const warn = document.createElement('p');
-    warn.className = 'error-text';
-    warn.textContent = `Too many legs: a navlog sheet holds ${max} legs to destination and ${max} to the alternate. Remove waypoints.`;
-    boxes.trip.append(warn);
   }
   renderAltStep(dir);
   paintErrors();
@@ -1520,7 +1514,7 @@ function altitudeSelect(input, v) {
 const track = (leg) => (leg.mc === null || leg.mc === undefined ? '—' : `${String(leg.mc).padStart(3, '0')}°`);
 
 function legCaption(leg) {
-  return [leg.alternate ? (leg.sheet2 ? 'Alternate (sheet 2)' : 'Alternate') : '', leg.phase ? leg.phase.toLowerCase() : '']
+  return [leg.alternate ? 'Alternate' : '', leg.sheet ? `sheet ${leg.sheet}` : '', leg.phase ? leg.phase.toLowerCase() : '']
     .filter(Boolean).join(' · ');
 }
 

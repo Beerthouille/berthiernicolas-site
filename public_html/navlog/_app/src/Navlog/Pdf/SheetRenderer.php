@@ -76,7 +76,8 @@ final class SheetRenderer
             $dy = array_sum(array_slice($rows, $tr - $r1, $d['from']['row'] - $tr)) + $d['from']['rowOff'];
             $w = $d['size']['w'] ?? 0;
             $h = $d['size']['h'] ?? 0;
-            $empty = ($values[$tl] ?? (empty($tpl['cells'][$tl]['formula']) ? ($tpl['cells'][$tl]['value'] ?? null) : null)) === null;
+            // '' compte comme vide : la feuille Nav Inbound garde des "" en B11, B13… (flèches sinon placées hors du tableau)
+            $empty = in_array($values[$tl] ?? (empty($tpl['cells'][$tl]['formula']) ? ($tpl['cells'][$tl]['value'] ?? null) : null), [null, ''], true);
             if (isset($d['to'])) {
                 $w = array_sum(array_slice($cols, $d['from']['col'] - $c1, $d['to']['col'] - $d['from']['col'])) - $d['from']['colOff'] + $d['to']['colOff'];
                 $h = array_sum(array_slice($rows, $d['from']['row'] - $r1, $d['to']['row'] - $d['from']['row'])) - $d['from']['rowOff'] + $d['to']['rowOff'];

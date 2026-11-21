@@ -86,7 +86,7 @@ final class PlanService
                 }
             }
             for ($n = 1; $n <= $legCount; $n++) {
-                if (!isset($input[$dir]['legs'][$n]) && !NavCalculator::isOver($route, $n)) {
+                if (!isset($input[$dir]['legs'][$n])) {
                     $errors["$dir.legs.$n.altitude"] = 'Required';
                 }
             }
@@ -132,6 +132,12 @@ final class PlanService
         $legs = [];
         $w = $route['waypoints'];
         $mc = (new NavCalculator($this->ref))->magneticCourses($route);
+        $sheets = NavCalculator::sheets($route);
+        $sheetOf = static function (int $n) use ($sheets): ?int {
+            if (count($sheets) < 2) return null;                   // une seule feuille : pas de numéro
+            foreach ($sheets as $i => [$first, $last]) if ($n >= $first && $n <= $last) return $i + 1;
+            return null;
+        };
         for ($n = 1; $n <= $route['totalLegs']; $n++) {
             $legs[] = [
                 'n' => $n,
@@ -140,8 +146,7 @@ final class PlanService
                 'mc' => $mc[$n] ?? null,                           // route magnétique (règle semi-circulaire)
                 'alternate' => $route['altStart'] !== null && $n >= $route['altStart'],
                 'phase' => $phases[$n] ?? null,
-                'over' => NavCalculator::isOver($route, $n),       // hors des feuilles nav
-                'sheet2' => count(NavCalculator::sheets($route)) > 1 && $n >= $route['altStart'],
+                'sheet' => $sheetOf($n),                           // feuille nav de la branche si plusieurs
             ];
         }
         return $legs;

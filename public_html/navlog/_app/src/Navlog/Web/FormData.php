@@ -5,12 +5,11 @@ declare(strict_types=1);
 
 namespace Navlog\Web;
 
-use Navlog\NavCalculator;
 use Navlog\RefData;
 
 final class FormData
 {
-    public const MAX_TURNING_POINTS = 8;
+    public const MAX_TURNING_POINTS = 20;   // une nav longue continue sur plusieurs feuilles
 
     public function __construct(private readonly RefData $ref)
     {
@@ -74,7 +73,6 @@ final class FormData
             'altitudeChoices' => $this->ref->setting('altitudeChoices'),
             'fuelModes' => array_keys($this->ref->setting('fuelFlows')),
             'maxTurningPoints' => self::MAX_TURNING_POINTS,
-            'maxLegs' => NavCalculator::MAX_LEGS,
         ];
     }
 

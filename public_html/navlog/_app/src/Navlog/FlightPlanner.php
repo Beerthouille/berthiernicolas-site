@@ -171,16 +171,6 @@ final class FlightPlanner
     private function navAlerts(string $label, array $nav): array
     {
         $alerts = [];
-        // Trop de branches pour la feuille : le dégagement passe sur une 2e feuille, le reste est refusé
-        $route = $nav['route'];
-        $trip = $route['altStart'] === null ? $route['totalLegs'] : $route['altStart'] - 1;
-        $alt = $route['totalLegs'] - $trip;
-        if ($trip > NavCalculator::MAX_LEGS) {
-            $alerts[] = "$label: $trip legs to destination (max " . NavCalculator::MAX_LEGS . ')';
-        }
-        if ($alt > NavCalculator::MAX_LEGS) {
-            $alerts[] = "$label: $alt legs to alternate (max " . NavCalculator::MAX_LEGS . ')';
-        }
         $missingAlt = $unknown = false;
         foreach ($nav['routeLegs'] as $l) {
             if ($l['unknownPoint']) { $unknown = true; }

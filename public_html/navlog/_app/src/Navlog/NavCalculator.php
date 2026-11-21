@@ -24,27 +24,23 @@ final class NavCalculator
     }
 
     /**
-     * Branches de chaque feuille nav : une seule feuille si tout tient, sinon le dégagement
-     * passe sur une 2e feuille (numérotée à partir de 1, la distance restante repart déjà à zéro).
+     * Branches de chaque feuille nav : une seule feuille si tout tient. Sinon le trajet continue
+     * sur autant de feuilles que nécessaire (chacune repart du dernier point de la précédente),
+     * puis le dégagement commence sa propre feuille (la distance restante y repart déjà à zéro).
      * @return list<array{0: int, 1: int}> [première, dernière] branche de chaque feuille
      */
     public static function sheets(array $route): array
     {
         $total = $route['totalLegs'];
-        if ($total <= self::MAX_LEGS || $route['altStart'] === null) {
-            return [[1, min($total, self::MAX_LEGS)]];
+        if ($total <= self::MAX_LEGS) {
+            return [[1, $total]];
         }
-        $a = $route['altStart'];
-        return [[1, min($a - 1, self::MAX_LEGS)], [$a, min($total, $a - 1 + self::MAX_LEGS)]];
-    }
-
-    /** Une branche est-elle hors des feuilles (trajet ou dégagement de plus de 14 branches) ? */
-    public static function isOver(array $route, int $n): bool
-    {
-        foreach (self::sheets($route) as [$first, $last]) {
-            if ($n >= $first && $n <= $last) return false;
+        $a = $route['altStart'] ?? $total + 1;
+        $out = [];
+        foreach ([[1, $a - 1], [$a, $total]] as [$from, $to]) {
+            for ($f = $from; $f <= $to; $f += self::MAX_LEGS) $out[] = [$f, min($to, $f + self::MAX_LEGS - 1)];
         }
-        return true;
+        return $out;
     }
 
     /**
@@ -191,8 +187,8 @@ final class NavCalculator
         $flows = $this->ref->setting('fuelFlows');
         $modes = $this->ref->setting('phaseModes');
         $fuel = $this->ref->setting('fuel');
-        // Branches calculées : celles des feuilles (dégagement sur une 2e feuille si besoin)
-        $count = max(array_column(self::sheets($route), 1));
+        // Branches calculées : toutes (réparties ensuite sur une ou plusieurs feuilles)
+        $count = $route['totalLegs'];
         $a = $route['altStart'] ?? 99;
         $rate = (float)$perf['climbDescentRateFpm'];
         $maxN = max($count, self::MAX_LEGS);
