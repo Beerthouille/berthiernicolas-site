@@ -118,7 +118,7 @@ final class InputParser
             ];
         }
         foreach (array_values(is_array($n['legs'] ?? null) ? $n['legs'] : []) as $i => $leg) {
-            if ($i >= 80 || !is_array($leg)) break;   // garde-fou : 2 × 20 points + procédures et TOC / TOD y tiennent
+            if ($i >= 250 || !is_array($leg)) break;   // garde-fou : 2 × 100 points + procédures et TOC / TOD y tiennent
             $k = $i + 1;
             $p = "$path.legs.$k";
             $out['legs'][$k] = [

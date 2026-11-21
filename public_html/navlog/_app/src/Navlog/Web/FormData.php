@@ -9,7 +9,7 @@ use Navlog\RefData;
 
 final class FormData
 {
-    public const MAX_TURNING_POINTS = 20;   // une nav longue continue sur plusieurs feuilles
+    public const MAX_TURNING_POINTS = 100;   // garde-fou seulement : une nav longue continue sur autant de feuilles que nécessaire
 
     public function __construct(private readonly RefData $ref)
     {

@@ -189,7 +189,7 @@ final class NavCalculator
         $fuel = $this->ref->setting('fuel');
         // Branches calculées : toutes (réparties ensuite sur une ou plusieurs feuilles)
         $count = $route['totalLegs'];
-        $a = $route['altStart'] ?? 99;
+        $a = $route['altStart'] ?? $count + 1;   // pas de dégagement : aucune branche n'en fait partie
         $rate = (float)$perf['climbDescentRateFpm'];
         $maxN = max($count, self::MAX_LEGS);
 
