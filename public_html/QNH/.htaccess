@@ -1,0 +1,34 @@
+# QNH Formation : toutes les adresses passent par index.php, sauf les fichiers réels de assets/.
+# Ce fichier remplace les règles de réécriture du site principal pour ce dossier : la redirection https
+# est donc refaite ici (comme pour Navlog).
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+<IfModule mod_speling.c>
+  CheckSpelling Off
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Indispensable chez IONOS (sinon index.php est cherché au mauvais endroit : 404 du site principal).
+  # Sur un domaine à part, où le site est à la racine : remplacer par « RewriteBase / ».
+  RewriteBase /QNH/
+  # https obligatoire (connexion, paiement) ; trois indices de https pour ne jamais boucler
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{SERVER_PORT} !=443
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  # Tout passe par index.php, sauf les fichiers statiques
+  RewriteCond %{REQUEST_URI} !/assets/
+  RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Le navigateur retient d'utiliser https pendant un an
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Fichiers statiques : cache long (les liens portent ?v=date de modification)
+  <FilesMatch "\.(css|js|svg|png|jpg|webp|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

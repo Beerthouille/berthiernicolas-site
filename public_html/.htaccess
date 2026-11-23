@@ -37,6 +37,7 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 #
 # Toujours accessibles : robots.txt, sitemap.xml, admin/, cal/, archive/, assets/ (images, scripts),
 # navlog/ (Navlog Maker, protégé par son propre code d'accès) et sop/ (SOP Trainer, même compte).
+# QNH/ (site QNH Formation, cours particuliers).
 #
 # ON / OFF : depuis l'admin (carte « Mode du site »). Le mode est actif
 # tant que le fichier public_html/mode-construction.on existe : l'admin
@@ -61,7 +62,7 @@ RewriteRule ^en-construction\.html$ - [L]
 RewriteCond $1#%{REQUEST_FILENAME} ^([^#]*)#(.*)\1$
 RewriteCond %2/mode-construction.on -f
 RewriteCond %{REQUEST_URI} !^/(admin|cal|archive|assets)/ [NC]
-RewriteCond %{REQUEST_URI} !^/(navlog|sop)(/|$) [NC]
+RewriteCond %{REQUEST_URI} !^/(navlog|sop|QNH)(/|$) [NC]
 RewriteCond %{REQUEST_URI} !^/(robots\.txt|sitemap\.xml|apple-touch-icon\.png|favicon\.ico)$ [NC]
 RewriteCond %{HTTP_COOKIE} !nb_apercu=cockpit27
 RewriteCond %{QUERY_STRING} !(^|&)apercu=cockpit27(&|$)

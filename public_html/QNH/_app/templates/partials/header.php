@@ -1,0 +1,46 @@
+<?php
+/** @var QNH\View $v */
+// Espace élève : cadre d'application (pas le menu du site vitrine)
+$app = str_starts_with($v->page, 'account');
+$appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], ['packs', 'account.tab_hours'], ['account_profile', 'account.tab_profile']];
+?>
+<header<?= $app ? ' class="app-header"' : '' ?>>
+  <div class="headbar">
+    <a href="<?= $v->url('home') ?>" class="logo" aria-label="QNH Formation"><?= $v->render('partials/mark') ?><span class="logo-word">Formation</span></a>
+    <div class="head-menu" id="headMenu">
+      <nav aria-label="<?= $app ? $v->e(strip_tags($v->t('nav.app'))) : 'Navigation' ?>">
+        <?php if ($app): ?>
+        <?php foreach ($appLinks as [$page, $label]): ?>
+        <a href="<?= $v->url($page) ?>"<?= $v->page === $page ? ' aria-current="page"' : '' ?>><?= $v->t($label) ?></a>
+        <?php endforeach; ?>
+        <a href="<?= $v->url('home') ?>" class="nav-site"><?= $v->t('nav.site') ?></a>
+        <?php else: ?>
+        <a href="<?= $v->section('method') ?>"><?= $v->t('nav.method') ?></a>
+        <a href="<?= $v->section('subjects') ?>"><?= $v->t('nav.subjects') ?></a>
+        <a href="<?= $v->url('pricing') ?>"<?= $v->page === 'pricing' ? ' aria-current="page"' : '' ?>><?= $v->t('nav.pricing') ?></a>
+        <a href="<?= $v->section('faq') ?>"><?= $v->t('nav.faq') ?></a>
+        <a href="<?= $v->url('account') ?>" class="menu-only"><?= $v->t('nav.account') ?></a>
+        <?php endif; ?>
+      </nav>
+      <div class="head-tools">
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="<?= $v->t('nav.theme') ?>"><span id="toggleLabel" aria-hidden="true"></span></button>
+      </div>
+    </div>
+    <?php if (!$app): ?>
+    <a href="<?= $v->url('account') ?>" class="btn btn-ghost head-portal"><?= $v->t('nav.account') ?></a>
+    <a href="<?= $v->url('book') ?>?type=intro" class="btn btn-primary head-book"><?= $v->t('nav.book') ?></a>
+    <?php endif; ?>
+    <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="headMenu" aria-label="<?= $v->t('nav.menu') ?>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<?php if ($app): ?>
+<nav class="tabbar" aria-label="<?= $v->e(strip_tags($v->t('nav.app'))) ?>">
+  <?php foreach ($appLinks as [$page, $label]): ?>
+  <a href="<?= $v->url($page) ?>"<?= $v->page === $page ? ' aria-current="page"' : '' ?>><?= $v->t($label) ?></a>
+  <?php endforeach; ?>
+</nav>
+<?php elseif (!in_array($v->page, ['book', 'book_done', 'packs', 'pack_done'], true)): ?>
+<div class="sticky-cta"><a href="<?= $v->url('book') ?>?type=intro" class="btn btn-primary btn-block"><?= $v->t('nav.sticky') ?></a></div>
+<?php endif; ?>

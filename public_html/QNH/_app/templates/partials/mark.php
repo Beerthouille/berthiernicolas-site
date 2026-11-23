@@ -1,0 +1,2 @@
+<?php /** Marque QNH : le mot dans la fenêtre de calage d'un altimètre (fenêtre de Kollsman), repère au centre. */ ?>
+<svg class="mark" viewBox="0 0 76 32" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="73" height="29" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="mark-index" d="M38 1.5v4.5M38 26v4.5" stroke-width="2.5"/><text x="38" y="21.5" text-anchor="middle">QNH</text></svg>

@@ -1,0 +1,393 @@
+<?php
+// Point d'entrée : trouve la page, traite les formulaires (réservation, paiement, packs, admin), répond.
+// Réponse = [statut, en-têtes, corps], ce qui rend tout testable sans serveur.
+declare(strict_types=1);
+
+namespace QNH;
+
+final class App
+{
+    private const TEMPLATES = [
+        'home' => 'pages/home',
+        'pricing' => 'pages/pricing',
+        'book' => 'pages/book',
+        'book_done' => 'pages/book_done',
+        'packs' => 'pages/packs',
+        'pack_done' => 'pages/pack_done',
+        'legal' => 'pages/legal',
+        'terms' => 'pages/legal',
+        'privacy' => 'pages/legal',
+        'notfound' => 'pages/notfound',
+    ];
+
+    private readonly array $offer;
+    private readonly \DateTimeZone $tz;
+    private readonly Store $store;
+    private readonly Bookings $bookings;
+    private readonly RateLimit $limit;
+    private readonly Payments $payments;
+    private readonly Notices $notices;
+    private readonly Messages $messages;
+    private ?Session $studentSession = null;
+    private readonly Firebase $firebase;
+    private readonly Flights $flights;
+    private readonly Accounts $accounts;
+    private readonly Tracker $tracker;
+    /** @var \Closure(): \DateTimeImmutable */
+    private readonly \Closure $clock;
+
+    public function __construct(
+        private readonly array $config,
+        array $offer,
+        private readonly string $appDir,
+        ?string $varDir = null,
+        private ?Session $session = null,
+        ?Mailer $mailer = null,
+        ?\Closure $clock = null,
+        array $secrets = [],
+        ?Stripe $stripe = null,
+        ?Firebase $firebase = null,
+    ) {
+        $this->firebase = $firebase ?? new Firebase((string)($config['firebase_api_key'] ?? ''), (string)($config['admin_uid'] ?? ''),
+            preg_replace('~^(https?://[^/]+).*$~', '$1/', $config['site_url']));
+        $varDir ??= "$appDir/var";
+        $this->tz = new \DateTimeZone($config['timezone']);
+        $this->store = new Store($varDir);
+        $offer = Settings::apply($offer, $this->store->read('settings'));   // réglages modifiés dans l'admin
+        $this->offer = $offer;
+        $this->bookings = new Bookings($this->store, $offer, require "$appDir/data/subjects.php", $this->tz);
+        $this->limit = new RateLimit($this->store);
+        $this->clock = $clock ?? fn() => new \DateTimeImmutable('now', $this->tz);
+        // Serveur local et tests : e-mails écrits dans var/outbox au lieu d'être envoyés
+        $mailer ??= new Mailer($config['mail_from'], $config['mail_name'], in_array(PHP_SAPI, ['cli', 'cli-server'], true) ? "$varDir/outbox" : null);
+        $this->notices = new Notices($mailer, $config, fn(string $lang) => $this->view($lang, 'book', rtrim((string)parse_url($config['site_url'], PHP_URL_PATH), '/')));
+        $stripe ??= new Stripe((string)($secrets['stripe_secret'] ?? ''), (string)($secrets['stripe_webhook_secret'] ?? ''));
+        $this->payments = new Payments($this->bookings, $this->store, new Credits($this->store), $stripe, $this->notices, $offer);
+        $this->messages = new Messages($this->store);
+        $this->accounts = new Accounts($this->store);
+        $this->tracker = new Tracker("$varDir/analytics");
+        $this->flights = new Flights($this->bookings, $this->payments, $this->notices, $this->store, $this->tz);
+        $this->studentSession = $session;        // tests : une session en mémoire pour tout
+    }
+
+    public function bookings(): Bookings { return $this->bookings; }
+    public function payments(): Payments { return $this->payments; }
+    public function flights(): Flights { return $this->flights; }
+    public function accounts(): Accounts { return $this->accounts; }
+    public function tracker(): Tracker { return $this->tracker; }
+
+    /** @return array{0: int, 1: array<string,string>, 2: string} */
+    public function respond(Request $r): array
+    {
+        $base = rtrim(str_replace('\\', '/', dirname($r->scriptName)), '/');
+        $path = rawurldecode((string)parse_url($r->uri, PHP_URL_PATH));
+        if ($base !== '' && str_starts_with($path, $base)) $path = substr($path, strlen($base));
+
+        $route = Routes::resolve($path, $r->query);
+        if (isset($route['redirect'])) {
+            [$page, $lang] = $route['redirect'];
+            return [301, self::securityHeaders() + ['Location' => "$base/" . Routes::path($page) . ($r->query ? '?' . http_build_query($r->query) : '')], ''];
+        }
+        [$page, $lang] = [$route['page'], $route['lang']];
+        $view = $this->view($lang, $page, $base);
+        $view->consent = Tracker::consent($r);
+        $view->card = $this->payments->cardEnabled();
+        $view->here = "$base$path" . ($r->query ? '?' . http_build_query($r->query) : '');
+        $origin = ($r->https ? 'https' : 'http') . '://' . $r->host;
+
+        $res = match (true) {
+            $page === 'consent' => $this->consent($r, $base),
+            $page === 'slots' => $this->slots($r),
+            $page === 'agenda' => $this->agenda($r),
+            $page === 'stripe' => $this->webhook($r),
+            str_starts_with($page, 'admin') => (new AdminPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
+                new AdminAuth($this->session ??= new PhpSession("$base/", $r->https), $this->limit, $this->firebase, new EmailCodes($this->store), fn(string $code) => $this->notices->adminCode($code)),
+                new Audit($this->store), new Settings($this->store), $this->offer, $this->clock, $this->flights, $this->accounts, $this->tracker))->handle($page, $r),
+            str_starts_with($page, 'account') => (new AccountPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
+                $this->studentAuth($base, $r), $this->clock, fn(View $v, string $tpl, array $data, int $status, array $headers) => $this->page($v, $data, $status, $headers, $tpl), $this->flights, $this->accounts))->handle($page, $r),
+            $page === 'book' && $r->method === 'POST' => $this->bookPost($r, $view, $origin),
+            $page === 'book' => $this->page($view, ['form' => $this->prefill($this->bookForm($r->query), $base, $r), 'errors' => [], 'cardEnabled' => $this->payments->cardEnabled(), 'student' => $this->student($base, $r)]),
+            $page === 'book_done' => $this->bookDone($r, $view, $base),
+            $page === 'packs' => $this->packs($r, $view, $origin),
+            $page === 'pack_done' => $this->packDone($r, $view, $base),
+            default => $this->page($view, [], $page === 'notfound' ? 404 : 200),
+        };
+        return $this->track($r, $page, $lang, $base, $path, $res);
+    }
+
+    /** Page publique affichée (GET, 200, HTML) : mesure d'audience selon le choix du visiteur. Jamais l'admin ni l'API. */
+    private function track(Request $r, string $page, string $lang, string $base, string $path, array $res): array
+    {
+        if ($r->method !== 'GET' || $res[0] !== 200 || !str_starts_with($res[1]['Content-Type'] ?? '', 'text/html')
+            || str_starts_with($page, 'admin') || isset(Routes::SPECIAL[$page])) return $res;
+        $vid = $this->tracker->pageview($r, $page, $lang, $path, ($this->clock)());
+        if ($vid !== null) $res[1]['Set-Cookie'] = self::cookie(Tracker::VISITOR, $vid, Tracker::VISITOR_S, $base, $r->https);
+        return $res;
+    }
+
+    /** Choix du bandeau (oui / non / redemander), puis retour à la page. Refus : le cookie visiteur est effacé. */
+    private function consent(Request $r, string $base): array
+    {
+        $back = (string)($r->post['back'] ?? '');
+        if ($r->method !== 'POST' || !$r->sameOrigin() || !str_starts_with($back, "$base/") || str_contains($back, '//')) $back = "$base/";
+        $choice = (string)($r->post['choice'] ?? '');
+        $headers = self::securityHeaders() + ['Cache-Control' => 'no-store', 'Location' => $back];
+        if ($r->method === 'POST' && $r->sameOrigin() && in_array($choice, ['yes', 'no', 'reset'], true)) {
+            $this->tracker->choice($choice, ($this->clock)());
+            $headers['Set-Cookie'] = $choice === 'reset'
+                ? [self::cookie(Tracker::CONSENT, '', 0, $base, $r->https)]
+                : [self::cookie(Tracker::CONSENT, $choice, Tracker::CONSENT_S, $base, $r->https)];
+            if ($choice !== 'yes') $headers['Set-Cookie'][] = self::cookie(Tracker::VISITOR, '', 0, $base, $r->https);
+        }
+        return [303, $headers, ''];
+    }
+
+    private static function cookie(string $name, string $value, int $maxAge, string $base, bool $https): string
+    {
+        return "$name=" . rawurlencode($value) . "; Max-Age=$maxAge; Path=$base/; SameSite=Lax; HttpOnly" . ($https ? '; Secure' : '');
+    }
+
+    public function handle(Request $r): void
+    {
+        [$status, $headers, $body] = $this->respond($r);
+        http_response_code($status);
+        foreach ($headers as $k => $v) {
+            foreach (array_values((array)$v) as $i => $one) header("$k: $one", $i === 0);   // plusieurs Set-Cookie possibles
+        }
+        echo $body;
+    }
+
+    // ---------- Réservation ----------
+
+    private function bookForm(array $src): array
+    {
+        $type = in_array($src['type'] ?? '', ['intro', 'lesson'], true) ? $src['type'] : '';
+        $hours = (int)($src['hours'] ?? 1);
+        return [
+            'type' => $type,
+            'hours' => in_array($hours, array_map('intval', $this->offer['durations']), true) ? $hours : 1,
+            'subject' => (string)($src['subject'] ?? ''),
+            'date' => (string)($src['date'] ?? ''),
+            'time' => (string)($src['time'] ?? ''),
+            'first' => (string)($src['first'] ?? ''),
+            'last' => (string)($src['last'] ?? ''),
+            'email' => (string)($src['email'] ?? ''),
+            'goal' => (string)($src['goal'] ?? ''),
+            'pay' => ($src['pay'] ?? '') === 'credits' ? 'credits' : 'card',
+            'terms' => isset($src['terms']),
+        ];
+    }
+
+    private function bookPost(Request $r, View $view, string $origin): array
+    {
+        $form = $this->bookForm($r->post);
+        $now = ($this->clock)();
+        $card = $this->payments->cardEnabled();
+        $fail = fn(array $errors) => $this->page($view, ['form' => $form, 'errors' => $errors, 'cardEnabled' => $card, 'student' => $this->student($view->base, $r)], 422);
+        if (!$r->sameOrigin()) return $fail(['form' => 'origin']);
+        $account = $this->student($view->base, $r);
+        if ($account === null) {
+            return $this->toSignIn($view, $view->url('book') . '?' . http_build_query(array_intersect_key($r->post, array_flip(['type', 'hours', 'subject', 'date', 'time']))));
+        }
+        $form = self::withAccount($form, $account);
+        if ($form['type'] === 'lesson' && $form['pay'] === 'card' && !$card) return $fail(['form' => 'payment_off']);
+        if (!$this->limit->hit('book', $r->ip, 6, 3600, $now->getTimestamp())) return $fail(['form' => 'rate']);
+        try {
+            $b = $this->bookings->create(self::withAccount($r->post, $account), $view->lang, $now);
+        } catch (BookingError $e) {
+            return $fail($e->errors);
+        }
+        $done = $view->url('book_done') . '?ref=' . $b['id'];
+        if (($vid = Tracker::vid($r)) !== null) $this->bookings->note($b['id'], ['vid' => $vid]);
+
+        if ($b['type'] === 'intro') {
+            $this->notices->bookingConfirmed($b);
+        } elseif ($b['pay'] === 'credits') {
+            // Élève connecté : son adresse est prouvée, les heures sont utilisées tout de suite
+            $res = $this->payments->confirmCreditsDirect($b, $now);
+            if ($res === 'insufficient') return $fail(['form' => 'insufficient']);
+        } else {
+            try {
+                $label = strip_tags($view->t('book.type_lesson' . $b['hours'])) . ' · ' . ($b['subject_label'] ?? '') . ' · ' . $view->when($b['start']);
+                $url = $this->payments->startCard($b, $origin . $view->url('book_done'), 'QNH Formation — ' . $label, $now);
+                return [303, self::securityHeaders() + ['Location' => $url], ''];
+            } catch (\RuntimeException $e) {
+                error_log('QNH Stripe : ' . $e->getMessage());
+                $this->bookings->release($b['id'], $now);
+                return $fail(['form' => 'payment_error']);
+            }
+        }
+        return [303, self::securityHeaders() + ['Location' => $done], ''];
+    }
+
+    private function bookDone(Request $r, View $view, string $base): array
+    {
+        $now = ($this->clock)();
+        $ref = (string)($r->post['ref'] ?? $r->query['ref'] ?? '');
+        $b = $this->bookings->find($ref);
+        if ($b === null) return $this->page($this->view($view->lang, 'notfound', $base), [], 404);
+
+        $state = null;
+        if (isset($r->query['cancel'])) {
+            $this->payments->abandon($b, $now);
+            $state = 'abandoned';
+        } elseif (isset($r->query['paid']) && ($b['session'] ?? '') !== '' && $b['status'] === 'held') {
+            try {
+                $res = $this->payments->settle($b['session'], $now);
+                if ($res === 'unpaid') $state = 'pending';
+            } catch (\RuntimeException $e) {
+                error_log('QNH Stripe : ' . $e->getMessage());
+                $state = 'pending';    // le webhook confirmera
+            }
+        }
+        $b = $this->bookings->find($ref);
+        return $this->page($view, ['booking' => $b, 'now' => $now, 'state' => $state], 200, self::privateHeaders());
+    }
+
+    /** Fichier d'agenda d'une réservation confirmée. */
+    private function agenda(Request $r): array
+    {
+        $b = $this->bookings->find((string)($r->query['ref'] ?? ''));
+        if ($b === null || $b['status'] !== 'confirmed') return [404, self::securityHeaders() + ['Content-Type' => 'text/plain; charset=UTF-8'], 'Not found'];
+        $v = $this->view($b['lang'], 'book', '');
+        $title = 'QNH — ' . strip_tags($b['type'] === 'intro' ? $v->t('book.type_intro') : $v->t('book.type_lesson' . $b['hours']));
+        $desc = trim(($b['subject_label'] ?? '') . "\n" . strip_tags($v->t('book.ics_note')));
+        return [200, self::securityHeaders() + self::privateHeaders() + [
+            'Content-Type' => 'text/calendar; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="qnh-' . substr($b['start'], 0, 10) . '.ics"',
+        ], Ics::event($b, $title, $desc, $this->tz, ($this->clock)())];
+    }
+
+    /** Créneaux libres en JSON pour le calendrier : { tz, slots: { "2026-11-25": ["18:00", …] } } */
+    private function slots(Request $r): array
+    {
+        $type = (string)($r->query['type'] ?? '');
+        $hours = (int)($r->query['hours'] ?? 1);
+        $minutes = $this->bookings->minutesFor($type, $hours);
+        $headers = self::securityHeaders() + ['Content-Type' => 'application/json; charset=UTF-8', 'Cache-Control' => 'no-store'];
+        if ($minutes === null) return [400, $headers, json_encode(['error' => 'type'])];
+        $slots = $this->bookings->freeSlots($type, $hours, ($this->clock)());
+        return [200, $headers, json_encode(['tz' => $this->config['timezone'], 'minutes' => $minutes, 'slots' => (object)$slots], JSON_UNESCAPED_SLASHES)];
+    }
+
+    private function studentAuth(string $base, Request $r): StudentAuth
+    {
+        $this->studentSession ??= new PhpSession("$base/", $r->https, 'qnh_eleve', 'Lax');
+        return new StudentAuth($this->studentSession, new EmailCodes($this->store), $this->limit, $this->accounts, $this->notices);
+    }
+
+    /** Élève connecté avec un compte complet (il faut un compte pour réserver ou acheter), ou null. */
+    private function student(string $base, Request $r): ?array
+    {
+        $email = $this->studentAuth($base, $r)->current((($this->clock)())->getTimestamp());
+        return $email !== null && $this->accounts->complete($email) ? $this->accounts->find($email) : null;
+    }
+
+    /** Vers la connexion, puis retour ici (avec les choix déjà faits : formule, jour, heure…). */
+    private function toSignIn(View $view, string $next): array
+    {
+        return [303, self::securityHeaders() + ['Cache-Control' => 'no-store', 'Location' => $view->url('account') . '?' . http_build_query(['next' => $next])], ''];
+    }
+
+    /** Les champs d'identité viennent toujours du compte, jamais du formulaire. */
+    private static function withAccount(array $in, array $account): array
+    {
+        return ['first' => $account['first'], 'last' => $account['last'], 'email' => $account['email']] + $in;
+    }
+
+    /** Élève connecté : nom et adresse déjà remplis dans le formulaire de réservation. */
+    private function prefill(array $form, string $base, Request $r): array
+    {
+        $account = $this->student($base, $r);
+        return $account === null ? $form : self::withAccount($form, $account);
+    }
+
+    // ---------- Packs ----------
+
+    private function packs(Request $r, View $view, string $origin): array
+    {
+        $card = $this->payments->cardEnabled();
+        $choice = (string)($r->post['pack'] ?? $r->query['pack'] ?? '');
+        $form = ['pack' => $choice === 'custom' ? 'custom' : (int)$choice, 'hours' => max(1, min($view->offer->customMax(), (int)($r->post['hours'] ?? $r->query['hours'] ?? 20))),
+            'first' => (string)($r->post['first'] ?? ''),
+            'last' => (string)($r->post['last'] ?? ''), 'email' => (string)($r->post['email'] ?? ''), 'terms' => isset($r->post['terms'])];
+        $account = $this->student($view->base, $r);
+        if ($account !== null) $form = self::withAccount($form, $account);
+        if ($r->method !== 'POST') return $this->page($view, ['form' => $form, 'errors' => [], 'cardEnabled' => $card, 'student' => $account]);
+        $now = ($this->clock)();
+        $fail = fn(array $errors) => $this->page($view, ['form' => $form, 'errors' => $errors, 'cardEnabled' => $card, 'student' => $account], 422);
+        if (!$r->sameOrigin()) return $fail(['form' => 'origin']);
+        if ($account === null) return $this->toSignIn($view, $view->url('packs') . '?' . http_build_query(['pack' => $form['pack'], 'hours' => $form['hours']]));
+        if (!$card) return $fail(['form' => 'payment_off']);
+        if (!$this->limit->hit('pack', $r->ip, 6, 3600, $now->getTimestamp())) return $fail(['form' => 'rate']);
+        try {
+            $order = $this->payments->createOrder(self::withAccount($r->post, $account), $view->lang, $now);
+            if (($vid = Tracker::vid($r)) !== null) $this->store->update('orders', function (array &$all) use ($order, $vid) { $all[$order['id']]['vid'] = $vid; });
+            $label = 'QNH Formation — ' . strip_tags($view->t($order['custom'] ? 'packs.item_custom' : 'packs.item', ['hours' => $order['hours']]));
+            $url = $this->payments->startPack($order, $origin . $view->url('pack_done'), $label, $now);
+        } catch (BookingError $e) {
+            return $fail($e->errors);
+        } catch (\RuntimeException $e) {
+            error_log('QNH Stripe : ' . $e->getMessage());
+            return $fail(['form' => 'payment_error']);
+        }
+        return [303, self::securityHeaders() + ['Location' => $url], ''];
+    }
+
+    private function packDone(Request $r, View $view, string $base): array
+    {
+        $now = ($this->clock)();
+        $o = $this->payments->order((string)($r->query['order'] ?? ''));
+        if ($o === null) return $this->page($this->view($view->lang, 'notfound', $base), [], 404);
+        $state = isset($r->query['cancel']) ? 'abandoned' : null;
+        if (isset($r->query['paid']) && $o['status'] === 'pending' && ($o['session'] ?? '') !== '') {
+            try {
+                if ($this->payments->settle($o['session'], $now) === 'unpaid') $state = 'pending';
+            } catch (\RuntimeException $e) {
+                error_log('QNH Stripe : ' . $e->getMessage());
+                $state = 'pending';
+            }
+        }
+        $o = $this->payments->order($o['id']);
+        return $this->page($view, ['order' => $o, 'state' => $state, 'balance' => $o['status'] === 'paid' ? $this->payments->balance($o['email']) : null], 200, self::privateHeaders());
+    }
+
+    private function webhook(Request $r): array
+    {
+        $headers = self::securityHeaders() + ['Content-Type' => 'text/plain; charset=UTF-8'];
+        if ($r->method !== 'POST') return [405, $headers, 'POST only'];
+        $status = $this->payments->webhook($r->body, (string)$r->stripeSignature, ($this->clock)());
+        return [$status, $headers, $status === 200 ? 'ok' : 'invalid'];
+    }
+
+    // ---------- Rendu ----------
+
+    private function view(string $lang, string $page, string $base): View
+    {
+        return new View($lang, $page, $base, $this->config, new Offer($this->offer), $this->appDir);
+    }
+
+    private function page(View $view, array $data = [], int $status = 200, array $headers = [], ?string $template = null): array
+    {
+        $body = $view->render('layout', ['content' => $view->render($template ?? self::TEMPLATES[$view->page], $data)]);
+        return [$status, self::securityHeaders() + $headers + ['Content-Type' => 'text/html; charset=UTF-8'], $body];
+    }
+
+    private static function privateHeaders(): array
+    {
+        return ['Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex'];
+    }
+
+    public static function securityHeaders(): array
+    {
+        return [
+            // form-action : le formulaire de paiement repart vers la page Stripe (redirection 303)
+            'Content-Security-Policy' => "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; "
+                . "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+                . "base-uri 'self'; form-action 'self' https://checkout.stripe.com; object-src 'none'",
+            'X-Content-Type-Options' => 'nosniff',
+            'Referrer-Policy' => 'strict-origin-when-cross-origin',
+            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
+        ];
+    }
+}
