@@ -10,7 +10,8 @@ $pay = $item['payment'];
   <div class="wrap">
     <article class="panel receipt">
       <header class="receipt-head">
-        <div><span class="logo">QNH<span>.</span></span><p><?= $v->e($v->config['name']) ?></p></div>
+        <div><span class="logo">QNH<span>.</span></span><p><?= $v->e($v->config['name']) ?></p>
+          <p class="field-note"><?= $v->e($v->config['company']) ?><br><?= $v->e($v->config['address']) ?><br>SIRET: <?= $v->e($v->config['siret'] ?? 'registration in progress') ?></p></div>
         <div class="receipt-title"><h1><?= $v->t('account.receipt_title') ?></h1><p class="mono"><?= $v->e(strtoupper(substr($item['id'], 0, 12))) ?></p></div>
       </header>
       <dl class="receipt-rows">

@@ -1,32 +1,30 @@
-<?php /* Texte légal, repris tel quel du site précédent. */ ?>
+<?php /* Mentions légales — alignées sur https://berthiernicolas.fr/mentions-legales (éditeur, adresse, contact, hébergeur). @var QNH\View $v */
+$c = $v->config;
+$mail = $v->e($c['contact_email']);
+?>
 <p class="notice">
       This English version is provided for convenience only. In case of any discrepancy, the
-      <a href="../mentions-legales">French version</a> prevails, as this site and the underlying
-      activity are governed by French law.
-    </p>
-
-    <p class="notice">
-      This tutoring activity is currently carried out <strong>on a personal basis</strong>, outside of any
-      registered business status. This page will be updated with full legal notice details (business
-      structure, registration number, etc.) once a formal registration is completed.
+      <a href="https://berthiernicolas.fr/mentions-legales">French legal notice of berthiernicolas.fr</a> prevails,
+      as this site and the underlying activity are governed by French law.
     </p>
 
     <h3>Site publisher</h3>
     <p>
-      The QNH Formation website (« the site ») is published by:<br>
-      BERTHIER Nicolas<br>
-      Student pilot, carrying out a private tutoring activity on a personal basis<br>
-      Address: Calle Coimbra 5, 09001 Burgos, Spain<br>
-      Email: <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>
+      The QNH Formation website (« the site »), part of berthiernicolas.fr, is published by:<br>
+      <strong><?= $v->e($c['company']) ?></strong><br>
+      SIRET: <?= $v->e($c['siret'] ?? 'registration in progress') ?><br>
+      Address: <?= $v->e($c['address']) ?><br>
+      Contact: <a href="mailto:<?= $mail ?>"><?= $mail ?></a><br>
+      Founder: Nicolas Berthier
     </p>
 
     <h3>Publication director</h3>
-    <p>BERTHIER Nicolas.</p>
+    <p>Nicolas Berthier.</p>
 
     <h3>Hosting</h3>
     <p>
-      IONOS SARL<br>
-      7 place de la Gare, BP 70109, 57200 Sarreguemines Cedex, France
+      IONOS SARL, 7 place de la Gare, BP 70109, 57201 Sarreguemines Cedex, France
+      (<a href="https://www.ionos.fr">www.ionos.fr</a>)
     </p>
 
     <h3>Intellectual property</h3>
@@ -45,4 +43,4 @@
     </p>
 
     <h3>Contact</h3>
-    <p>For any question about this site, write to <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>.</p>
+    <p>For any question about this site, write to <a href="mailto:<?= $mail ?>"><?= $mail ?></a>.</p>

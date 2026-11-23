@@ -469,7 +469,7 @@ return [
         'receipt_item' => 'Service',
         'receipt_method' => 'Card payment',
         'receipt_amount' => 'Amount paid',
-        'receipt_vat' => 'VAT not applicable: activity carried out on a personal basis.',
+        'receipt_vat' => 'Prices include all taxes.',
         'print' => 'Print or save as PDF',
         'tab_sessions' => 'Sessions',
         'tab_book' => 'Book',

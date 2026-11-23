@@ -25,7 +25,7 @@ final class Notices
             'cancel' => (string)$v->offer->cancelHours(),
         ];
         $kind = $b['type'] === 'intro' ? 'intro' : 'lesson';
-        $this->mailer->send($b['email'], self::plain($v->t("mail.{$kind}_subject", $vars)), self::plain($v->t("mail.{$kind}_body", $vars)), $this->config['notify_email']);
+        $this->mailer->send($b['email'], self::plain($v->t("mail.{$kind}_subject", $vars)), self::plain($v->t("mail.{$kind}_body", $vars)), $this->config['contact_email']);
 
         $fr = ($this->viewFor)('fr');
         $what = $b['type'] === 'intro' ? 'Appel découverte' : 'Séance de ' . $b['hours'] . ' h';
@@ -52,7 +52,7 @@ final class Notices
     {
         $v = ($this->viewFor)($order['lang']);
         $vars = ['first' => $order['first'], 'hours' => (string)$order['hours'], 'balance' => (string)$balance, 'book' => $this->absolute('/' . Routes::path('book', $order['lang']) . '?type=lesson')];
-        $this->mailer->send($order['email'], self::plain($v->t('mail.pack_subject', $vars)), self::plain($v->t('mail.pack_body', $vars)), $this->config['notify_email']);
+        $this->mailer->send($order['email'], self::plain($v->t('mail.pack_subject', $vars)), self::plain($v->t('mail.pack_body', $vars)), $this->config['contact_email']);
         $this->mailer->send($this->config['notify_email'], "Pack de {$order['hours']} h acheté : {$order['first']} {$order['last']}",
             "Pack de {$order['hours']} h, " . number_format($order['price_cents'] / 100, 2, ',', ' ') . " € payés par carte.\n"
             . "Élève : {$order['first']} {$order['last']} <{$order['email']}>\nSolde d'heures : $balance h", $order['email']);
@@ -75,7 +75,7 @@ final class Notices
     {
         $v = ($this->viewFor)($b['lang']);
         $vars = ['first' => $b['first'], 'when' => $v->when($b['start']), 'refund' => strip_tags($v->t('account.refund.' . $refund))];
-        $this->mailer->send($b['email'], self::plain($v->t('mail.cancel_subject', $vars)), self::plain($v->t('mail.cancel_body', $vars)), $this->config['notify_email']);
+        $this->mailer->send($b['email'], self::plain($v->t('mail.cancel_subject', $vars)), self::plain($v->t('mail.cancel_body', $vars)), $this->config['contact_email']);
         $fr = ($this->viewFor)('fr');
         $this->mailer->send($this->config['notify_email'], "Annulation par l'élève : {$b['first']} {$b['last']}, " . $fr->when($b['start']),
             "Créneau libéré : " . $fr->when($b['start']) . "\nRemboursement : " . strip_tags($fr->t('account.refund.' . $refund)), $b['email']);
@@ -86,7 +86,7 @@ final class Notices
     {
         $v = ($this->viewFor)($b['lang']);
         $vars = ['first' => $b['first'], 'when' => $v->when($b['start']), 'from' => $v->when($from), 'ics' => $this->absolute('/api/agenda?ref=' . $b['id'])];
-        $this->mailer->send($b['email'], self::plain($v->t('mail.moved_subject', $vars)), self::plain($v->t('mail.moved_body', $vars)), $this->config['notify_email']);
+        $this->mailer->send($b['email'], self::plain($v->t('mail.moved_subject', $vars)), self::plain($v->t('mail.moved_body', $vars)), $this->config['contact_email']);
         $fr = ($this->viewFor)('fr');
         $this->mailer->send($this->config['notify_email'], "Séance déplacée : {$b['first']} {$b['last']}",
             'Avant : ' . $fr->when($from) . "\nMaintenant : " . $fr->when($b['start']) . ' (heure de Paris)', $b['email']);
@@ -102,7 +102,7 @@ final class Notices
     {
         $v = ($this->viewFor)($lang);
         $vars = ['text' => $text, 'link' => $this->absolute('/' . Routes::path('account', $lang))];
-        $this->mailer->send($email, self::plain($v->t('mail.message_subject')), self::plain($v->t('mail.message_body', $vars)), $this->config['notify_email']);
+        $this->mailer->send($email, self::plain($v->t('mail.message_subject')), self::plain($v->t('mail.message_body', $vars)), $this->config['contact_email']);
     }
 
     /** Paiement reçu alors que le créneau avait été repris : Nicolas doit agir. */
@@ -145,7 +145,7 @@ final class Notices
         ];
         $kind = $b['type'] === 'intro' ? 'intro' : 'lesson';
         $body = preg_replace("/\n{3,}/", "\n\n", self::plain($v->t('mail.flight_body', $vars)));   // lignes vides des parties absentes
-        $this->mailer->send($b['email'], self::plain($v->t("mail.flight_subject_$kind", $vars)), $body, $this->config['notify_email']);
+        $this->mailer->send($b['email'], self::plain($v->t("mail.flight_subject_$kind", $vars)), $body, $this->config['contact_email']);
     }
 
     private function absolute(string $path): string

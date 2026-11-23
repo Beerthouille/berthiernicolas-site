@@ -6,8 +6,12 @@ return [
     'name' => 'QNH Formation',
     // Adresse publique absolue (images de partage, liens canoniques)
     'site_url' => 'https://berthiernicolas.fr/QNH',
-    // Adresse de contact affichée (déjà publique dans les mentions légales)
+    // Adresse de contact affichée et adresse de réponse des e-mails aux élèves
     'contact_email' => 'contact@berthiernicolas.fr',
+    // Identité légale (comme https://berthiernicolas.fr/mentions-legales). siret : null tant qu'il n'est pas attribué
+    'company' => 'BERTHIER FLIGHT DIGITAL',
+    'siret' => null,
+    'address' => '5 calle Coimbra, 09001 Burgos, Spain',
     // Heures affichées et réservées : heure de Paris (même heure qu'à Madrid / Burgos)
     'timezone' => 'Europe/Paris',
     // Expéditeur des e-mails (adresse du domaine qui envoie : à changer avec le futur domaine)

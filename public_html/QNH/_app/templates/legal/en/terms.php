@@ -1,15 +1,14 @@
 <?php /* CGV — sections 2 à 6 réécrites le 23 nov. 2026 pour le paiement en ligne et les packs (BROUILLON à valider par Nicolas). Prix tirés de config/offer.php. @var QNH\View $v */ ?>
 <p class="notice">
-      This English version is provided for convenience only. In case of any discrepancy, the
-      <a href="../cgv">French version</a> prevails, as this service and the underlying activity are
-      governed by French law. These terms will also be reviewed by a professional once the activity moves
-      to a registered business status, particularly the mediation and withdrawal clauses below.
+      These terms are governed by French law. They will be reviewed by a professional once the SIRET
+      registration of <?= $v->e($v->config['company']) ?> is complete, particularly the mediation and withdrawal clauses below.
     </p>
 
     <h3>1. Purpose</h3>
     <p>
       These terms govern the sale of private tutoring lessons covering PPL and ATPL theory, delivered
-      remotely by video call by Nicolas Berthier (« the instructor »), via the QNH Formation website. These
+      remotely by video call by Nicolas Berthier (« the instructor ») on behalf of <?= $v->e($v->config['company']) ?> (« the seller »,
+      see the <a href="legal-notice">legal notice</a>), via the QNH Formation website. These
       lessons are a complementary form of academic support and do not replace training delivered by an
       approved training organisation, nor do they guarantee success in the PPL/ATPL theory exams.
     </p>
@@ -28,7 +27,7 @@
         <?= implode('; ', array_map(fn($t) => ($t['from'] === $t['to'] ? $t['from'] . ' h' : $t['from'] . ' to ' . $t['to'] . ' h') . ': ' . $v->money($t['rate']) . ' per hour', $v->offer->tiers())) ?>.</li>
     </ul>
     <p>
-      Prices include all taxes. As the activity is carried out on a personal basis, no VAT is charged.
+      Prices include all taxes.
       The price shown on the site at the time of the order applies.
     </p>
 
@@ -102,4 +101,4 @@
     </p>
 
     <h3>Contact</h3>
-    <p>For any question, write to <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>.</p>
+    <p>For any question, write to <a href="mailto:<?= $v->e($v->config['contact_email']) ?>"><?= $v->e($v->config['contact_email']) ?></a>.</p>

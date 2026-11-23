@@ -1,7 +1,7 @@
 <?php /* Privacy policy — updated 23 Nov 2026: student accounts, audience measurement with consent. DRAFT to be approved by Nicolas. */ ?>
 <p class="notice">
-      This English version is provided for convenience only. In case of any discrepancy, the
-      <a href="../confidentialite">French version</a> prevails.
+      The data controller is <?= $v->e($v->config['company']) ?> (<?= $v->e($v->config['address']) ?>), represented by
+      Nicolas Berthier. See the <a href="legal-notice">legal notice</a>.
     </p>
 
     <h3>What data is collected</h3>
@@ -67,9 +67,9 @@
       Under the General Data Protection Regulation (GDPR), you have the right to access, rectify, erase, restrict,
       port and object to the processing of your personal data, and to withdraw your consent at any time. You can edit
       your name, address and password yourself in “My account”. For anything else, write to
-      <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>.
+      <a href="mailto:<?= $v->e($v->config['contact_email']) ?>"><?= $v->e($v->config['contact_email']) ?></a>.
       You may also lodge a complaint with the CNIL (cnil.fr).
     </p>
 
     <h3>Contact</h3>
-    <p>For any question about your data, write to <a href="mailto:contact@berthiernicolas.fr">contact@berthiernicolas.fr</a>.</p>
+    <p>For any question about your data, write to <a href="mailto:<?= $v->e($v->config['contact_email']) ?>"><?= $v->e($v->config['contact_email']) ?></a>.</p>
