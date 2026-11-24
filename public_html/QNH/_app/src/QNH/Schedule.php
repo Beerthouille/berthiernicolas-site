@@ -68,13 +68,14 @@ final class Schedule
      * @param list<array{start: string, minutes: int}> $busy créneaux déjà pris (réservations actives)
      * @return array<string, list<string>> date => heures (jours sans heure libre omis)
      */
-    public function freeSlots(int $minutes, array $busy, \DateTimeImmutable $now): array
+    public function freeSlots(int $minutes, array $busy, \DateTimeImmutable $now, ?string $from = null): array
     {
         $now = $now->setTimezone($this->tz);
         $earliest = $now->modify('+' . (int)$this->settings['min_notice_hours'] . ' hours');
+        $first = $this->firstDay($now, $from);
         $out = [];
         for ($d = 0; $d <= (int)$this->settings['horizon_days']; $d++) {
-            $date = $now->setTime(0, 0)->modify("+$d days")->format('Y-m-d');
+            $date = $first->modify("+$d days")->format('Y-m-d');
             $times = $this->freeOn($date, $minutes, $busy, $earliest);
             if ($times !== []) $out[$date] = $times;
         }
@@ -82,11 +83,11 @@ final class Schedule
     }
 
     /** Le créneau $date $time de $minutes est-il réservable maintenant ? */
-    public function isFree(string $date, string $time, int $minutes, array $busy, \DateTimeImmutable $now): bool
+    public function isFree(string $date, string $time, int $minutes, array $busy, \DateTimeImmutable $now, ?string $from = null): bool
     {
         $now = $now->setTimezone($this->tz);
-        $last = $now->setTime(0, 0)->modify('+' . (int)$this->settings['horizon_days'] . ' days')->format('Y-m-d');
-        if (!self::validDate($date) || $date > $last) return false;
+        $last = $this->firstDay($now, $from)->modify('+' . (int)$this->settings['horizon_days'] . ' days')->format('Y-m-d');
+        if (!self::validDate($date) || $date > $last || ($from !== null && $date < $from)) return false;
         $earliest = $now->modify('+' . (int)$this->settings['min_notice_hours'] . ' hours');
         return in_array($time, $this->freeOn($date, $minutes, $busy, $earliest), true);
     }
@@ -126,6 +127,13 @@ final class Schedule
     {
         $dt = \DateTimeImmutable::createFromFormat('!Y-m-d', $d);
         return $dt !== false && $dt->format('Y-m-d') === $d;
+    }
+
+    /** Premier jour réservable : aujourd'hui, ou $from (date d'ouverture) s'il est plus tard. */
+    private function firstDay(\DateTimeImmutable $now, ?string $from): \DateTimeImmutable
+    {
+        $today = $now->setTime(0, 0);
+        return $from !== null && self::validDate($from) && $from > $today->format('Y-m-d') ? self::date($from, $this->tz) : $today;
     }
 
     private static function date(string $d, \DateTimeZone $tz): \DateTimeImmutable

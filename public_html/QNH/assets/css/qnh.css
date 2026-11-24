@@ -1350,3 +1350,6 @@ section + section{border-top:0;}
   .head-portal.signed-in{display:inline-flex;padding:0;min-width:44px;min-height:44px;justify-content:center;border:0;background:transparent;}
   .head-portal.signed-in .who{display:none;}
 }
+
+/* ---------- Opening date of paid sessions (until it has passed) ---------- */
+.opening-note{margin:var(--s-3) 0;padding:var(--s-3) var(--s-4);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;background:color-mix(in srgb,var(--accent) 7%,var(--surface));font-size:var(--fs-sm);color:var(--ink);max-width:60ch;}

@@ -74,6 +74,7 @@ $data = [
             </label>
             <?php endforeach; ?>
           </div>
+          <?php if ($start = $v->lessonsStart()): ?><p class="opening-note"><?= $v->t('book.lessons_from', ['date' => $start]) ?></p><?php endif; ?>
           <div class="next-slots" id="nextSlots" hidden></div>
           <?= $err('type') ?>
           </div>

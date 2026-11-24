@@ -13,6 +13,8 @@ final class View
     public ?string $consent = null;
     /** Paiement par carte ouvert (clé Stripe en place) : sinon le site ne promet pas de paiement en ligne */
     public bool $card = false;
+    /** Date du jour (« 2026-11-24 »), donnée par l'application */
+    public string $today = '';
     /** Élève connecté (compte complet) sur une page publique : l'en-tête le montre. null : personne */
     public ?array $student = null;
     /** Élève connecté qui a déjà eu son appel gratuit : les boutons « appel gratuit » mènent aux séances */
@@ -42,6 +44,15 @@ final class View
             'hold' => (string)$offer->holdMinutes(),
             'hold_c' => (string)$offer->creditsHoldMinutes(),
         ];
+    }
+
+    /** Date d'ouverture des séances payantes en toutes lettres (« 1 February 2027 ») tant qu'elle est à venir, sinon null. */
+    public function lessonsStart(): ?string
+    {
+        $from = $this->offer->lessonsFrom();
+        if ($from === null || $from <= $this->today) return null;
+        $d = new \DateTimeImmutable($from);
+        return $d->format('j') . ' ' . $this->raw('cal.months')[(int)$d->format('n') - 1] . ' ' . $d->format('Y');
     }
 
     /** Bouton principal [adresse, texte] : l'appel gratuit, ou une séance pour l'élève qui l'a déjà eu. */

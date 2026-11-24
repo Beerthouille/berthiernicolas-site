@@ -90,6 +90,12 @@ final class Bookings
         return new Schedule($this->rules(), $this->offer['booking'], $this->tz);
     }
 
+    /** Séances payantes : pas avant la date d'ouverture (config/offer.php lessons_from). L'appel gratuit, dès maintenant. */
+    private function opensOn(string $type): ?string
+    {
+        return $type === 'lesson' ? ($this->offer['lessons_from'] ?? null) : null;
+    }
+
     /** Durée en minutes d'une prestation ; null si le type ou la durée n'existe pas. */
     public function minutesFor(string $type, int $hours): ?int
     {
@@ -105,7 +111,7 @@ final class Bookings
     {
         $minutes = $this->minutesFor($type, $hours);
         if ($minutes === null) return [];
-        return $this->schedule()->freeSlots($minutes, $this->busy($this->store->read('bookings'), $now), $now);
+        return $this->schedule()->freeSlots($minutes, $this->busy($this->store->read('bookings'), $now), $now, $this->opensOn($type));
     }
 
     /** Libellé d'une matière (« atpl-031 » => « 031 — Masse et centrage »), null si inconnue. */
@@ -155,7 +161,7 @@ final class Bookings
         $price = $pay === 'card' ? $hours * (int)$this->offer['hourly'] * 100 : 0;
         return $this->store->update('bookings', function (array &$all) use ($schedule, $type, $hours, $minutes, $date, $time, $subject, $subjectLabel, $first, $last, $email, $goal, $lang, $now, $pay, $holdMin, $price) {
             self::expireHolds($all, $now);
-            if (!$schedule->isFree($date, $time, $minutes, $this->busy($all, $now), $now)) {
+            if (!$schedule->isFree($date, $time, $minutes, $this->busy($all, $now), $now, $this->opensOn($type))) {
                 throw new BookingError(['slot' => 'taken']);
             }
             $id = bin2hex(random_bytes(12));
@@ -321,7 +327,7 @@ final class Bookings
     {
         $all = $this->store->read('bookings');
         unset($all[$b['id']]);
-        return $this->schedule()->freeSlots((int)$b['minutes'], $this->busy($all, $now), $now);
+        return $this->schedule()->freeSlots((int)$b['minutes'], $this->busy($all, $now), $now, $this->opensOn($b['type']));
     }
 
     /**
@@ -337,7 +343,7 @@ final class Bookings
             if ($force ? $b['status'] !== 'confirmed' : !$this->changeable($b, $now)) return 'too_late';
             $others = $all;
             unset($others[$id]);
-            if (!$schedule->isFree($date, $time, (int)$b['minutes'], $this->busy($others, $now), $now)) return 'taken';
+            if (!$schedule->isFree($date, $time, (int)$b['minutes'], $this->busy($others, $now), $now, $force ? null : $this->opensOn($b['type']))) return 'taken';
             $all[$id]['moves'][] = ['from' => $b['start'], 'to' => "{$date}T{$time}", 'at' => $now->format(DATE_ATOM)];
             $all[$id]['start'] = "{$date}T{$time}";
             return 'moved';

@@ -20,6 +20,9 @@ return [
         ['hours' => 5, 'price' => 140],
         ['hours' => 10, 'price' => 270],
     ],
+    // Séances payantes réservables à partir de cette date (avant : seulement l'appel gratuit). Tant qu'elle est à venir,
+    // les N jours de réservation à l'avance comptent à partir d'elle. null : pas de date de début.
+    'lessons_from' => '2027-02-01',
     'cancel_hours' => 24,           // annulation ou report gratuit jusqu'à N heures avant
     'booking' => [
         'step' => 5,                // heures de début possibles toutes les N minutes (5 : quasiment libre)

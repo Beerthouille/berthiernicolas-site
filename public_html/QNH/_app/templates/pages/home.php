@@ -51,6 +51,7 @@ $ld = [
         <a href="<?= $ctaUrl ?>" class="btn btn-primary btn-lg"><?= $ctaText ?></a>
       </div>
       <?php if (!$v->introUsed): ?><p class="hero-note"><?= $v->t('home.cta_intro_note') ?></p><?php endif; ?>
+      <?php if ($start = $v->lessonsStart()): ?><p class="opening-note"><?= $v->t('home.lessons_from', ['date' => $start]) ?></p><?php endif; ?>
       <p class="hero-facts"><?= $v->t('home.facts') ?></p>
       <?php if ($average !== null): ?>
       <p class="hero-proof"><span><?= $v->t('home.hero_exams', ['n' => (string)$passed]) ?></span><span><?= $v->t('home.hero_average', ['avg' => number_format($average, 1)]) ?></span></p>

@@ -20,6 +20,7 @@ foreach ($packs as $p) {
 $rows[] = [$v->t('pricing.row_custom', ['min' => (string)$o->customMin(), 'max' => (string)$o->customMax()]), '', $v->t('pricing.row_custom_price'),
     $v->t('pricing.row_custom_hour', ['high' => $v->money(max($rates)), 'low' => $v->money(min($rates))]), $none, $v->url('packs'), $v->t('pricing.cta_custom')];
 ?>
+<?php if ($start = $v->lessonsStart()): ?><p class="opening-note"><?= $v->t('home.lessons_from', ['date' => $start]) ?></p><?php endif; ?>
 <div class="price-table-wrap">
   <table class="price-table">
     <thead>

@@ -13,6 +13,8 @@ final class Offer
     public function hourly(): int { return (int)$this->o['hourly']; }
     public function introMinutes(): int { return (int)$this->o['intro_minutes']; }
     public function cancelHours(): int { return (int)$this->o['cancel_hours']; }
+    /** Date d'ouverture des séances payantes (« 2027-02-01 »), ou null */
+    public function lessonsFrom(): ?string { return $this->o['lessons_from'] ?? null; }
     public function holdMinutes(): int { return (int)$this->o['booking']['hold_minutes']; }
     public function creditsHoldMinutes(): int { return (int)$this->o['booking']['credits_hold_minutes']; }
     /** @return list<int> */

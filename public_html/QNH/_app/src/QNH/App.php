@@ -95,6 +95,7 @@ final class App
         [$page, $lang] = [$route['page'], $route['lang']];
         $view = $this->view($lang, $page, $base);
         $view->consent = Tracker::consent($r);
+        $view->today = ($this->clock)()->setTimezone($this->tz)->format('Y-m-d');
         $view->card = $this->payments->cardEnabled();
         $view->here = "$base$path" . ($r->query ? '?' . http_build_query($r->query) : '');
         $origin = ($r->https ? 'https' : 'http') . '://' . $r->host;

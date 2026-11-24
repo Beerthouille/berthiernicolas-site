@@ -288,7 +288,9 @@ final class AdminPages
     private function availability(Request $r, \DateTimeImmutable $now): array
     {
         $today = $now->format('Y-m-d');
-        $last = $now->modify('+' . (int)$this->offer['booking']['horizon_days'] . ' days')->format('Y-m-d');
+        // Jusqu'où les élèves peuvent réserver : à partir de la date d'ouverture des séances si elle est encore à venir
+        $from = max($today, (string)($this->offer['lessons_from'] ?? ''));
+        $last = (new \DateTimeImmutable($from, $now->getTimezone()))->modify('+' . (int)$this->offer['booking']['horizon_days'] . ' days')->format('Y-m-d');
         if ($r->method !== 'POST') return $this->availabilityPage($r, $now, $today, $last);
 
         $action = isset($r->post['toggle']) ? 'toggle' : (string)($r->post['action'] ?? '');
