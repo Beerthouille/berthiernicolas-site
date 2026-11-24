@@ -261,7 +261,8 @@ final class InputParser
             $s = trim(is_string($name) ? $name : '');
             if ($s === '') continue;
             $p = $this->ref->point($s);
-            if ($p === null || $p['type'] !== RefData::WAYPOINT) {
+            // point CTR accepté : CTR d'un autre terrain traversée sans y atterrir
+            if ($p === null || !in_array($p['type'], [RefData::WAYPOINT, 'CTR point'], true)) {
                 $this->errors["$path.$i"] = 'Unknown point';
                 continue;
             }

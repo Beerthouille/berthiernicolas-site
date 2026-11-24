@@ -806,6 +806,7 @@ function renderPoints(box, dir) {
     sel.dataset.path = `${dir}.${block}.points.${i}`;
     sel.setAttribute('aria-label', `Waypoint ${i + 1}`);
     sel.append(opt('', 'Choose…'), ...state.data.waypoints.map((p) => opt(p)));
+    if (value && !state.data.waypoints.includes(value)) sel.append(opt(value));   // ville ou point CTR traversé, cliqué sur la carte
     sel.value = value;
     sel.addEventListener('change', () => { list[i] = sel.value; routeChanged(dir); });
     const del = document.createElement('button');
@@ -1163,11 +1164,13 @@ function mapHint(dir) {
     : `Add your waypoints in flying order: each one goes before ${nav.trip.arrival}. ${remove}`;
 }
 
-function mapPick(dir, p) {
+async function mapPick(dir, p) {
   const m = maps[dir];
   const nav = state.form[dir];
+  const via = await flyThrough(nav, p, m.mode);
+  if (via === null) return;
   const before = JSON.stringify({ trip: nav.trip, alternate: nav.alternate });
-  mapMsg(dir, pickPoint(nav, p, m.mode));
+  mapMsg(dir, pickPoint(nav, p, m.mode, via));
   if (JSON.stringify({ trip: nav.trip, alternate: nav.alternate }) === before) return;
   m.undo.push(before);
   routeChanged(dir);
@@ -1181,8 +1184,29 @@ function procedureFor(airfield, kind, point) {
   return (outer || list[0])?.name || '';
 }
 
+/**
+ * Point CTR d'un terrain qui n'est ni le départ ni l'arrivée : l'élève dit s'il traverse la CTR (point tournant)
+ * ou s'il y entre pour atterrir. true = traverse, false = atterrit ou sans question, null = fenêtre fermée.
+ */
+async function flyThrough(nav, p, mode) {
+  const t = nav.trip;
+  const block = mode === 'alternate' ? nav.alternate : t;
+  const from = mode === 'trip' ? t.departure : t.arrival;
+  if (p.type !== 'CTR point' || !from || same(p.airfield, from) || same(p.airfield, block.arrival)) return false;
+  if (!procedureFor(p.airfield, 'entry', p.name)) return true;   // pas sur une entrée : seulement traversée
+  const v = await NavModal.open({
+    title: `${p.name} is on the ${p.airfield} CTR`,
+    text: `Do you fly through the ${p.airfield} CTR, or enter it to land at ${p.airfield}?`,
+    actions: [
+      { label: `Land at ${p.airfield}`, value: 'land', kind: 'ghost' },
+      { label: 'Fly through (waypoint)', value: 'via', kind: 'primary' },
+    ],
+  });
+  return v === 'via' ? true : v === 'land' ? false : null;
+}
+
 /** Ajoute le point cliqué à la route (ou au dégagement) ; renvoie un message si le clic est refusé. */
-function pickPoint(nav, p, mode) {
+function pickPoint(nav, p, mode, via = false) {
   const t = nav.trip;
   const block = mode === 'alternate' ? nav.alternate : t;
   if (mode === 'alternate' && !t.arrival) return 'Choose the arrival first, then the alternate.';
@@ -1191,7 +1215,7 @@ function pickPoint(nav, p, mode) {
     else block.arrival = p.name;                       // même aérodrome que le départ : nav locale
     return '';
   }
-  if (p.type === 'CTR point') {
+  if (p.type === 'CTR point' && !via) {
     const from = mode === 'trip' ? t.departure : t.arrival;
     const exit = procedureFor(p.airfield, 'exit', p.name);
     const entry = procedureFor(p.airfield, 'entry', p.name);
