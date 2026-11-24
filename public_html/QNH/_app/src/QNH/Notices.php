@@ -68,16 +68,18 @@ final class Notices
         $this->mailer->send($email, self::plain($v->t('mail.login_subject', ['code' => $code])), self::plain($v->t('mail.login_body', ['code' => $code])));
     }
 
-    /** Annulation par l'élève (dans les délais) : confirmation à l'élève, avis à Nicolas. */
-    public function studentCancelled(array $b, string $refund): void
+    /** Annulation par l'élève (dans les délais) ou par Nicolas depuis l'admin : e-mail à l'élève, avis à Nicolas. */
+    public function cancelled(array $b, string $refund, bool $byNicolas = false): void
     {
         $v = ($this->viewFor)($b['lang']);
         $what = strip_tags($v->t($b['type'] === 'intro' ? 'book.type_intro' : 'book.type_lesson' . $b['hours']));
         // Appel gratuit : rien à rembourser, donc rien à en dire à l'élève
         $vars = ['first' => $b['first'], 'when' => $v->when($b['start']), 'what' => lcfirst($what),
             'refund' => $refund === 'none' ? '' : ' (' . strip_tags($v->t('account.refund.' . $refund)) . ')'];
-        $this->mailer->send($b['email'], self::plain($v->t('mail.cancel_subject', $vars)), self::plain($v->t('mail.cancel_body', $vars)), $this->config['contact_email']);
-        $this->mailer->send($this->config['notify_email'], "Cancelled by the student: {$b['first']} {$b['last']}, " . $v->when($b['start']),
+        $vars['book'] = $this->absolute('/' . Routes::path('book', 'en') . '?type=' . $b['type']);
+        $body = $byNicolas ? 'mail.admin_cancel_body' : 'mail.cancel_body';
+        $this->mailer->send($b['email'], self::plain($v->t('mail.cancel_subject', $vars)), self::plain($v->t($body, $vars)), $this->config['contact_email']);
+        $this->mailer->send($this->config['notify_email'], ($byNicolas ? 'You cancelled' : 'Cancelled by the student') . ": {$b['first']} {$b['last']}, " . $v->when($b['start']),
             "$what cancelled, slot freed: " . $v->when($b['start']) . "\nRefund: " . strip_tags($v->t('account.refund.' . $refund)), $b['email']);
     }
 

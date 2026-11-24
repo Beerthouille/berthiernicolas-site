@@ -117,7 +117,7 @@ final class AccountPages
                     $before = $this->bookings->cancel($b['id'], 'student', $now);
                     if ($before === null) return $this->redirect('account', '?done=too_late');
                     $refund = $this->payments->afterCancel($before, $now);
-                    $this->notices->studentCancelled($before, $refund);
+                    $this->notices->cancelled($before, $refund);
                     return $this->redirect('account', '?done=cancelled_' . $refund);
                 case 'message':
                     try {

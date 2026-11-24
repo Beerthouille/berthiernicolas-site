@@ -289,6 +289,7 @@ return [
         'login_body' => "Ton code pour accéder à ton espace élève : {code}\n\nIl est valable 15 minutes. Si tu n'as rien demandé, ignore ce message.\n\nQNH Formation",
         'cancel_subject' => 'Séance annulée : {when}',
         'cancel_body' => "Bonjour {first},\n\nTa séance du {when} est annulée ({refund}).\n\nÀ bientôt,\nNicolas — QNH Formation",
+        'admin_cancel_body' => "Bonjour {first},\n\nNicolas a dû annuler ton {what} du {when}{refund}. Désolé pour le contretemps.\n\nTu peux réserver un autre créneau quand tu veux : {book}\n\nÀ bientôt,\nNicolas — QNH Formation",
         'moved_subject' => 'Séance déplacée : {when}',
         'moved_body' => "Bonjour {first},\n\nTa séance du {from} est déplacée au :\n{when} (heure de Paris).\n\nAjouter à ton agenda : {ics}\n\nÀ bientôt,\nNicolas — QNH Formation",
         'message_subject' => 'Nouveau message de Nicolas (QNH Formation)',

@@ -88,6 +88,7 @@ final class AdminPages
             $before = $this->bookings->cancel((string)($r->post['id'] ?? ''), 'admin', $now);
             if ($before === null) return $this->redirect('admin', '?done=missing');
             $refund = $this->payments->afterCancel($before, $now);
+            $this->notices->cancelled($before, $refund, true);   // l'élève est prévenu, Nicolas garde une trace
             $this->audit->log('cancel', "{$before['id']} {$before['email']} {$before['start']} → $refund", $r->ip, $now);
             return $this->redirect('admin', '?done=' . ['credits_refunded' => 'cancelled_credits', 'card_refunded' => 'cancelled_card_refunded', 'card_refund_needed' => 'cancelled_card', 'none' => 'cancelled'][$refund]);
         }

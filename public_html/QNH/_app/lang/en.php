@@ -288,6 +288,7 @@ return [
         'login_body' => "Your code to access your student area: {code}\n\nIt is valid for 15 minutes. If you did not ask for it, ignore this message.\n\nQNH Formation",
         'cancel_subject' => 'Cancelled: {what}, {when}',
         'cancel_body' => "Hello {first},\n\nYour {what} on {when} is cancelled{refund}.\n\nSee you soon,\nNicolas — QNH Formation",
+        'admin_cancel_body' => "Hello {first},\n\nNicolas had to cancel your {what} on {when}{refund}. Sorry for the inconvenience.\n\nYou can book another slot whenever you like: {book}\n\nSee you soon,\nNicolas — QNH Formation",
         'moved_subject' => 'Session moved: {when}',
         'moved_body' => "Hello {first},\n\nYour session on {from} has been moved to:\n{when} (Paris time).\n\nAdd to your calendar: {ics}\n\nSee you soon,\nNicolas — QNH Formation",
         'message_subject' => 'New message from Nicolas (QNH Formation)',
