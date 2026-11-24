@@ -33,7 +33,7 @@
   });
 
   // ---------- Home: « Je prépare » switch (question + text), subject list (switch + search), live question ----------
-  // Without JS: the PPL question works with its « show the answer » link, and both subject lists stay visible.
+  // Without JS: the ATPL question works with its « show the answer » link, and both subject lists stay visible.
   function pressed(seg, key) {
     seg.querySelectorAll('.seg-btn').forEach(function (b) {
       var on = b.dataset.track === key;
@@ -43,7 +43,7 @@
   }
   var subjectSeg = document.getElementById('subjectSwitch');
   var search = document.getElementById('subjectSearch');
-  var subjectTrack = 'ppl';
+  var subjectTrack = 'atpl';
   function filterSubjects() {
     var q = search ? search.value.trim().toLowerCase() : '', shown = 0;
     document.querySelectorAll('.subject-group').forEach(function (g) {
@@ -63,7 +63,7 @@
     document.getElementById('subjectsBar').hidden = false;
     subjectSeg.addEventListener('click', function (e) { var b = e.target.closest('.seg-btn'); if (b) showSubjects(b.dataset.track); });
     if (search) search.addEventListener('input', filterSubjects);
-    showSubjects('ppl');
+    showSubjects('atpl');
   }
   var trackSeg = document.getElementById('trackSwitch');
   if (trackSeg) {
@@ -118,8 +118,12 @@
 
   // ---------- Clean addresses: no « #section » or « ?done=… » left in the address bar ----------
   // Links to a section of this page scroll there (smoothly, below the header: CSS) without changing the address.
+  // Smooth scrolling (Lenis, as on the first QNH site): the mouse wheel and section links glide. Off with reduced motion.
+  var lenis = window.Lenis && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? new window.Lenis({ duration: 1.1, smoothWheel: true, autoRaf: true }) : null;
   function goTo(el, instant) {
-    el.scrollIntoView(instant ? { behavior: 'instant', block: 'start' } : { block: 'start' });
+    // Lenis takes a position: the section top, below the fixed header (CSS scroll-padding-top)
+    if (lenis && !instant) lenis.scrollTo(el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0));
+    else el.scrollIntoView(instant ? { behavior: 'instant', block: 'start' } : { block: 'start' });
     if (!el.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute('tabindex', '-1');
     el.focus({ preventScroll: true });   // keyboard and screen readers continue from the section
   }

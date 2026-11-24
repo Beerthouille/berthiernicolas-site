@@ -3,17 +3,6 @@
 declare(strict_types=1);
 
 return [
-    'ppl' => [
-        ['01', ['Réglementation aérienne', "Lois de l'air et services de la circulation aérienne."], ['Air Law', 'Rules of the air and air traffic services.']],
-        ['02', ['Communications', 'Procédures radio VFR.'], ['Communications', 'VFR radio procedures.']],
-        ['03', ['Météorologie', 'Temps, vent, nuages et cartes météo.'], ['Meteorology', 'Weather, wind, clouds and weather charts.']],
-        ['04', ['Performances humaines', 'Limites physiques et mentales du pilote.'], ['Human Performance', "The pilot's physical and mental limitations."]],
-        ['05', ['Principes du vol', "Aérodynamique et forces sur l'avion."], ['Principles of Flight', 'Aerodynamics and forces acting on the aircraft.']],
-        ['06', ["Connaissances générales de l'aéronef", 'Systèmes, cellule et moteurs.'], ['Aircraft General Knowledge', 'Systems, airframe and engines.']],
-        ['07', ['Navigation', 'Calculs de route, cartes et orientation.'], ['Navigation', 'Route calculations, charts and orientation.']],
-        ['08', ['Performances et préparation du vol', 'Masse, centrage et calcul de carburant.'], ['Flight Performance and Planning', 'Mass, balance and fuel calculations.']],
-        ['09', ['Procédures opérationnelles', "Consignes de sécurité et utilisation de l'avion."], ['Operational Procedures', 'Safety instructions and aircraft handling.']],
-    ],
     'atpl' => [
         ['010', ['Droit aérien', "Règles de l'air et organisation de l'aviation civile."], ['Air Law', 'Rules of the air and organisation of civil aviation.']],
         ['021', ['Cellules, systèmes, électricité, moteurs', "Structure et équipements de l'avion."], ['Airframes, Systems, Electrics, Powerplant', "The aircraft's structure and equipment."]],
@@ -28,5 +17,16 @@ return [
         ['070', ['Procédures opérationnelles', 'Sécurité et gestion des opérations aériennes.'], ['Operational Procedures', 'Safety and management of flight operations.']],
         ['081', ['Principes du vol', "Aérodynamique, forces et stabilité de l'appareil."], ['Principles of Flight', 'Aerodynamics, forces and aircraft stability.']],
         ['090', ['Communications', 'Radiotéléphonie VFR et IFR.'], ['Communications', 'VFR and IFR radiotelephony.']],
+    ],
+    'ppl' => [
+        ['01', ['Réglementation aérienne', "Lois de l'air et services de la circulation aérienne."], ['Air Law', 'Rules of the air and air traffic services.']],
+        ['02', ['Communications', 'Procédures radio VFR.'], ['Communications', 'VFR radio procedures.']],
+        ['03', ['Météorologie', 'Temps, vent, nuages et cartes météo.'], ['Meteorology', 'Weather, wind, clouds and weather charts.']],
+        ['04', ['Performances humaines', 'Limites physiques et mentales du pilote.'], ['Human Performance', "The pilot's physical and mental limitations."]],
+        ['05', ['Principes du vol', "Aérodynamique et forces sur l'avion."], ['Principles of Flight', 'Aerodynamics and forces acting on the aircraft.']],
+        ['06', ["Connaissances générales de l'aéronef", 'Systèmes, cellule et moteurs.'], ['Aircraft General Knowledge', 'Systems, airframe and engines.']],
+        ['07', ['Navigation', 'Calculs de route, cartes et orientation.'], ['Navigation', 'Route calculations, charts and orientation.']],
+        ['08', ['Performances et préparation du vol', 'Masse, centrage et calcul de carburant.'], ['Flight Performance and Planning', 'Mass, balance and fuel calculations.']],
+        ['09', ['Procédures opérationnelles', "Consignes de sécurité et utilisation de l'avion."], ['Operational Procedures', 'Safety instructions and aircraft handling.']],
     ],
 ];

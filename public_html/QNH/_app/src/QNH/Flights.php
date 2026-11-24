@@ -157,7 +157,7 @@ final class Flights
             error_log('QNH remboursement (vol) : ' . $e->getMessage());
             $this->payments->credits()->add($b['email'], (int)$f['hours'], 'flight', "flight-refund-undo-$id-" . $now->format('YmdHis'), $now);
             $this->bookings->flightStep($id, ['refunding'], 'credited');
-            $this->notices->conflict($b, 'Vol : l\'élève a demandé le remboursement mais Stripe l\'a refusé. Ses heures lui sont rendues ; rembourse-le à la main dans Stripe s\'il le souhaite toujours.');
+            $this->notices->conflict($b, 'Flight: the student asked for a refund but Stripe refused it. Their hours were given back; refund them by hand in Stripe if they still want it.');
             return 'failed';
         }
         $this->bookings->flightStep($id, ['refunding'], 'refunded', ['refund' => ['id' => $refund, 'amount' => (int)$f['card_cents'], 'at' => $now->format(DATE_ATOM)]]);

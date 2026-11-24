@@ -55,13 +55,13 @@ final class Payments
         if ($b !== null) {
             $payment = ['method' => 'card', 'session' => $s['id'], 'intent' => $s['payment_intent'], 'amount' => $s['amount']];
             if ($s['amount'] !== (int)$b['price_cents'] || $s['currency'] !== 'eur') {
-                $this->notices->conflict($b + ['payment' => $payment], "Montant payé ({$s['amount']} centimes) différent du prix attendu ({$b['price_cents']}).");
+                $this->notices->conflict($b + ['payment' => $payment], "Amount paid ({$s['amount']} cents) differs from the expected price ({$b['price_cents']}).");
                 return 'mismatch';
             }
             $res = $this->bookings->confirm($b['id'], $payment, $now);
             $after = $this->bookings->find($b['id']);
             if ($res === 'confirmed') $this->notices->bookingConfirmed($after);
-            if ($res === 'conflict' && $b['status'] !== 'conflict') $this->notices->conflict($after, 'Paiement reçu après expiration de la retenue, et le créneau a été repris entre-temps.');
+            if ($res === 'conflict' && $b['status'] !== 'conflict') $this->notices->conflict($after, 'Payment received after the hold expired, and the slot was taken in the meantime.');
             return $res;
         }
 
@@ -89,7 +89,7 @@ final class Payments
             return 'card_refunded';
         } catch (\RuntimeException | \InvalidArgumentException $e) {
             error_log('QNH remboursement Stripe : ' . $e->getMessage());
-            $this->notices->conflict($b, 'Annulation : le remboursement automatique Stripe a échoué. Rembourse l\'élève à la main dans Stripe.');
+            $this->notices->conflict($b, 'Cancellation: the automatic Stripe refund failed. Refund the student by hand in Stripe.');
             return 'card_refund_needed';
         }
     }
@@ -208,7 +208,7 @@ final class Payments
         }
         if ($res === 'mismatch') {
             $this->notices->conflict(['first' => $o['first'], 'last' => $o['last'], 'email' => $o['email'], 'start' => $o['created'], 'minutes' => 0, 'payment' => $s],
-                "Pack : montant payé ({$s['amount']} centimes) différent du prix attendu ({$o['price_cents']}).");
+                "Pack: amount paid ({$s['amount']} cents) differs from the expected price ({$o['price_cents']}).");
         }
         return $res;
     }

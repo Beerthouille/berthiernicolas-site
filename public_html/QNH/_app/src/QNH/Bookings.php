@@ -289,6 +289,15 @@ final class Bookings
         return $out;
     }
 
+    /** Appel découverte gratuit : une seule fois par élève (réservé, à venir ou passé ; annulé ne compte pas). */
+    public function introUsed(string $email): bool
+    {
+        foreach ($this->forEmail($email) as $b) {
+            if ($b['type'] === 'intro' && $b['status'] === 'confirmed') return true;
+        }
+        return false;
+    }
+
     /** Annulation ou report possible par l'élève : réservation confirmée et au moins N heures avant (CGV). */
     public function changeable(array $b, \DateTimeImmutable $now): bool
     {

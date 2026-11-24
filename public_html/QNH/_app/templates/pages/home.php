@@ -6,6 +6,7 @@ $proof = $v->data('proof');
 $questions = $v->data('questions');
 $results = $proof['results'];
 $tracks = $v->list('home.tracks');
+$firstTrack = array_key_first($tracks);   // ATPL first: the main subject
 $letters = ['A', 'B', 'C', 'D'];
 $months = $v->list('cal.months');
 // Avis placés à côté de la section qu'ils appuient ('proof' par défaut : bandeau de preuves)
@@ -44,17 +45,18 @@ $ld = [
         <span class="track-label" id="trackLabel"><?= $v->t('home.track_label') ?></span>
         <div class="seg" role="group" aria-labelledby="trackLabel">
           <?php foreach ($tracks as $key => [$label]): ?>
-          <button type="button" class="seg-btn<?= $key === 'ppl' ? ' active' : '' ?>" data-track="<?= $key ?>" aria-pressed="<?= $key === 'ppl' ? 'true' : 'false' ?>"><?= $label ?></button>
+          <button type="button" class="seg-btn<?= $key === $firstTrack ? ' active' : '' ?>" data-track="<?= $key ?>" aria-pressed="<?= $key === $firstTrack ? 'true' : 'false' ?>"><?= $label ?></button>
           <?php endforeach; ?>
         </div>
       </div>
       <?php foreach ($tracks as $key => [, $text]): ?>
-      <p class="track-text" data-track="<?= $key ?>"<?= $key === 'ppl' ? '' : ' hidden' ?>><?= $text ?></p>
+      <p class="track-text" data-track="<?= $key ?>"<?= $key === $firstTrack ? '' : ' hidden' ?>><?= $text ?></p>
       <?php endforeach; ?>
 
       <div class="hero-cta">
         <a href="<?= $v->url('book') ?>?type=intro" class="btn btn-primary btn-lg"><?= $v->t('home.cta_intro') ?></a>
       </div>
+      <p class="hero-note"><?= $v->t('home.cta_intro_note') ?></p>
       <p class="hero-facts"><?= $v->t('home.facts') ?></p>
       <?php if ($results): ?>
       <p class="hero-proof"><?php foreach ($results as $code => [$score]): ?><span><?= $v->e($code) ?> <strong><?= (int)$score ?> %</strong></span><?php endforeach; ?></p>
@@ -64,7 +66,7 @@ $ld = [
 
     <div class="hero-quiz">
       <?php foreach ($questions as $key => $q): $t = $q[$v->lang]; ?>
-      <form class="quiz panel" data-track="<?= $key ?>" data-answer="<?= (int)$q['answer'] ?>"<?= $key === 'ppl' ? '' : ' hidden' ?> aria-labelledby="quiz-<?= $key ?>">
+      <form class="quiz panel" data-track="<?= $key ?>" data-answer="<?= (int)$q['answer'] ?>"<?= $key === $firstTrack ? '' : ' hidden' ?> aria-labelledby="quiz-<?= $key ?>">
         <p class="quiz-label"><?= $v->t('home.quiz_label') ?></p>
         <h2 class="quiz-head" id="quiz-<?= $key ?>"><?= $v->t('home.quiz_head', ['code' => $v->e($q['code']), 'subject' => $v->e($t['subject'])]) ?></h2>
         <fieldset class="quiz-options">
@@ -147,7 +149,7 @@ $ld = [
     </div>
     <div class="subjects-bar" id="subjectsBar" hidden>
       <div class="seg" id="subjectSwitch" role="group" aria-label="<?= $v->e(strip_tags($v->t('nav.subjects'))) ?>">
-        <?php foreach (['ppl', 'atpl'] as $i => $track): ?>
+        <?php foreach (['atpl', 'ppl'] as $i => $track): ?>
         <button type="button" class="seg-btn<?= $i === 0 ? ' active' : '' ?>" data-track="<?= $track ?>" aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>"><?= $v->t("subjects.$track") ?></button>
         <?php endforeach; ?>
       </div>
@@ -156,7 +158,7 @@ $ld = [
         <input type="search" class="input" id="subjectSearch" placeholder="<?= $v->e(strip_tags($v->t('home.subjects_search_ph'))) ?>" autocomplete="off">
       </div>
     </div>
-    <?php foreach (['ppl', 'atpl'] as $track): ?>
+    <?php foreach (['atpl', 'ppl'] as $track): ?>
     <div class="subject-group" data-track="<?= $track ?>">
       <h3 class="subject-group-title"><?= $v->t("subjects.$track") ?></h3>
       <ul class="subject-list">

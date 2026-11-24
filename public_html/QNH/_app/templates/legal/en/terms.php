@@ -6,19 +6,19 @@
 
     <h3>1. Purpose</h3>
     <p>
-      These terms govern the sale of private tutoring lessons covering PPL and ATPL theory, delivered
+      These terms govern the sale of private tutoring lessons covering ATPL and PPL theory, delivered
       remotely by video call by Nicolas Berthier (« the instructor ») on behalf of <?= $v->e($v->config['company']) ?> (« the seller »,
       see the <a href="legal-notice">legal notice</a>), via the QNH Formation website. These
       lessons are a complementary form of academic support and do not replace training delivered by an
-      approved training organisation, nor do they guarantee success in the PPL/ATPL theory exams.
+      approved training organisation, nor do they guarantee success in the ATPL/PPL theory exams.
     </p>
 
     <h3>2. Pricing</h3>
     <p>
-      The price is the same for every subject (PPL or ATPL):
+      The price is the same for every subject (ATPL or PPL):
     </p>
     <ul>
-      <li><?= $v->offer->introMinutes() ?>-minute intro call: <strong>free</strong>, no commitment;</li>
+      <li><?= $v->offer->introMinutes() ?>-minute setup call: <strong>free</strong>, no commitment;</li>
       <li>individual session: <strong><?= $v->money($v->offer->hourly()) ?> per hour</strong>, 1-hour or 2-hour sessions;</li>
       <?php foreach ($v->offer->packs() as $p): ?>
       <li><?= $p['hours'] ?>-hour pack: <strong><?= $v->money($p['price']) ?></strong> (<?= $v->money($p['per_hour']) ?> per hour);</li>
@@ -35,7 +35,7 @@
     <p>
       Booking or buying hours requires a student account (name, email address, postal address, password), created
       online after a first sign-in with a code sent by email.
-      Bookings are made online, among the free slots shown on the site (Paris time). The intro call is
+      Bookings are made online, among the free slots shown on the site (Paris time). The setup call is
       confirmed immediately. A paid session is confirmed as soon as its payment is accepted; during payment,
       the slot is held for the student for a limited time, after which it becomes free again. Each
       confirmation is sent by email.

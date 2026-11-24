@@ -60,7 +60,8 @@ final class App
         $this->clock = $clock ?? fn() => new \DateTimeImmutable('now', $this->tz);
         // Serveur local et tests : e-mails écrits dans var/outbox au lieu d'être envoyés
         $mailer ??= new Mailer($config['mail_from'], $config['mail_name'], in_array(PHP_SAPI, ['cli', 'cli-server'], true) ? "$varDir/outbox" : null);
-        $this->notices = new Notices($mailer, $config, fn(string $lang) => $this->view($lang, 'book', rtrim((string)parse_url($config['site_url'], PHP_URL_PATH), '/')));
+        // Every email in English, even for bookings saved in French before the site went English-only
+        $this->notices = new Notices($mailer, $config, fn(string $lang) => $this->view('en', 'book', rtrim((string)parse_url($config['site_url'], PHP_URL_PATH), '/')));
         $stripe ??= new Stripe((string)($secrets['stripe_secret'] ?? ''), (string)($secrets['stripe_webhook_secret'] ?? ''));
         $this->payments = new Payments($this->bookings, $this->store, new Credits($this->store), $stripe, $this->notices, $offer);
         $this->messages = new Messages($this->store);
@@ -106,7 +107,7 @@ final class App
             str_starts_with($page, 'account') => (new AccountPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
                 $this->studentAuth($base, $r), $this->clock, fn(View $v, string $tpl, array $data, int $status, array $headers) => $this->page($v, $data, $status, $headers, $tpl), $this->flights, $this->accounts))->handle($page, $r),
             $page === 'book' && $r->method === 'POST' => $this->bookPost($r, $view, $origin),
-            $page === 'book' => $this->page($view, ['form' => $this->prefill($this->bookForm($r->query), $base, $r), 'errors' => [], 'cardEnabled' => $this->payments->cardEnabled(), 'student' => $this->student($base, $r)]),
+            $page === 'book' => $this->page($view, ['form' => $this->prefill($this->bookForm($r->query), $base, $r), 'errors' => [], 'cardEnabled' => $this->payments->cardEnabled()] + $this->who($this->student($base, $r))),
             $page === 'book_done' => $this->bookDone($r, $view, $base),
             $page === 'packs' => $this->packs($r, $view, $origin),
             $page === 'pack_done' => $this->packDone($r, $view, $base),
@@ -183,13 +184,14 @@ final class App
         $form = $this->bookForm($r->post);
         $now = ($this->clock)();
         $card = $this->payments->cardEnabled();
-        $fail = fn(array $errors) => $this->page($view, ['form' => $form, 'errors' => $errors, 'cardEnabled' => $card, 'student' => $this->student($view->base, $r)], 422);
+        $fail = fn(array $errors) => $this->page($view, ['form' => $form, 'errors' => $errors, 'cardEnabled' => $card] + $this->who($this->student($view->base, $r)), 422);
         if (!$r->sameOrigin()) return $fail(['form' => 'origin']);
         $account = $this->student($view->base, $r);
         if ($account === null) {
             return $this->toSignIn($view, $view->url('book') . '?' . http_build_query(array_intersect_key($r->post, array_flip(['type', 'hours', 'subject', 'date', 'time']))));
         }
         $form = self::withAccount($form, $account);
+        if ($form['type'] === 'intro' && $this->bookings->introUsed($account['email'])) return $fail(['type' => 'intro_used']);
         if ($form['type'] === 'lesson' && $form['pay'] === 'card' && !$card) return $fail(['form' => 'payment_off']);
         if (!$this->limit->hit('book', $r->ip, 6, 3600, $now->getTimestamp())) return $fail(['form' => 'rate']);
         try {
@@ -281,6 +283,12 @@ final class App
     {
         $email = $this->studentAuth($base, $r)->current((($this->clock)())->getTimestamp());
         return $email !== null && $this->accounts->complete($email) ? $this->accounts->find($email) : null;
+    }
+
+    /** Page de réservation : l'élève connecté, et s'il a déjà eu son appel découverte (alors plus proposé). */
+    private function who(?array $student): array
+    {
+        return ['student' => $student, 'introUsed' => $student !== null && $this->bookings->introUsed($student['email'])];
     }
 
     /** Vers la connexion, puis retour ici (avec les choix déjà faits : formule, jour, heure…). */

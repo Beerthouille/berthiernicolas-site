@@ -404,7 +404,7 @@ final class AdminPages
                 return $this->redirect('admin_messages', '?email=' . rawurlencode($email) . '&done=invalid');
             }
             $last = $this->bookings->forEmail($email)[0] ?? $this->payments->ordersFor($email)[0] ?? null;
-            $this->notices->messageToStudent($email, $last['lang'] ?? 'fr', $text);
+            $this->notices->messageToStudent($email, 'en', $text);   // site in English only
             $this->audit->log('message', $email, $r->ip, $now);
             return $this->redirect('admin_messages', '?email=' . rawurlencode($email) . '&done=sent');
         }

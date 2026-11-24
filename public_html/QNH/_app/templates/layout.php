@@ -35,6 +35,7 @@ $og = rtrim($v->config['site_url'], '/') . '/assets/img/og-image.png';
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= $v->asset('css/qnh.css') ?>">
+<script src="<?= $v->asset('js/lenis.min.js') ?>" defer></script>
 <script src="<?= $v->asset('js/site.js') ?>" defer></script>
 </head>
 <body data-page="<?= $v->page ?>"<?= str_starts_with($v->page, 'account') ? ' class="app"' : '' ?>>

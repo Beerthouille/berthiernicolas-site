@@ -1,5 +1,5 @@
 <?php
-// Tous les e-mails du site : à l'élève dans sa langue, à Nicolas en français.
+// Tous les e-mails du site, en anglais : à l'élève comme à Nicolas.
 declare(strict_types=1);
 
 namespace QNH;
@@ -27,24 +27,22 @@ final class Notices
         $kind = $b['type'] === 'intro' ? 'intro' : 'lesson';
         $this->mailer->send($b['email'], self::plain($v->t("mail.{$kind}_subject", $vars)), self::plain($v->t("mail.{$kind}_body", $vars)), $this->config['contact_email']);
 
-        $fr = ($this->viewFor)('fr');
-        $what = $b['type'] === 'intro' ? 'Appel découverte' : 'Séance de ' . $b['hours'] . ' h';
+        $what = $b['type'] === 'intro' ? 'Setup call' : $b['hours'] . '-hour session';
         $paid = match ($b['pay'] ?? null) {
-            'card' => 'payée par carte (' . number_format(($b['price_cents'] ?? 0) / 100, 2, ',', ' ') . ' €)',
-            'credits' => 'payée avec ' . $b['hours'] . ' h de pack',
-            default => 'gratuit',
+            'card' => 'paid by card (' . self::euros($b['price_cents'] ?? 0) . ')',
+            'credits' => 'paid with ' . $b['hours'] . ' pack hour(s)',
+            default => 'free',
         };
-        $this->mailer->send($this->config['notify_email'], "$what : {$b['first']} {$b['last']}, " . $fr->when($b['start']), implode("\n", [
+        $this->mailer->send($this->config['notify_email'], "$what: {$b['first']} {$b['last']}, " . $v->when($b['start']), implode("\n", [
             "$what ({$b['minutes']} min), $paid",
-            $fr->when($b['start']) . ' (heure de Paris)',
-            'Élève : ' . $b['first'] . ' ' . $b['last'] . ' <' . $b['email'] . '>',
-            'Matière : ' . ($b['subject_label'] ?? '—'),
-            'Langue : ' . $b['lang'],
+            $v->when($b['start']) . ' (Paris time)',
+            'Student: ' . $b['first'] . ' ' . $b['last'] . ' <' . $b['email'] . '>',
+            'Subject: ' . ($b['subject_label'] ?? '—'),
             '',
-            'Niveau et objectif :',
+            'Level and goal:',
             $b['goal'] !== '' ? $b['goal'] : '—',
             '',
-            'Agenda : ' . $vars['ics'],
+            'Calendar: ' . $vars['ics'],
         ]), $b['email']);
     }
 
@@ -53,15 +51,15 @@ final class Notices
         $v = ($this->viewFor)($order['lang']);
         $vars = ['first' => $order['first'], 'hours' => (string)$order['hours'], 'balance' => (string)$balance, 'book' => $this->absolute('/' . Routes::path('book', $order['lang']) . '?type=lesson')];
         $this->mailer->send($order['email'], self::plain($v->t('mail.pack_subject', $vars)), self::plain($v->t('mail.pack_body', $vars)), $this->config['contact_email']);
-        $this->mailer->send($this->config['notify_email'], "Pack de {$order['hours']} h acheté : {$order['first']} {$order['last']}",
-            "Pack de {$order['hours']} h, " . number_format($order['price_cents'] / 100, 2, ',', ' ') . " € payés par carte.\n"
-            . "Élève : {$order['first']} {$order['last']} <{$order['email']}>\nSolde d'heures : $balance h", $order['email']);
+        $this->mailer->send($this->config['notify_email'], "{$order['hours']}-hour pack bought: {$order['first']} {$order['last']}",
+            "{$order['hours']}-hour pack, " . self::euros($order['price_cents']) . " paid by card.\n"
+            . "Student: {$order['first']} {$order['last']} <{$order['email']}>\nHours balance: $balance h", $order['email']);
     }
 
     public function adminCode(string $code): void
     {
-        $this->mailer->send($this->config['notify_email'], "Code admin QNH : $code",
-            "Code de connexion à l'admin QNH : $code\n\nValable 15 minutes. Si ce n'est pas toi, change le mot de passe de ton compte Firebase.");
+        $this->mailer->send($this->config['notify_email'], "QNH admin code: $code",
+            "Your QNH admin sign-in code: $code\n\nValid for 15 minutes. If this wasn't you, change your Firebase account password.");
     }
 
     public function loginCode(string $email, string $lang, string $code): void
@@ -74,11 +72,13 @@ final class Notices
     public function studentCancelled(array $b, string $refund): void
     {
         $v = ($this->viewFor)($b['lang']);
-        $vars = ['first' => $b['first'], 'when' => $v->when($b['start']), 'refund' => strip_tags($v->t('account.refund.' . $refund))];
+        $what = strip_tags($v->t($b['type'] === 'intro' ? 'book.type_intro' : 'book.type_lesson' . $b['hours']));
+        // Appel gratuit : rien à rembourser, donc rien à en dire à l'élève
+        $vars = ['first' => $b['first'], 'when' => $v->when($b['start']), 'what' => lcfirst($what),
+            'refund' => $refund === 'none' ? '' : ' (' . strip_tags($v->t('account.refund.' . $refund)) . ')'];
         $this->mailer->send($b['email'], self::plain($v->t('mail.cancel_subject', $vars)), self::plain($v->t('mail.cancel_body', $vars)), $this->config['contact_email']);
-        $fr = ($this->viewFor)('fr');
-        $this->mailer->send($this->config['notify_email'], "Annulation par l'élève : {$b['first']} {$b['last']}, " . $fr->when($b['start']),
-            "Créneau libéré : " . $fr->when($b['start']) . "\nRemboursement : " . strip_tags($fr->t('account.refund.' . $refund)), $b['email']);
+        $this->mailer->send($this->config['notify_email'], "Cancelled by the student: {$b['first']} {$b['last']}, " . $v->when($b['start']),
+            "$what cancelled, slot freed: " . $v->when($b['start']) . "\nRefund: " . strip_tags($v->t('account.refund.' . $refund)), $b['email']);
     }
 
     /** Séance déplacée par l'élève. */
@@ -87,15 +87,14 @@ final class Notices
         $v = ($this->viewFor)($b['lang']);
         $vars = ['first' => $b['first'], 'when' => $v->when($b['start']), 'from' => $v->when($from), 'ics' => $this->absolute('/api/agenda?ref=' . $b['id'])];
         $this->mailer->send($b['email'], self::plain($v->t('mail.moved_subject', $vars)), self::plain($v->t('mail.moved_body', $vars)), $this->config['contact_email']);
-        $fr = ($this->viewFor)('fr');
-        $this->mailer->send($this->config['notify_email'], "Séance déplacée : {$b['first']} {$b['last']}",
-            'Avant : ' . $fr->when($from) . "\nMaintenant : " . $fr->when($b['start']) . ' (heure de Paris)', $b['email']);
+        $this->mailer->send($this->config['notify_email'], "Session moved: {$b['first']} {$b['last']}",
+            'Before: ' . $v->when($from) . "\nNow: " . $v->when($b['start']) . ' (Paris time)', $b['email']);
     }
 
     public function messageToNicolas(string $email, string $name, string $text): void
     {
-        $this->mailer->send($this->config['notify_email'], "Message de $name (espace élève)",
-            "$text\n\n— $name <$email>\nRéponds depuis l'admin (Messages) pour que la réponse apparaisse dans son espace : " . $this->absolute('/admin/messages'), $email);
+        $this->mailer->send($this->config['notify_email'], "Message from $name (student area)",
+            "$text\n\n— $name <$email>\nReply from the admin (Messages) so the answer shows in their student area: " . $this->absolute('/admin/messages'), $email);
     }
 
     public function messageToStudent(string $email, string $lang, string $text): void
@@ -108,14 +107,14 @@ final class Notices
     /** Paiement reçu alors que le créneau avait été repris : Nicolas doit agir. */
     public function conflict(array $b, string $why): void
     {
-        $fr = ($this->viewFor)('fr');
-        $this->mailer->send($this->config['notify_email'], "À TRAITER : paiement QNH sans créneau ({$b['first']} {$b['last']})", implode("\n", [
+        $en = ($this->viewFor)('en');
+        $this->mailer->send($this->config['notify_email'], "ACTION NEEDED: QNH payment without a slot ({$b['first']} {$b['last']})", implode("\n", [
             $why,
-            'Créneau demandé : ' . $fr->when($b['start']) . " ({$b['minutes']} min)",
-            'Élève : ' . $b['first'] . ' ' . $b['last'] . ' <' . $b['email'] . '>',
-            'Paiement : ' . json_encode($b['payment'] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'Slot requested: ' . $en->when($b['start']) . " ({$b['minutes']} min)",
+            'Student: ' . $b['first'] . ' ' . $b['last'] . ' <' . $b['email'] . '>',
+            'Payment: ' . json_encode($b['payment'] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             '',
-            'Propose un autre créneau à l\'élève, ou rembourse-le (Stripe, ou heures de pack dans l\'admin).',
+            'Offer the student another slot, or refund them (Stripe, or pack hours in the admin).',
         ]), $b['email']);
     }
 
@@ -146,6 +145,11 @@ final class Notices
         $kind = $b['type'] === 'intro' ? 'intro' : 'lesson';
         $body = preg_replace("/\n{3,}/", "\n\n", self::plain($v->t('mail.flight_body', $vars)));   // lignes vides des parties absentes
         $this->mailer->send($b['email'], self::plain($v->t("mail.flight_subject_$kind", $vars)), $body, $this->config['contact_email']);
+    }
+
+    private static function euros(int $cents): string
+    {
+        return '€' . number_format($cents / 100, 2, '.', ',');
     }
 
     private function absolute(string $path): string

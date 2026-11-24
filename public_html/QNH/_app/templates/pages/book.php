@@ -6,10 +6,12 @@
  */
 $o = $v->offer;
 $student ??= null;
+$introUsed ??= false;   // appel découverte déjà pris : plus proposé
+if ($introUsed && $form['type'] === 'intro') $form['type'] = '';
 $subjects = $v->subjects();
 $err = fn(string $k) => isset($errors[$k]) ? '<span class="field-err" role="alert">' . $v->t('book.err.' . $errors[$k]) . '</span>' : '';
 $choice = $form['type'] === 'intro' ? 'intro' : ($form['type'] === 'lesson' ? 'lesson-' . $form['hours'] : '');
-$choices = [
+$choices = $introUsed ? [] : [
     'intro' => [$v->t('book.type_intro'), $v->t('book.type_intro_d'), 'intro', 0],
 ];
 foreach ($o->durations() as $h) {
@@ -32,14 +34,14 @@ $data = [
         'missing' => $v->t('book.err.slot_required'), 'missingType' => $v->t('book.err.type'), 'missingSubject' => $v->t('book.err.subject_required'),
         'submitCredits' => $v->t('book.submit_credits'), 'missingTerms' => $v->t('book.err.terms'), 'priceCredits' => $v->t('book.price_credits'),
         'needType' => $v->t('book.need_type'), 'needSubject' => $v->t('book.need_subject'), 'needSlot' => $v->t('book.need_slot'), 'needTerms' => $v->t('book.need_terms'),
-        'parts' => [$v->t('book.part_morning'), $v->t('book.part_afternoon'), $v->t('book.part_evening')],
+        'hour' => $v->t('book.wheel_hour'), 'minute' => $v->t('book.wheel_minute'),
         'tzLocal' => $v->t('book.tz_local'), 'full' => $v->t('book.day_full'), 'nextTitle' => $v->t('book.next_title'),
     ],
 ];
 ?>
 <section class="page-head page-head-short">
   <div class="wrap">
-    <h1><?= $v->t('book.title') ?></h1>
+    <h1><?= $v->t($introUsed ? 'book.title_lesson' : 'book.title') ?></h1>
     <p class="lead"><?= $v->t('book.lead') ?></p>
   </div>
 </section>
@@ -83,7 +85,7 @@ $data = [
           <div class="select-wrap">
             <select id="fSubject" name="subject">
               <option value=""><?= $v->t('book.subject_ph') ?></option>
-              <?php foreach (['ppl' => 'PPL', 'atpl' => 'ATPL'] as $track => $label): ?>
+              <?php foreach (['atpl' => 'ATPL', 'ppl' => 'PPL'] as $track => $label): ?>
               <optgroup label="<?= $label ?>">
                 <?php foreach ($subjects[$track] as $s): $key = "$track-{$s['code']}"; ?>
                 <option value="<?= $key ?>"<?= $form['subject'] === $key ? ' selected' : '' ?>><?= $v->e($s['code'] . ' — ' . $s['title']) ?></option>
@@ -114,7 +116,7 @@ $data = [
             </div>
             <div class="slots-col">
               <span class="field-label"><?= $v->t('book.times_title') ?></span>
-              <div class="slot-grid" id="slotGrid"></div>
+              <div class="time-wheel" id="slotGrid"></div>
             </div>
           </div>
           <?= $err('slot') ?>

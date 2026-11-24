@@ -6,6 +6,16 @@
 declare(strict_types=1);
 
 return [
+    'atpl' => [
+        'code' => '031',
+        'en' => [
+            'subject' => 'Mass and balance',
+            'q' => 'A 60,000 kg aircraft has its centre of gravity 20.00 m from the datum. 500 kg of cargo is moved from the forward hold (arm 10 m) to the aft hold (arm 30 m). Where is the new centre of gravity?',
+            'options' => ['19.83 m', '20.33 m', '20.17 m', '40.00 m'],
+            'why' => "The total mass does not change: only the moment moves, by 500 × (30 − 10) = 10,000 kg·m. Divide by the total mass: 10,000 / 60,000 ≈ 0.17 m, aft because the cargo moved aft. So 20.17 m. The trap: dividing by the 500 kg moved instead of the aircraft's 60,000 kg.",
+        ],
+        'answer' => 2,
+    ],
     'ppl' => [
         'code' => '050',
         'en' => [
@@ -20,16 +30,6 @@ return [
             'why' => "Set to QNH, the altimeter shows your altitude above mean sea level: the value you compare with charts and obstacles. On QFE you would read your height above the aerodrome; on 1013 hPa, your flight level. The trap: mixing up altitude and height.",
         ],
         'answer' => 1,
-    ],
-    'atpl' => [
-        'code' => '031',
-        'en' => [
-            'subject' => 'Mass and balance',
-            'q' => 'A 60,000 kg aircraft has its centre of gravity 20.00 m from the datum. 500 kg of cargo is moved from the forward hold (arm 10 m) to the aft hold (arm 30 m). Where is the new centre of gravity?',
-            'options' => ['19.83 m', '20.33 m', '20.17 m', '40.00 m'],
-            'why' => "The total mass does not change: only the moment moves, by 500 × (30 − 10) = 10,000 kg·m. Divide by the total mass: 10,000 / 60,000 ≈ 0.17 m, aft because the cargo moved aft. So 20.17 m. The trap: dividing by the 500 kg moved instead of the aircraft's 60,000 kg.",
-        ],
-        'answer' => 2,
     ],
     'retake' => [
         'code' => '050',
