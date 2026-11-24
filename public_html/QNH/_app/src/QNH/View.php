@@ -13,6 +13,8 @@ final class View
     public ?string $consent = null;
     /** Paiement par carte ouvert (clé Stripe en place) : sinon le site ne promet pas de paiement en ligne */
     public bool $card = false;
+    /** Élève connecté (compte complet) sur une page publique : l'en-tête le montre. null : personne */
+    public ?array $student = null;
     /** Élève connecté qui a déjà eu son appel gratuit : les boutons « appel gratuit » mènent aux séances */
     public bool $introUsed = false;
     /** Adresse de la page affichée (retour après le choix du bandeau) */

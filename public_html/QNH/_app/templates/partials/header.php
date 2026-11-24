@@ -20,7 +20,7 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
         <a href="<?= $v->section('about') ?>"><?= $v->t('nav.about') ?></a>
         <a href="<?= $v->url('pricing') ?>"<?= $v->page === 'pricing' ? ' aria-current="page"' : '' ?>><?= $v->t('nav.pricing') ?></a>
         <a href="<?= $v->section('faq') ?>"><?= $v->t('nav.faq') ?></a>
-        <a href="<?= $v->url('account') ?>" class="menu-only"><?= $v->t('nav.account') ?></a>
+        <a href="<?= $v->url('account') ?>" class="menu-only"><?= $v->student ? $v->t('nav.account_signed', ['first' => $v->e($v->student['first'])]) : $v->t('nav.account') ?></a>
         <?php endif; ?>
       </nav>
       <div class="head-tools">
@@ -28,7 +28,13 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
       </div>
     </div>
     <?php if (!$app): ?>
+    <?php if ($v->student): $first = $v->e($v->student['first']); ?>
+    <a href="<?= $v->url('account') ?>" class="btn btn-ghost head-portal signed-in" aria-label="<?= $v->e(strip_tags($v->t('nav.account_signed', ['first' => $first]))) ?>" title="<?= $v->e(strip_tags($v->t('nav.account_signed', ['first' => $first]))) ?>">
+      <span class="avatar" aria-hidden="true"><?= $v->e(mb_strtoupper(mb_substr($v->student['first'], 0, 1))) ?></span><span class="who"><?= $first ?></span>
+    </a>
+    <?php else: ?>
     <a href="<?= $v->url('account') ?>" class="btn btn-ghost head-portal"><?= $v->t('nav.account') ?></a>
+    <?php endif; ?>
     <a href="<?= $v->url('book') ?>?type=<?= $v->introUsed ? 'lesson' : 'intro' ?>" class="btn btn-primary head-book"><?= $v->t('nav.book') ?></a>
     <?php endif; ?>
     <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="headMenu" aria-label="<?= $v->t('nav.menu') ?>">

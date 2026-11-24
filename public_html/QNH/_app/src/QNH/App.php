@@ -99,7 +99,7 @@ final class App
         $view->here = "$base$path" . ($r->query ? '?' . http_build_query($r->query) : '');
         $origin = ($r->https ? 'https' : 'http') . '://' . $r->host;
         if (!isset(Routes::SPECIAL[$page])) {   // pages publiques : l'appel gratuit n'est plus proposé à qui l'a déjà eu
-            $student = $this->student($base, $r);
+            $view->student = $student = $this->student($base, $r);
             $view->introUsed = $student !== null && $this->bookings->introUsed($student['email']);
         }
 
@@ -413,6 +413,7 @@ final class App
     private function page(View $view, array $data = [], int $status = 200, array $headers = [], ?string $template = null): array
     {
         $body = $view->render('layout', ['content' => $view->render($template ?? self::TEMPLATES[$view->page], $data)]);
+        if ($view->student !== null) $headers += ['Cache-Control' => 'private, no-cache'];   // page personnalisée (prénom de l'élève)
         return [$status, self::securityHeaders() + $headers + ['Content-Type' => 'text/html; charset=UTF-8'], $body];
     }
 

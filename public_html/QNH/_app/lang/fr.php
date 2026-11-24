@@ -26,6 +26,7 @@ return [
         'faq' => 'FAQ',
         'book' => 'Réserver',
         'account' => 'Espace élève',
+        'account_signed' => 'Espace élève, connecté : {first}',
         'menu' => 'Menu',
         'theme' => 'Changer de thème',
         'lang' => 'Langue',

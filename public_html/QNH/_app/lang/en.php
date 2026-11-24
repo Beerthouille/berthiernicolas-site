@@ -26,6 +26,7 @@ return [
         'faq' => 'FAQ',
         'book' => 'Book',
         'account' => 'Student area',
+        'account_signed' => 'Student area, signed in as {first}',
         'menu' => 'Menu',
         'theme' => 'Switch theme',
         'lang' => 'Language',

@@ -1342,3 +1342,11 @@ section + section{border-top:0;}
 .chips li{padding:6px 12px;border-radius:999px;border:var(--bw) solid var(--line);background:var(--surface);font-size:var(--fs-sm);color:var(--ink);}
 .chip-code{font-family:var(--font-display);font-weight:700;color:var(--blue);margin-right:2px;}
 @media (max-width:640px){ .chips-row{grid-template-columns:1fr;gap:var(--s-2);} }
+
+/* ---------- Header: signed-in student (initial + first name; below 1080 px, where the menu folds, the initial only) ---------- */
+.head-portal.signed-in{display:inline-flex;align-items:center;gap:var(--s-2);padding-left:6px;}
+.avatar{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--success);color:#fff;font-family:var(--font-display);font-weight:700;font-size:var(--fs-sm);line-height:1;}
+@media (max-width:1080px){
+  .head-portal.signed-in{display:inline-flex;padding:0;min-width:44px;min-height:44px;justify-content:center;border:0;background:transparent;}
+  .head-portal.signed-in .who{display:none;}
+}
