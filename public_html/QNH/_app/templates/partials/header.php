@@ -17,6 +17,7 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
         <?php else: ?>
         <a href="<?= $v->section('method') ?>"><?= $v->t('nav.method') ?></a>
         <a href="<?= $v->section('subjects') ?>"><?= $v->t('nav.subjects') ?></a>
+        <a href="<?= $v->section('about') ?>"><?= $v->t('nav.about') ?></a>
         <a href="<?= $v->url('pricing') ?>"<?= $v->page === 'pricing' ? ' aria-current="page"' : '' ?>><?= $v->t('nav.pricing') ?></a>
         <a href="<?= $v->section('faq') ?>"><?= $v->t('nav.faq') ?></a>
         <a href="<?= $v->url('account') ?>" class="menu-only"><?= $v->t('nav.account') ?></a>
@@ -28,7 +29,7 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
     </div>
     <?php if (!$app): ?>
     <a href="<?= $v->url('account') ?>" class="btn btn-ghost head-portal"><?= $v->t('nav.account') ?></a>
-    <a href="<?= $v->url('book') ?>?type=intro" class="btn btn-primary head-book"><?= $v->t('nav.book') ?></a>
+    <a href="<?= $v->url('book') ?>?type=<?= $v->introUsed ? 'lesson' : 'intro' ?>" class="btn btn-primary head-book"><?= $v->t('nav.book') ?></a>
     <?php endif; ?>
     <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="headMenu" aria-label="<?= $v->t('nav.menu') ?>">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -42,5 +43,6 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
   <?php endforeach; ?>
 </nav>
 <?php elseif (!in_array($v->page, ['book', 'book_done', 'packs', 'pack_done'], true)): ?>
-<div class="sticky-cta"><a href="<?= $v->url('book') ?>?type=intro" class="btn btn-primary btn-block"><?= $v->t('nav.sticky') ?></a></div>
+<?php [$url, $text] = $v->startCta('nav.sticky'); ?>
+<div class="sticky-cta"><a href="<?= $url ?>" class="btn btn-primary btn-block"><?= $text ?></a></div>
 <?php endif; ?>

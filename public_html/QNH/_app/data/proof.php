@@ -4,17 +4,8 @@
 declare(strict_types=1);
 
 return [
-    // Matières réussies à l'examen (Austro Control) : code => [note en %, mois 'AAAA-MM'].
-    // Dès qu'une matière est listée, les autres matières ATPL s'affichent « bientôt ».
-    // Exemple : '031' => [94, '2026-06'],
-    'results' => [
-    ],
-
-    // Avis d'élèves (5 avant le lancement) : prénom, école, matière, résultat, texte.
-    // 'near' place l'avis à côté d'une section : 'hero', 'method', 'pricing' ou 'about'.
-    // Exemple : ['first' => 'Léa', 'school' => 'FlyBy', 'subject' => '031', 'outcome' => 'Réussi, 92 %', 'text' => ['en' => '…'], 'near' => 'hero'],
-    'reviews' => [
-    ],
+    // Examens théoriques ATPL : les 13 matières réussies, moyenne générale en %. null : rien d'affiché.
+    'atpl_average' => 90.2,
 
     // Vidéo de 60–90 s (fichier .mp4 dans assets/video/, servi par le site : pas de lecteur tiers) et son image d'aperçu.
     'video' => null,          // ex. 'video/nicolas-031.mp4'

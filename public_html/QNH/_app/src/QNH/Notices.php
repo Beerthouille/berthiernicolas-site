@@ -104,6 +104,23 @@ final class Notices
         $this->mailer->send($email, self::plain($v->t('mail.message_subject')), self::plain($v->t('mail.message_body', $vars)), $this->config['contact_email']);
     }
 
+    /** Nouvel avis à valider. */
+    public function reviewPending(array $r, bool $verified): void
+    {
+        $this->mailer->send($this->config['notify_email'], "New review to approve: {$r['first']}, {$r['rating']}/5",
+            $r['text'] . "\n\n— {$r['first']}" . ($r['school'] !== '' ? ", {$r['school']}" : '') . " <{$r['email']}>, "
+            . ($verified ? 'verified student (had a session)' : 'not verified (no session with this email)')
+            . "\n\nPublish or refuse it in the admin: " . $this->absolute('/admin/avis'), $r['email']);
+    }
+
+    /** Avis refusé ou retiré : son auteur reçoit la raison (obligation d'informer, Code de la consommation). */
+    public function reviewRejected(array $r, string $reason): void
+    {
+        $v = ($this->viewFor)('en');
+        $vars = ['first' => $r['first'], 'reason' => $reason, 'link' => $this->absolute('/' . Routes::path('review') . '#conditions')];
+        $this->mailer->send($r['email'], self::plain($v->t('mail.review_subject')), self::plain($v->t('mail.review_body', $vars)), $this->config['contact_email']);
+    }
+
     /** Paiement reçu alors que le créneau avait été repris : Nicolas doit agir. */
     public function conflict(array $b, string $why): void
     {

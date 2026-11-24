@@ -1,11 +1,11 @@
 <?php
 /** @var QNH\View $v @var string $content */
 $titles = ['home' => 'home_title', 'pricing' => 'pricing_title', 'book' => 'book_title', 'book_done' => 'book_title', 'packs' => 'packs_title', 'pack_done' => 'packs_title', 'account' => 'account_title', 'account_move' => 'account_title', 'account_receipt' => 'account_title', 'account_flight' => 'account_title', 'account_profile' => 'account_title', 'legal' => 'legal_title',
-    'terms' => 'terms_title', 'privacy' => 'privacy_title', 'notfound' => 'notfound_title'];
+    'terms' => 'terms_title', 'privacy' => 'privacy_title', 'notfound' => 'notfound_title', 'review' => 'reviews_title'];
 $title = strip_tags($v->t('meta.' . $titles[$v->page]));
 $desc = strip_tags($v->t($v->page === 'pricing' ? 'meta.pricing_desc' : 'meta.home_desc'));
 $indexed = $v->page !== 'notfound';
-$og = rtrim($v->config['site_url'], '/') . '/assets/img/og-image.png';
+$og = rtrim($v->config['site_url'], '/') . '/assets/img/og-image.jpg';
 ?><!DOCTYPE html>
 <html lang="<?= $v->lang ?>">
 <head>

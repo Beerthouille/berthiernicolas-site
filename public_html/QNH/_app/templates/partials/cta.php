@@ -3,10 +3,11 @@
   <div class="wrap">
     <div class="cta-band">
       <div>
-        <h2><?= $v->t('home.final_title') ?></h2>
-        <p><?= $v->t('home.final_text') ?></p>
+        <h2><?= $v->t($v->introUsed ? 'home.final_title_used' : 'home.final_title') ?></h2>
+        <p><?= $v->t($v->introUsed ? 'home.final_text_used' : 'home.final_text') ?></p>
       </div>
-      <a href="<?= $v->url('book') ?>?type=intro" class="btn btn-primary btn-lg"><?= $v->t('home.cta_intro') ?></a>
+      <?php [$url, $text] = $v->startCta(); ?>
+      <a href="<?= $url ?>" class="btn btn-primary btn-lg"><?= $text ?></a>
     </div>
   </div>
 </section>

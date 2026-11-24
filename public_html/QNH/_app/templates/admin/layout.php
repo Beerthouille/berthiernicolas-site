@@ -23,6 +23,7 @@
       <a href="<?= $v->url('admin_availability', 'fr') ?>"<?= $template === 'availability' ? ' aria-current="page"' : '' ?>>Disponibilités</a>
       <a href="<?= $v->url('admin_students', 'fr') ?>"<?= in_array($template, ['students', 'student'], true) ? ' aria-current="page"' : '' ?>>Élèves</a>
       <a href="<?= $v->url('admin_messages', 'fr') ?>"<?= $template === 'messages' ? ' aria-current="page"' : '' ?>>Messages</a>
+      <a href="<?= $v->url('admin_reviews', 'fr') ?>"<?= $template === 'reviews' ? ' aria-current="page"' : '' ?>>Avis<?= ($pendingReviews ?? 0) > 0 ? ' <span class="badge">' . (int)$pendingReviews . '</span>' : '' ?></a>
       <a href="<?= $v->url('admin_audience', 'fr') ?>"<?= $template === 'audience' ? ' aria-current="page"' : '' ?>>Audience</a>
       <a href="<?= $v->url('admin_settings', 'fr') ?>"<?= $template === 'settings' ? ' aria-current="page"' : '' ?>>Réglages</a>
       <a href="<?= $v->url('home', 'fr') ?>">Voir le site</a>

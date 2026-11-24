@@ -123,64 +123,13 @@
     $('calPrev').disabled = y === new Date().getFullYear() && m === new Date().getMonth();
   }
 
-  // ---------- Time wheel: an hour column and a minute column that scroll and snap; the centred pair is the time ----------
-  function dayTimes() { return slots[fDate.value] || []; }
-  function wheelItem(value, on, label) {
-    return '<button type="button" class="wheel-item' + (on ? ' selected' : '') + '" data-v="' + value + '" aria-pressed="' + on + '" aria-label="' + label + '">' + value + '</button>';
-  }
-  function minuteItems(h) {
-    return dayTimes().filter(function (t) { return t.slice(0, 2) === h; })
-      .map(function (t) { return wheelItem(t.slice(3), t === fTime.value, whenText(fDate.value, t)); }).join('');
-  }
-  function centre(col, smooth) {
-    var on = col.querySelector('.selected');
-    if (on) col.scrollTo({ top: on.offsetTop - (col.clientHeight - on.offsetHeight) / 2, behavior: smooth ? 'smooth' : 'instant' });
-  }
+  // ---------- Time wheel (wheel.js): the first free time of the day to start ----------
   function renderTimes() {
-    var list = dayTimes();
+    var list = slots[fDate.value] || [];
     if (!list.length) { slotGrid.innerHTML = '<p class="slots-empty">' + T.timesPick + '</p>'; return; }
-    if (list.indexOf(fTime.value) < 0) fTime.value = list[0];   // a wheel always shows a time: the first free one to start
-    var h = fTime.value.slice(0, 2), hours = [];
-    list.forEach(function (t) { if (hours.indexOf(t.slice(0, 2)) < 0) hours.push(t.slice(0, 2)); });
-    // data-lenis-prevent: the mouse wheel scrolls the column, not the page (smooth page scrolling, site.js)
-    slotGrid.innerHTML = '<div class="wheel">' +
-      '<div class="wheel-col" data-col="h" data-lenis-prevent role="group" aria-label="' + T.hour + '">' +
-        hours.map(function (x) { return wheelItem(x, x === h, x + ' h'); }).join('') + '</div>' +
-      '<span class="wheel-sep" aria-hidden="true">:</span>' +
-      '<div class="wheel-col" data-col="m" data-lenis-prevent role="group" aria-label="' + T.minute + '">' + minuteItems(h) + '</div></div>';
-    slotGrid.querySelectorAll('.wheel-col').forEach(function (col) { centre(col); });
+    fTime.value = window.qnhWheel(slotGrid, list, fTime.value, function (t) { fTime.value = t; formMsg.hidden = true; summary(); },
+      { hour: T.hour, minute: T.minute, label: function (t) { return whenText(fDate.value, t); } });
   }
-  // A value of one column becomes the time (another hour keeps the same minutes when they are free there)
-  function choose(col, btn) {
-    if (!btn || btn.classList.contains('selected')) return;
-    col.querySelectorAll('.wheel-item').forEach(function (b) { var on = b === btn; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); });
-    if (col.dataset.col === 'h') {
-      var h = btn.dataset.v, same = h + ':' + fTime.value.slice(3);
-      var mine = dayTimes().filter(function (t) { return t.slice(0, 2) === h; });
-      fTime.value = mine.indexOf(same) >= 0 ? same : mine[0];
-      var minutes = slotGrid.querySelector('[data-col="m"]');
-      minutes.innerHTML = minuteItems(h);
-      centre(minutes);
-    } else {
-      fTime.value = fTime.value.slice(0, 3) + btn.dataset.v;
-    }
-    formMsg.hidden = true;
-    summary();
-  }
-  // Scrolling a column: once it has rested for 150 ms, the value in the middle band is chosen.
-  // (Not « scrollend »: some Chromium builds never send it for a scrolling box.)
-  var settle = null;
-  slotGrid.addEventListener('scroll', function (e) {
-    var col = e.target;
-    if (!col.classList || !col.classList.contains('wheel-col')) return;
-    clearTimeout(settle);
-    settle = setTimeout(function () {
-      var items = col.querySelectorAll('.wheel-item');
-      if (!items.length) return;
-      var i = Math.round(col.scrollTop / items[0].offsetHeight);
-      choose(col, items[Math.max(0, Math.min(items.length - 1, i))]);
-    }, 150);
-  }, true);   // scroll events do not bubble: listen on the way down
 
   // The first free time of each of the next three free days, one tap each (step 1)
   function renderNext() {
@@ -245,23 +194,6 @@
     fDate.value = b.dataset.key; fTime.value = '';
     renderCalendar(); renderTimes(); summary();
     if (phone.matches) slotGrid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  });
-  // Tap a value: it is chosen and glides to the middle. Arrow keys move one value up or down.
-  slotGrid.addEventListener('click', function (e) {
-    var b = e.target.closest('.wheel-item');
-    if (!b) return;
-    choose(b.parentNode, b);
-    centre(b.parentNode, true);
-  });
-  slotGrid.addEventListener('keydown', function (e) {
-    var b = e.target.closest('.wheel-item');
-    if (!b || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-    e.preventDefault();
-    var next = e.key === 'ArrowUp' ? b.previousElementSibling : b.nextElementSibling;
-    if (!next) return;
-    choose(b.parentNode, next);
-    next.focus({ preventScroll: true });
-    centre(b.parentNode, true);
   });
   nextEl.addEventListener('click', function (e) {
     var b = e.target.closest('.next-slot');

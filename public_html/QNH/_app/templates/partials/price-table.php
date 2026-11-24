@@ -6,7 +6,8 @@ $best = $packs ? max(array_column($packs, 'saving')) : null;
 $tiers = $o->tiers();
 $rates = array_column($tiers, 'rate');
 $none = '<span class="muted">' . $v->t('pricing.none') . '</span>';
-$rows = [
+// L'appel gratuit n'apparaît plus pour l'élève qui l'a déjà eu
+$rows = $v->introUsed ? [] : [
     [$v->t('pricing.row_intro'), '', $v->t('offer.intro_price'), $none, $none, $v->url('book') . '?type=intro', $v->t('pricing.cta_intro')],
 ];
 foreach ($o->durations() as $h) {

@@ -13,6 +13,8 @@ final class View
     public ?string $consent = null;
     /** Paiement par carte ouvert (clé Stripe en place) : sinon le site ne promet pas de paiement en ligne */
     public bool $card = false;
+    /** Élève connecté qui a déjà eu son appel gratuit : les boutons « appel gratuit » mènent aux séances */
+    public bool $introUsed = false;
     /** Adresse de la page affichée (retour après le choix du bandeau) */
     public string $here = '';
 
@@ -38,6 +40,12 @@ final class View
             'hold' => (string)$offer->holdMinutes(),
             'hold_c' => (string)$offer->creditsHoldMinutes(),
         ];
+    }
+
+    /** Bouton principal [adresse, texte] : l'appel gratuit, ou une séance pour l'élève qui l'a déjà eu. */
+    public function startCta(string $label = 'home.cta_intro'): array
+    {
+        return $this->introUsed ? [$this->url('book') . '?type=lesson', $this->t('account.book')] : [$this->url('book') . '?type=intro', $this->t($label)];
     }
 
     /** Texte (HTML de confiance) avec variables remplacées. */

@@ -11,6 +11,8 @@ return [
     // Identité légale (comme https://berthiernicolas.fr/mentions-legales). siret : null tant qu'il n'est pas attribué
     'company' => 'BERTHIER FLIGHT DIGITAL',
     'siret' => null,
+    // Médiateur de la consommation (obligatoire en France, art. L612-1) : nom, adresse et site, en HTML. null : texte d'attente dans les CGV
+    'mediator' => null,
     'address' => '5 calle Coimbra, 09001 Burgos, Spain',
     // Heures affichées et réservées : heure de Paris (même heure qu'à Madrid / Burgos)
     'timezone' => 'Europe/Paris',

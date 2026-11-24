@@ -22,6 +22,7 @@ final class Routes
         'legal' => ['en' => 'legal-notice'],
         'terms' => ['en' => 'terms'],
         'privacy' => ['en' => 'privacy'],
+        'review' => ['en' => 'reviews'],
     ];
 
     /** Anciennes adresses (version française, puis anglaise sous « en/ ») => page : redirigées, paramètres gardés
@@ -50,6 +51,7 @@ final class Routes
         'admin_move' => 'admin/deplacer',
         'admin_settings' => 'admin/reglages',
         'admin_audience' => 'admin/audience',
+        'admin_reviews' => 'admin/avis',
         'slots' => 'api/creneaux',
         'agenda' => 'api/agenda',
         'stripe' => 'api/stripe',

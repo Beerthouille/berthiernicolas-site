@@ -17,6 +17,7 @@ final class App
         'legal' => 'pages/legal',
         'terms' => 'pages/legal',
         'privacy' => 'pages/legal',
+        'review' => 'pages/review',
         'notfound' => 'pages/notfound',
     ];
 
@@ -28,6 +29,7 @@ final class App
     private readonly Payments $payments;
     private readonly Notices $notices;
     private readonly Messages $messages;
+    private readonly Reviews $reviews;
     private ?Session $studentSession = null;
     private readonly Firebase $firebase;
     private readonly Flights $flights;
@@ -65,6 +67,7 @@ final class App
         $stripe ??= new Stripe((string)($secrets['stripe_secret'] ?? ''), (string)($secrets['stripe_webhook_secret'] ?? ''));
         $this->payments = new Payments($this->bookings, $this->store, new Credits($this->store), $stripe, $this->notices, $offer);
         $this->messages = new Messages($this->store);
+        $this->reviews = new Reviews($this->store);
         $this->accounts = new Accounts($this->store);
         $this->tracker = new Tracker("$varDir/analytics");
         $this->flights = new Flights($this->bookings, $this->payments, $this->notices, $this->store, $this->tz);
@@ -95,6 +98,10 @@ final class App
         $view->card = $this->payments->cardEnabled();
         $view->here = "$base$path" . ($r->query ? '?' . http_build_query($r->query) : '');
         $origin = ($r->https ? 'https' : 'http') . '://' . $r->host;
+        if (!isset(Routes::SPECIAL[$page])) {   // pages publiques : l'appel gratuit n'est plus proposé à qui l'a déjà eu
+            $student = $this->student($base, $r);
+            $view->introUsed = $student !== null && $this->bookings->introUsed($student['email']);
+        }
 
         $res = match (true) {
             $page === 'consent' => $this->consent($r, $base),
@@ -103,12 +110,14 @@ final class App
             $page === 'stripe' => $this->webhook($r),
             str_starts_with($page, 'admin') => (new AdminPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
                 new AdminAuth($this->session ??= new PhpSession("$base/", $r->https), $this->limit, $this->firebase, new EmailCodes($this->store), fn(string $code) => $this->notices->adminCode($code)),
-                new Audit($this->store), new Settings($this->store), $this->offer, $this->clock, $this->flights, $this->accounts, $this->tracker))->handle($page, $r),
+                new Audit($this->store), new Settings($this->store), $this->offer, $this->clock, $this->flights, $this->accounts, $this->tracker, $this->reviews))->handle($page, $r),
             str_starts_with($page, 'account') => (new AccountPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
                 $this->studentAuth($base, $r), $this->clock, fn(View $v, string $tpl, array $data, int $status, array $headers) => $this->page($v, $data, $status, $headers, $tpl), $this->flights, $this->accounts))->handle($page, $r),
             $page === 'book' && $r->method === 'POST' => $this->bookPost($r, $view, $origin),
             $page === 'book' => $this->page($view, ['form' => $this->prefill($this->bookForm($r->query), $base, $r), 'errors' => [], 'cardEnabled' => $this->payments->cardEnabled()] + $this->who($this->student($base, $r))),
             $page === 'book_done' => $this->bookDone($r, $view, $base),
+            $page === 'home' => $this->page($view, ['reviews' => $this->shownReviews()]),
+            $page === 'review' => $this->reviewPage($r, $view, $base),
             $page === 'packs' => $this->packs($r, $view, $origin),
             $page === 'pack_done' => $this->packDone($r, $view, $base),
             default => $this->page($view, [], $page === 'notfound' ? 404 : 200),
@@ -244,6 +253,32 @@ final class App
         }
         $b = $this->bookings->find($ref);
         return $this->page($view, ['booking' => $b, 'now' => $now, 'state' => $state], 200, self::privateHeaders());
+    }
+
+    // ---------- Avis ----------
+
+    /** Avis publiés, avec la mention « élève vérifié » (cette adresse a eu une séance ou l'appel). */
+    private function shownReviews(): array
+    {
+        $now = ($this->clock)();
+        return array_map(fn($x) => $x + ['verified' => $this->bookings->hadSession($x['email'], $now)], $this->reviews->published());
+    }
+
+    /** Page des avis : tous les avis publiés, et le formulaire (l'avis attend la validation de Nicolas). */
+    private function reviewPage(Request $r, View $view, string $base): array
+    {
+        $student = $this->student($base, $r);
+        $data = ['reviews' => $this->shownReviews(), 'errors' => [], 'sent' => ($r->query['done'] ?? '') === 'sent',
+            'form' => ['first' => $student['first'] ?? '', 'school' => '', 'rating' => 0, 'text' => '', 'email' => $student['email'] ?? '']];
+        if ($r->method !== 'POST') return $this->page($view, $data);
+        $now = ($this->clock)();
+        [$f, $errors] = Reviews::check($r->post);
+        if (!$r->sameOrigin()) $errors['form'] = 'origin';
+        elseif ($errors === [] && !$this->limit->hit('review', $r->ip, 3, 3600, $now->getTimestamp())) $errors['form'] = 'rate';
+        if ($errors !== []) return $this->page($view, ['form' => $f, 'errors' => $errors] + $data, 422);
+        $this->reviews->add($f, $now);
+        $this->notices->reviewPending($f, $this->bookings->hadSession($f['email'], $now));
+        return [303, self::securityHeaders() + ['Location' => $view->url('review') . '?done=sent#add'], ''];
     }
 
     /** Fichier d'agenda d'une réservation confirmée. */

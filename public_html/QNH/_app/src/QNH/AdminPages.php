@@ -25,6 +25,7 @@ final class AdminPages
         private readonly Flights $flights,
         private readonly Accounts $accounts,
         private readonly Tracker $tracker,
+        private readonly Reviews $reviews,
     ) {
     }
 
@@ -76,6 +77,7 @@ final class AdminPages
             'admin_move' => $this->moveBooking($r, $now),
             'admin_settings' => $this->settingsPage($r, $now),
             'admin_audience' => $this->audience($r, $now),
+            'admin_reviews' => $this->reviewsPage($r, $now),
             default => $this->dashboard($r, $now),
         };
     }
@@ -419,10 +421,34 @@ final class AdminPages
         return $this->render('messages', ['threads' => $threads, 'names' => $names, 'email' => $email, 'thread' => $thread, 'done' => $r->query['done'] ?? null]);
     }
 
+    /** Avis : publier ceux en attente, refuser ou retirer (l'auteur reçoit la raison quand elle est donnée). */
+    private function reviewsPage(Request $r, \DateTimeImmutable $now): array
+    {
+        if ($r->method === 'POST') {
+            $id = (string)($r->post['id'] ?? '');
+            $action = (string)($r->post['action'] ?? '');
+            if ($action === 'publish' && $this->reviews->publish($id, $now)) {
+                $this->audit->log('review_publish', $id, $r->ip, $now);
+                return $this->redirect('admin_reviews', '?done=published');
+            }
+            if ($action === 'remove' && ($gone = $this->reviews->remove($id)) !== null) {
+                $reason = trim(mb_substr((string)($r->post['reason'] ?? ''), 0, 500));
+                if ($reason !== '') $this->notices->reviewRejected($gone, $reason);
+                $this->audit->log('review_remove', $id, $r->ip, $now);
+                return $this->redirect('admin_reviews', '?done=' . ($reason !== '' ? 'removed_told' : 'removed'));
+            }
+            return $this->redirect('admin_reviews');
+        }
+        $all = array_map(fn($x) => $x + ['verified' => $this->bookings->hadSession($x['email'], $now)], $this->reviews->all());
+        return $this->render('reviews', ['pending' => array_values(array_filter($all, fn($x) => $x['status'] === 'pending')),
+            'published' => array_values(array_filter($all, fn($x) => $x['status'] === 'published')), 'done' => $r->query['done'] ?? null]);
+    }
+
     private function render(string $template, array $data, int $status = 200): array
     {
         $data += ['csrf' => $this->auth->csrf()];
-        $body = $this->v->render('admin/layout', ['content' => $this->v->render("admin/$template", $data), 'template' => $template, 'csrf' => $data['csrf']]);
+        $pending = $template === 'login' ? 0 : count(array_filter($this->reviews->all(), fn($x) => $x['status'] === 'pending'));
+        $body = $this->v->render('admin/layout', ['content' => $this->v->render("admin/$template", $data), 'template' => $template, 'csrf' => $data['csrf'], 'pendingReviews' => $pending]);
         return [$status, App::securityHeaders() + self::privateHeaders() + ['Content-Type' => 'text/html; charset=UTF-8'], $body];
     }
 

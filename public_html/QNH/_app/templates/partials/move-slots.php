@@ -13,7 +13,7 @@ foreach ($slots[$day] ?? [] as $t) $hours[(int)substr($t, 0, 2)][] = $t;
   <a href="<?= $v->e($dayUrl . '&day=' . $d) ?>"<?= $d === $day ? ' aria-current="date"' : '' ?>><?= $v->e($dayName($d)) ?></a>
   <?php endforeach; ?>
 </nav>
-<fieldset class="move-day">
+<fieldset class="move-day" data-wheel-radios data-hour="<?= $v->e(strip_tags($v->t('book.wheel_hour'))) ?>" data-minute="<?= $v->e(strip_tags($v->t('book.wheel_minute'))) ?>">
   <legend><?= $v->e($dayName($day)) ?></legend>
   <div class="slot-grid by-hour">
     <?php foreach ($hours as $h => $times): ?>
@@ -28,3 +28,4 @@ foreach ($slots[$day] ?? [] as $t) $hours[(int)substr($t, 0, 2)][] = $t;
     <?php endforeach; ?>
   </div>
 </fieldset>
+<script src="<?= $v->asset('js/wheel.js') ?>" defer></script>

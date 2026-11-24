@@ -1,21 +1,15 @@
 <?php
-/** @var QNH\View $v */
+/** @var QNH\View $v @var list<array> $reviews avis publiés */
 $o = $v->offer;
+[$ctaUrl, $ctaText] = $v->startCta();
 $subjects = $v->subjects();
 $proof = $v->data('proof');
-$questions = $v->data('questions');
-$results = $proof['results'];
+$questions = array_map(fn(array $list) => $list[array_rand($list)], $v->data('questions'));   // one question per track, a new one on each visit
+$average = $proof['atpl_average'];   // 13 ATPL exams passed, overall average in %
+$passed = count($subjects['atpl']);
 $tracks = $v->list('home.tracks');
 $firstTrack = array_key_first($tracks);   // ATPL first: the main subject
 $letters = ['A', 'B', 'C', 'D'];
-$months = $v->list('cal.months');
-// Avis placés à côté de la section qu'ils appuient ('proof' par défaut : bandeau de preuves)
-$reviews = fn(string $near) => array_values(array_filter($proof['reviews'], fn($r) => ($r['near'] ?? 'proof') === $near));
-$quote = function (array $r) use ($v): string {
-    return '<figure class="review"><blockquote><p>' . $v->e($r['text'][$v->lang] ?? reset($r['text'])) . '</p></blockquote>'
-        . '<figcaption><strong>' . $v->e($r['first']) . '</strong>, ' . $v->e(implode(', ', array_filter([$r['school'] ?? '', $r['subject'] ?? '', $r['outcome'] ?? '']))) . '</figcaption></figure>';
-};
-$monthText = function (string $ym) use ($months): string { [$y, $m] = explode('-', $ym); return $months[(int)$m - 1] . ' ' . $y; };
 $faq = $v->list('home.faq');
 array_splice($faq, 4, 0, [$v->list('home.faq_pay')[$v->card ? 0 : 1]]);
 $media = $proof['portrait'] ?? null;
@@ -54,14 +48,13 @@ $ld = [
       <?php endforeach; ?>
 
       <div class="hero-cta">
-        <a href="<?= $v->url('book') ?>?type=intro" class="btn btn-primary btn-lg"><?= $v->t('home.cta_intro') ?></a>
+        <a href="<?= $ctaUrl ?>" class="btn btn-primary btn-lg"><?= $ctaText ?></a>
       </div>
-      <p class="hero-note"><?= $v->t('home.cta_intro_note') ?></p>
+      <?php if (!$v->introUsed): ?><p class="hero-note"><?= $v->t('home.cta_intro_note') ?></p><?php endif; ?>
       <p class="hero-facts"><?= $v->t('home.facts') ?></p>
-      <?php if ($results): ?>
-      <p class="hero-proof"><?php foreach ($results as $code => [$score]): ?><span><?= $v->e($code) ?> <strong><?= (int)$score ?> %</strong></span><?php endforeach; ?></p>
+      <?php if ($average !== null): ?>
+      <p class="hero-proof"><span><?= $v->t('home.hero_exams', ['n' => (string)$passed]) ?></span><span><?= $v->t('home.hero_average', ['avg' => number_format($average, 1)]) ?></span></p>
       <?php endif; ?>
-      <?php foreach (array_slice($reviews('hero'), 0, 1) as $r): ?><?= $quote($r) ?><?php endforeach; ?>
     </div>
 
     <div class="hero-quiz">
@@ -86,8 +79,8 @@ $ld = [
             <p class="quiz-answer" data-right="<?= $v->e(strip_tags($v->t('home.quiz_right'))) ?>" data-wrong="<?= $v->e(strip_tags($v->t('home.quiz_wrong'))) ?>"><strong><?= $letters[$q['answer']] ?>. <?= $v->e($t['options'][$q['answer']]) ?></strong></p>
             <h3><?= $v->t('home.quiz_why') ?></h3>
             <p><?= $v->e($t['why']) ?></p>
-            <p class="quiz-more"><?= $v->t('home.quiz_more') ?></p>
-            <a href="<?= $v->url('book') ?>?type=intro" class="btn btn-secondary"><?= $v->t('home.cta_intro') ?></a>
+            <?php if (!$v->introUsed): ?><p class="quiz-more"><?= $v->t('home.quiz_more') ?></p><?php endif; ?>
+            <a href="<?= $ctaUrl ?>" class="btn btn-secondary"><?= $ctaText ?></a>
           </div>
         </details>
       </form>
@@ -96,29 +89,17 @@ $ld = [
   </div>
 </section>
 
-<?php if ($results || $reviews('proof')): ?>
+<?php if ($average !== null): ?>
 <section id="proof" class="proof-band">
   <div class="wrap">
-    <?php if ($results): ?>
     <div class="section-head">
       <h2><?= $v->t('home.results_title') ?></h2>
       <p class="lead"><?= $v->t('home.results_lead') ?></p>
     </div>
     <ul class="results">
-      <?php foreach ($results as $code => [$score, $month]):
-          $s = current(array_filter($subjects['atpl'], fn($x) => $x['code'] === (string)$code)) ?: current(array_filter($subjects['ppl'], fn($x) => $x['code'] === (string)$code)); ?>
-      <li>
-        <span class="result-score"><?= (int)$score ?> %</span>
-        <span class="result-name"><?= $v->e($code) ?> <?= $s ? $v->e($s['title']) : '' ?></span>
-        <span class="result-month"><?= $v->t('home.results_month', ['month' => $v->e($monthText($month))]) ?></span>
-      </li>
-      <?php endforeach; ?>
+      <li><span class="result-score"><?= $passed ?>/<?= $passed ?></span><span class="result-name"><?= $v->t('home.results_passed') ?></span></li>
+      <li><span class="result-score"><?= number_format($average, 1) ?>%</span><span class="result-name"><?= $v->t('home.results_average') ?></span></li>
     </ul>
-    <?php endif; ?>
-    <?php if ($reviews('proof')): ?>
-    <h2 class="reviews-title"><?= $v->t('home.reviews_title') ?></h2>
-    <div class="reviews"><?php foreach (array_slice($reviews('proof'), 0, 2) as $r): ?><?= $quote($r) ?><?php endforeach; ?></div>
-    <?php endif; ?>
   </div>
 </section>
 <?php endif; ?>
@@ -137,7 +118,6 @@ $ld = [
       </li>
       <?php endforeach; ?>
     </ol>
-    <?php foreach ($reviews('method') as $r): ?><?= $quote($r) ?><?php endforeach; ?>
   </div>
 </section>
 
@@ -162,15 +142,14 @@ $ld = [
     <div class="subject-group" data-track="<?= $track ?>">
       <h3 class="subject-group-title"><?= $v->t("subjects.$track") ?></h3>
       <ul class="subject-list">
-        <?php foreach ($subjects[$track] as $s): $r = $results[$s['code']] ?? null; ?>
+        <?php foreach ($subjects[$track] as $s): ?>
         <li class="subject" data-search="<?= $v->e(mb_strtolower($s['code'] . ' ' . $s['title'] . ' ' . $s['desc'])) ?>">
           <span class="subject-code"><?= $v->e($s['code']) ?></span>
           <div>
             <h4><?= $v->e($s['title']) ?></h4>
             <p><?= $v->e($s['desc']) ?></p>
           </div>
-          <?php if ($r): ?><span class="status status-ok"><?= $v->t('home.subjects_passed', ['score' => (string)(int)$r[0]]) ?></span>
-          <?php elseif ($results && $track === 'atpl'): ?><span class="status"><?= $v->t('home.subjects_soon') ?></span><?php endif; ?>
+          <?php if ($average !== null && $track === 'atpl'): ?><span class="status status-ok"><?= $v->t('home.subjects_passed') ?></span><?php endif; ?>
         </li>
         <?php endforeach; ?>
       </ul>
@@ -180,18 +159,7 @@ $ld = [
   </div>
 </section>
 
-<section id="pricing">
-  <div class="wrap">
-    <div class="section-head">
-      <h2><?= $v->t('home.pricing_title') ?></h2>
-    </div>
-    <?= $v->render('partials/price-table') ?>
-    <p class="more-link"><a href="<?= $v->url('pricing') ?>"><?= $v->t('home.pricing_link') ?></a></p>
-    <?php foreach ($reviews('pricing') as $r): ?><?= $quote($r) ?><?php endforeach; ?>
-  </div>
-</section>
-
-<section id="about" class="tinted">
+<section id="about">
   <div class="wrap about-grid">
     <figure class="about-media">
       <?php if ($proof['video']): ?>
@@ -206,12 +174,40 @@ $ld = [
       <h2><?= $v->t('home.about_title') ?></h2>
       <p class="about-role"><?= $v->t('home.about_role') ?></p>
       <?php foreach ($v->list('home.about_p') as $p): ?><p><?= $p ?></p><?php endforeach; ?>
-      <?php foreach ($reviews('about') as $r): ?><?= $quote($r) ?><?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<section id="faq">
+<section id="reviews" class="tinted">
+  <div class="wrap">
+    <div class="section-head section-head-row">
+      <div>
+        <h2><?= $v->t('reviews.title') ?></h2>
+        <?= $v->render('partials/reviews-summary', ['reviews' => $reviews]) ?>
+      </div>
+      <a href="<?= $v->url('review') ?>#add" class="btn btn-secondary"><?= $v->t('reviews.add') ?></a>
+    </div>
+    <?php if ($reviews): ?>
+    <?= $v->render('partials/reviews', ['reviews' => array_slice($reviews, 0, 6)]) ?>
+    <?php if (count($reviews) > 6): ?><p class="more-link"><a href="<?= $v->url('review') ?>"><?= $v->t('reviews.all') ?></a></p><?php endif; ?>
+    <?php else: ?>
+    <p class="reviews-empty"><?= $v->t('reviews.empty') ?></p>
+    <?php endif; ?>
+    <p class="hero-note"><?= $v->t('reviews.moderated', ['url' => $v->url('review') . '#conditions']) ?></p>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head">
+      <h2><?= $v->t('home.pricing_title') ?></h2>
+    </div>
+    <?= $v->render('partials/price-table') ?>
+    <p class="more-link"><a href="<?= $v->url('pricing') ?>"><?= $v->t('home.pricing_link') ?></a></p>
+  </div>
+</section>
+
+<section id="faq" class="tinted">
   <div class="wrap">
     <div class="section-head">
       <h2><?= $v->t('home.faq_title') ?></h2>

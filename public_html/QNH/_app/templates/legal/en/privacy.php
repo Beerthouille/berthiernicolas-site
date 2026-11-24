@@ -1,4 +1,4 @@
-<?php /* Privacy policy — updated 23 Nov 2026: student accounts, audience measurement with consent. DRAFT to be approved by Nicolas. */ ?>
+<?php /* Privacy policy — updated 24 Nov 2026: reviews added (23 Nov: student accounts, audience measurement with consent). DRAFT to be approved by Nicolas. */ ?>
 <p class="notice">
       The data controller is <?= $v->e($v->config['company']) ?> (<?= $v->e($v->config['address']) ?>), represented by
       Nicolas Berthier. See the <a href="legal-notice">legal notice</a>.
@@ -12,6 +12,8 @@
       <li>When you pay: the amount, the date and the payment references sent by Stripe. Your card details are
       entered at Stripe and are never received or stored by this site.</li>
       <li>In your student area: your sessions, your purchased hours, your receipts and your messages with Nicolas.</li>
+      <li>If you leave a review: your first name, your school or course (optional), your rating, your text and your
+      email address. Only the first name, school, rating, text and month are shown; the email address never is.</li>
       <li>For security: a fingerprint of your IP address (not the address itself), kept for at most one hour to
       limit abuse and password guessing.</li>
       <li>Only if you accept (“Audience measurement” banner): the pages you visit, date and time, the site or ad you
@@ -22,6 +24,8 @@
     <ul>
       <li>To organise the sessions you book (confirm the slot, tell you about changes, follow your progress), to take
       and refund payments, to issue your receipts and give you access to your area: this is necessary for our contract.</li>
+      <li>To publish your review, check whether you had a session (“Verified student”) and tell you if it is not
+      published: with your agreement, given when you send it.</li>
       <li>To protect the site against abuse: Nicolas's legitimate interest.</li>
       <li>To measure the site's audience and the effectiveness of its ads (which links and campaigns bring students):
       only with your consent, which you can withdraw at any time.</li>
@@ -45,6 +49,7 @@
     <ul>
       <li>Account, sessions and messages: while your account is in use, then 3 years after your last session or sign-in, unless you ask for deletion earlier.</li>
       <li>Payments and receipts: 10 years, as required by accounting rules.</li>
+      <li>Reviews: while they are published; a review that is refused or removed is deleted at once.</li>
       <li>Audience measurement: at most 13 months, then deleted automatically.</li>
       <li>Sign-in codes: 15 minutes.</li>
     </ul>

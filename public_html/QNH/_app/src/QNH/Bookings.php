@@ -298,6 +298,16 @@ final class Bookings
         return false;
     }
 
+    /** Avis « élève vérifié » : cette adresse a eu au moins une séance ou un appel (confirmé, déjà commencé). */
+    public function hadSession(string $email, \DateTimeImmutable $now): bool
+    {
+        $at = $now->setTimezone($this->tz)->format('Y-m-d\TH:i');
+        foreach ($this->forEmail($email) as $b) {
+            if ($b['status'] === 'confirmed' && $b['start'] <= $at) return true;
+        }
+        return false;
+    }
+
     /** Annulation ou report possible par l'élève : réservation confirmée et au moins N heures avant (CGV). */
     public function changeable(array $b, \DateTimeImmutable $now): bool
     {

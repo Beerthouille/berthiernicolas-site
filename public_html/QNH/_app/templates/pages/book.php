@@ -156,7 +156,7 @@ $data = [
           </label>
           <label class="check">
             <input type="checkbox" name="terms" value="1"<?= $form['terms'] ? ' checked' : '' ?><?= isset($errors['terms']) ? ' aria-invalid="true"' : '' ?>>
-            <span><?= $v->t('book.terms', ['terms_url' => $v->url('terms')]) ?></span>
+            <span><?= $v->t('book.terms_session', ['terms_url' => $v->url('terms')]) ?></span>
           </label>
           <?= $err('terms') ?>
         </fieldset>
@@ -182,4 +182,5 @@ $data = [
   </div>
 </section>
 <script type="application/json" id="bookData"><?= json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<script src="<?= $v->asset('js/wheel.js') ?>" defer></script>
 <script src="<?= $v->asset('js/book.js') ?>" defer></script>
