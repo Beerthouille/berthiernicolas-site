@@ -32,38 +32,14 @@
     if (e.key === 'Escape' && menu && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
   });
 
-  // ---------- Home: « Je prépare » switch (question + text), subject list (switch + search), live question ----------
-  // Without JS: the ATPL question works with its « show the answer » link, and both subject lists stay visible.
+  // ---------- Home: « I'm preparing » switch (question + text), live question ----------
+  // Without JS: the ATPL question works with its « show the answer » link.
   function pressed(seg, key) {
     seg.querySelectorAll('.seg-btn').forEach(function (b) {
       var on = b.dataset.track === key;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     });
-  }
-  var subjectSeg = document.getElementById('subjectSwitch');
-  var search = document.getElementById('subjectSearch');
-  var subjectTrack = 'atpl';
-  function filterSubjects() {
-    var q = search ? search.value.trim().toLowerCase() : '', shown = 0;
-    document.querySelectorAll('.subject-group').forEach(function (g) {
-      var mine = g.dataset.track === subjectTrack;
-      g.hidden = !mine;
-      g.querySelectorAll('.subject').forEach(function (li) {
-        var hit = !q || li.dataset.search.indexOf(q) >= 0;
-        li.hidden = !hit;
-        if (mine && hit) shown++;
-      });
-    });
-    var none = document.getElementById('subjectsNone');
-    if (none) none.hidden = shown > 0;
-  }
-  function showSubjects(track) { subjectTrack = track; if (subjectSeg) pressed(subjectSeg, track); filterSubjects(); }
-  if (subjectSeg) {
-    document.getElementById('subjectsBar').hidden = false;
-    subjectSeg.addEventListener('click', function (e) { var b = e.target.closest('.seg-btn'); if (b) showSubjects(b.dataset.track); });
-    if (search) search.addEventListener('input', filterSubjects);
-    showSubjects('atpl');
   }
   var trackSeg = document.getElementById('trackSwitch');
   if (trackSeg) {
@@ -74,7 +50,6 @@
       var key = b.dataset.track;
       pressed(trackSeg, key);
       document.querySelectorAll('.track-text[data-track], .quiz[data-track]').forEach(function (el) { el.hidden = el.dataset.track !== key; });
-      if (key !== 'retake') showSubjects(key);   // a retake can be PPL or ATPL: the list stays as it is
     });
   }
   document.querySelectorAll('.quiz').forEach(function (quiz) {

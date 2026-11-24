@@ -127,35 +127,16 @@ $ld = [
       <h2><?= $v->t('home.subjects_title', ['ppl' => (string)count($subjects['ppl']), 'atpl' => (string)count($subjects['atpl'])]) ?></h2>
       <p class="lead"><?= $v->t('home.subjects_note') ?></p>
     </div>
-    <div class="subjects-bar" id="subjectsBar" hidden>
-      <div class="seg" id="subjectSwitch" role="group" aria-label="<?= $v->e(strip_tags($v->t('nav.subjects'))) ?>">
-        <?php foreach (['atpl', 'ppl'] as $i => $track): ?>
-        <button type="button" class="seg-btn<?= $i === 0 ? ' active' : '' ?>" data-track="<?= $track ?>" aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>"><?= $v->t("subjects.$track") ?></button>
-        <?php endforeach; ?>
-      </div>
-      <div class="subject-search">
-        <label for="subjectSearch"><?= $v->t('home.subjects_search') ?></label>
-        <input type="search" class="input" id="subjectSearch" placeholder="<?= $v->e(strip_tags($v->t('home.subjects_search_ph'))) ?>" autocomplete="off">
-      </div>
-    </div>
     <?php foreach (['atpl', 'ppl'] as $track): ?>
-    <div class="subject-group" data-track="<?= $track ?>">
-      <h3 class="subject-group-title"><?= $v->t("subjects.$track") ?></h3>
-      <ul class="subject-list">
+    <div class="chips-row">
+      <h3 class="chips-title"><?= $v->t("subjects.$track") ?></h3>
+      <ul class="chips">
         <?php foreach ($subjects[$track] as $s): ?>
-        <li class="subject" data-search="<?= $v->e(mb_strtolower($s['code'] . ' ' . $s['title'] . ' ' . $s['desc'])) ?>">
-          <span class="subject-code"><?= $v->e($s['code']) ?></span>
-          <div>
-            <h4><?= $v->e($s['title']) ?></h4>
-            <p><?= $v->e($s['desc']) ?></p>
-          </div>
-          <?php if ($average !== null && $track === 'atpl'): ?><span class="status status-ok"><?= $v->t('home.subjects_passed') ?></span><?php endif; ?>
-        </li>
+        <li><span class="chip-code"><?= $v->e($s['code']) ?></span> <?= $v->e($s['title']) ?></li>
         <?php endforeach; ?>
       </ul>
     </div>
     <?php endforeach; ?>
-    <p class="subjects-none" id="subjectsNone" hidden><?= $v->t('home.subjects_none') ?></p>
   </div>
 </section>
 
