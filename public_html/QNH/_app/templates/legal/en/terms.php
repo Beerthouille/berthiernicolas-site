@@ -8,7 +8,7 @@ $mail = $v->e($c['contact_email']);
     <p>
       <strong><?= $v->e($c['company']) ?></strong>, French sole proprietorship (micro-entreprise) of Nicolas Berthier<br>
       SIRET: <?= $v->e($c['siret'] ?? 'registration in progress') ?><br>
-      Address: <?= $v->e($c['address']) ?><br>
+      <?php if ($c['address']): ?>Address: <?= $v->e($c['address']) ?><br><?php endif; ?>
       Contact: <a href="mailto:<?= $mail ?>"><?= $mail ?></a><br>
       See also the <a href="legal-notice">legal notice</a>.
     </p>
@@ -132,7 +132,7 @@ $mail = $v->e($c['contact_email']);
     <h3 id="withdrawal-form">Model withdrawal form</h3>
     <p>(Fill in and send this form only if you wish to withdraw from the contract.)</p>
     <p class="model-form">
-      To <?= $v->e($c['company']) ?>, <?= $v->e($c['address']) ?>, <?= $mail ?>:<br>
+      To <?= $v->e(implode(', ', array_filter([$c['company'], $c['address']]))) ?>, <?= $mail ?>:<br>
       I hereby give notice that I withdraw from my contract for the following service: …<br>
       Ordered on: …<br>
       Name: …<br>

@@ -13,7 +13,7 @@ $mail = $v->e($c['contact_email']);
       The QNH Formation website (« the site »), part of berthiernicolas.fr, is published by:<br>
       <strong><?= $v->e($c['company']) ?></strong><br>
       SIRET: <?= $v->e($c['siret'] ?? 'registration in progress') ?><br>
-      Address: <?= $v->e($c['address']) ?><br>
+      <?php if ($c['address']): ?>Address: <?= $v->e($c['address']) ?><br><?php endif; ?>
       Contact: <a href="mailto:<?= $mail ?>"><?= $mail ?></a><br>
       Founder: Nicolas Berthier
     </p>

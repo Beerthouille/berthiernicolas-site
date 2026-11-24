@@ -13,7 +13,10 @@ return [
     'siret' => null,
     // Médiateur de la consommation (obligatoire en France, art. L612-1) : nom, adresse et site, en HTML. null : texte d'attente dans les CGV
     'mediator' => null,
-    'address' => '5 calle Coimbra, 09001 Burgos, Spain',
+    // Adresse publique de l'entreprise. null : non affichée (choix de Nicolas, 24 nov. 2026). En droit français, elle est
+    // obligatoire pour vendre en ligne (mentions légales, CGV, formulaire de rétractation) : à remettre, par exemple une
+    // adresse de domiciliation. Toutes les pages la reprennent d'ici.
+    'address' => null,
     // Heures affichées et réservées : heure de Paris (même heure qu'à Madrid / Burgos)
     'timezone' => 'Europe/Paris',
     // Expéditeur des e-mails (adresse du domaine qui envoie : à changer avec le futur domaine)

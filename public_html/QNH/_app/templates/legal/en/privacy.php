@@ -1,6 +1,6 @@
 <?php /* Privacy policy — updated 24 Nov 2026: reviews added (23 Nov: student accounts, audience measurement with consent). DRAFT to be approved by Nicolas. */ ?>
 <p class="notice">
-      The data controller is <?= $v->e($v->config['company']) ?> (<?= $v->e($v->config['address']) ?>), represented by
+      The data controller is <?= $v->e($v->config['company']) ?><?= $v->config['address'] ? ' (' . $v->e($v->config['address']) . ')' : '' ?>, represented by
       Nicolas Berthier. See the <a href="legal-notice">legal notice</a>.
     </p>
 
