@@ -5,6 +5,13 @@ declare(strict_types=1);
 return [
     'meta' => [
         'reviews_title' => 'Avis des élèves — QNH Formation',
+        // Descriptions par page (le site public est en anglais : ces textes ne servent qu'à garder les mêmes clés)
+        'reviews_desc' => "Avis d'élèves pilotes accompagnés en individuel par Nicolas pour la théorie ATPL et PPL, élèves vérifiés signalés, règles de publication.",
+        'book_desc' => "Choisis l'heure de ton appel gratuit de {min} minutes ou d'une séance de théorie ATPL ou PPL d'1 h ou 2 h en visio. Créneaux libres en direct, heure de Paris.",
+        'packs_desc' => "Packs de {packs} heures, ou le nombre d'heures de ton choix, de coaching théorique ATPL et PPL en individuel à tarif réduit, dès {lowest} de l'heure.",
+        'legal_desc' => "Mentions légales de QNH Formation : l'éditeur BERTHIER FLIGHT DIGITAL, le contact, l'hébergeur du site et la propriété intellectuelle.",
+        'terms_desc' => "Conditions de vente des séances et packs d'heures QNH Formation : prix, paiement en ligne, annulation gratuite jusqu'à {cancel} h avant, rétractation.",
+        'privacy_desc' => 'Données personnelles collectées par QNH Formation (réservations, comptes élèves, mesure d\'audience), pourquoi, combien de temps, et tes droits.',
         'home_title' => 'QNH Formation — Coaching théorique PPL et ATPL en visio',
         'home_desc' => "Séances individuelles de théorie PPL et ATPL en visio avec Nicolas, élève pilote ATPL. Appel découverte gratuit, {hourly} de l'heure, packs d'heures.",
         'pricing_title' => 'Tarifs — QNH Formation',
@@ -34,6 +41,9 @@ return [
         'sticky' => 'Réserver {min} min gratuites',
         'app' => 'Espace élève',
         'site' => 'Retour au site',
+        'packs' => "Packs d'heures",
+        'reviews' => 'Avis',
+        'top' => 'Haut de page',
     ],
     'home' => [
         'title' => "Ta théorie PPL et ATPL, expliquée par quelqu'un qui passe les mêmes examens que toi.",
@@ -80,6 +90,7 @@ return [
             "Si un vol m'est imposé sur ton créneau, je te préviens au plus vite et on reprogramme ensemble.",
         ],
         'about_role' => 'Fondateur de QNH Formation',
+        'ld_person' => "Élève pilote qui a réussi les {n} examens théoriques ATPL et qui est en formation en vol. Coache la théorie ATPL et PPL en individuel, en visio.",
         'about_photo_alt' => 'Nicolas dans le cockpit, casque sur les oreilles',
         'about_portrait_alt' => 'Portrait de Nicolas',
         'about_video' => 'Nicolas explique une notion en une minute',
@@ -545,6 +556,7 @@ return [
         'legal' => 'Mentions légales',
         'terms' => 'Conditions générales de vente',
         'privacy' => 'Politique de confidentialité',
+        'updated' => 'Dernière mise à jour :',
     ],
     'footer' => [
         'tag' => 'Coaching théorique PPL et ATPL, en visio, avec Nicolas.',

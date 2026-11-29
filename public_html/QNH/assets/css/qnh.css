@@ -712,7 +712,7 @@ section.cta-band-wrap{border-top:0;}
 /* ---------- Legal text ---------- */
 .legal-body{padding-top:0;}
 .prose{max-width:var(--measure);}
-.prose h3{font-size:var(--fs-md);margin:var(--s-7) 0 var(--s-3);}
+.prose h2,.prose h3{font-size:var(--fs-md);margin:var(--s-7) 0 var(--s-3);}
 .prose p + p{margin-top:var(--s-3);}
 .prose ul{color:var(--ink-2);padding-left:1.2em;}
 .prose a{color:var(--blue);}
@@ -1353,3 +1353,24 @@ section + section{border-top:0;}
 
 /* ---------- Opening date of paid sessions (until it has passed) ---------- */
 .opening-note{margin:var(--s-3) 0;padding:var(--s-3) var(--s-4);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;background:color-mix(in srgb,var(--accent) 7%,var(--surface));font-size:var(--fs-sm);color:var(--ink);max-width:60ch;}
+
+/* Show / hide password (site.js adds the button) */
+.pw-wrap{position:relative;}
+.pw-wrap .input{width:100%;padding-right:5.5rem;}
+.pw-toggle{position:absolute;top:50%;right:4px;transform:translateY(-50%);min-width:44px;min-height:36px;padding:0 var(--s-3);border:0;border-radius:var(--r-sm);
+  background:transparent;color:var(--blue);font:inherit;font-size:var(--fs-sm);font-weight:600;cursor:pointer;}
+.pw-toggle:hover{background:color-mix(in srgb,var(--blue) 10%,transparent);}
+.pw-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:1px;}
+
+/* Back to top (site.js shows it after one screen of scrolling) */
+.to-top{position:fixed;right:var(--gutter);bottom:var(--s-5);z-index:54;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;
+  border-radius:var(--r-pill);border:var(--bw) solid var(--line-strong);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);}
+.to-top[hidden]{display:none;}
+.to-top svg{width:20px;height:20px;}
+.to-top:hover{border-color:var(--blue);color:var(--blue);}
+.to-top:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+/* phone: above the bottom « book » bar or the student tab bar */
+@media (max-width:640px){ body:has(.sticky-cta) .to-top,body.app .to-top{bottom:calc(72px + env(safe-area-inset-bottom));} }
+
+/* Legal pages: date of the last change, under the title */
+.updated{font-size:var(--fs-sm);color:var(--ink-3);}

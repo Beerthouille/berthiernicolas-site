@@ -21,6 +21,9 @@ final class View
     public bool $introUsed = false;
     /** Adresse de la page affichée (retour après le choix du bandeau) */
     public string $here = '';
+    /** Page à ne pas indexer (avis encore vides…) : balise robots noindex, pas de lien canonique */
+    public bool $noindex = false;
+    public readonly string $assetBase;
 
     public function __construct(
         public readonly string $lang,
@@ -29,7 +32,9 @@ final class View
         public readonly array $config,
         public readonly Offer $offer,
         private readonly string $appDir,
+        ?string $assetBase = null,   // dossier des fichiers statiques (« /QNH ») quand les pages sont servies ailleurs (racine)
     ) {
+        $this->assetBase = $assetBase ?? $base;
         $this->strings = require "$appDir/lang/$lang.php";
         $packs = array_column($offer->packs(), 'hours');
         $last = array_pop($packs);
@@ -122,7 +127,7 @@ final class View
     {
         $file = dirname($this->appDir) . '/assets/' . $path;
         $v = is_file($file) ? '?v=' . filemtime($file) : '';
-        return $this->base . '/assets/' . $path . $v;
+        return $this->assetBase . '/assets/' . $path . $v;
     }
 
     public function subjects(): array

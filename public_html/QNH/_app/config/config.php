@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 return [
     'name' => 'QNH Formation',
-    // Adresse publique absolue (images de partage, liens canoniques)
-    'site_url' => 'https://berthiernicolas.fr/QNH',
+    // Adresse publique absolue des pages (liens canoniques, e-mails) : la racine du domaine depuis le 29 nov. 2026
+    'site_url' => 'https://berthiernicolas.fr',
+    // Dossier où vivent les fichiers (assets), l'admin et l'API (webhook Stripe) : /admin appartient au site principal
+    'app_url' => 'https://berthiernicolas.fr/QNH',
     // Adresse de contact affichée et adresse de réponse des e-mails aux élèves
     'contact_email' => 'contact@berthiernicolas.fr',
     // Identité légale (comme https://berthiernicolas.fr/mentions-legales). siret : null tant qu'il n'est pas attribué

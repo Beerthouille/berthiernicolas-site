@@ -2,9 +2,8 @@
 $c = $v->config;
 $mail = $v->e($c['contact_email']);
 ?>
-<p class="notice">Last updated: 24 November 2026.</p>
 
-    <h3>1. Seller</h3>
+    <h2>1. Seller</h2>
     <p>
       <strong><?= $v->e($c['company']) ?></strong>, French sole proprietorship (micro-entreprise) of Nicolas Berthier<br>
       SIRET: <?= $v->e($c['siret'] ?? 'registration in progress') ?><br>
@@ -13,7 +12,7 @@ $mail = $v->e($c['contact_email']);
       See also the <a href="legal-notice">legal notice</a>.
     </p>
 
-    <h3>2. Purpose</h3>
+    <h2>2. Purpose</h2>
     <p>
       These terms govern the sale, through the QNH Formation website, of private tutoring lessons covering ATPL and PPL
       theory, given remotely by video call by Nicolas Berthier (« the instructor ») on behalf of the seller, to
@@ -22,7 +21,7 @@ $mail = $v->e($c['contact_email']);
       Booking or buying means accepting these terms.
     </p>
 
-    <h3>3. Prices</h3>
+    <h2>3. Prices</h2>
     <p>The price is the same for every subject (ATPL or PPL):</p>
     <ul>
       <li><?= $v->offer->introMinutes() ?>-minute setup call: <strong>free</strong>, no commitment, once per student;</li>
@@ -38,7 +37,7 @@ $mail = $v->e($c['contact_email']);
       The price shown on the site when the order is placed applies.
     </p>
 
-    <h3>4. Ordering and booking</h3>
+    <h2>4. Ordering and booking</h2>
     <p>
       Booking or buying hours requires a student account (name, email address, postal address, password), created
       online after a first sign-in with a code sent by email.
@@ -52,7 +51,7 @@ $mail = $v->e($c['contact_email']);
       instructor contacts the student to agree on another slot or to give a full refund, at the student's choice.
     </p>
 
-    <h3>5. Payment</h3>
+    <h2>5. Payment</h2>
     <p>
       Payment is made online, by card, when ordering, through the secure payment provider Stripe. The seller never
       has access to card details. A payment receipt is available in the student area.
@@ -63,13 +62,13 @@ $mail = $v->e($c['contact_email']);
       “My pack hours” when booking: the session is deducted immediately.
     </p>
 
-    <h3>6. Sessions</h3>
+    <h2>6. Sessions</h2>
     <p>
       Sessions take place by video call at the booked time; the link is sent by email beforehand. The student needs a
       computer or tablet with a camera, a microphone and a stable connection.
     </p>
 
-    <h3>7. Cancelling and rescheduling</h3>
+    <h2>7. Cancelling and rescheduling</h2>
     <p>
       Any session can be cancelled or rescheduled free of charge up to <strong><?= $v->offer->cancelHours() ?> hours
       before the booked time</strong>, from the student area. A session paid by card is then refunded to that card; a
@@ -83,7 +82,7 @@ $mail = $v->e($c['contact_email']);
       instead ask for a full refund, as long as that credit has not been used.
     </p>
 
-    <h3 id="withdrawal">8. Right of withdrawal</h3>
+    <h2 id="withdrawal">8. Right of withdrawal</h2>
     <p>
       Under Article L221-18 of the French Consumer Code, the student has <strong>14 days from the order</strong> to
       withdraw, without giving a reason and at no cost other than those below. To withdraw, the student sends a clear
@@ -102,17 +101,17 @@ $mail = $v->e($c['contact_email']);
       to the service given.
     </p>
 
-    <h3>9. Liability</h3>
+    <h2>9. Liability</h2>
     <p>
       The instructor commits to giving lessons diligently and to the best of his knowledge; this is an obligation of
       means, not of result. Success in theory exams depends on many factors specific to each student and cannot be
       guaranteed.
     </p>
 
-    <h3>10. Personal data</h3>
+    <h2>10. Personal data</h2>
     <p>Personal data is processed as described in the <a href="privacy">privacy policy</a>.</p>
 
-    <h3>11. Complaints and mediation</h3>
+    <h2>11. Complaints and mediation</h2>
     <p>
       For any complaint, the student writes first to <a href="mailto:<?= $mail ?>"><?= $mail ?></a>.
     </p>
@@ -122,14 +121,14 @@ $mail = $v->e($c['contact_email']);
       <?php if ($c['mediator'] ?? null): ?><?= $c['mediator'] ?>.<?php else: ?>the mediator's name and contact details will be given here once the seller's registration is complete.<?php endif; ?>
     </p>
 
-    <h3>12. Applicable law and disputes</h3>
+    <h2>12. Applicable law and disputes</h2>
     <p>
       These terms are governed by French law. A student living in another country of the European Union keeps the
       protection given by the mandatory consumer law of that country. In the event of a dispute, the student may bring
       proceedings before the court of their place of residence or that of the seller.
     </p>
 
-    <h3 id="withdrawal-form">Model withdrawal form</h3>
+    <h2 id="withdrawal-form">Model withdrawal form</h2>
     <p>(Fill in and send this form only if you wish to withdraw from the contract.)</p>
     <p class="model-form">
       To <?= $v->e(implode(', ', array_filter([$c['company'], $c['address']]))) ?>, <?= $mail ?>:<br>

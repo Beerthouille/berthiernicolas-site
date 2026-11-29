@@ -4,7 +4,7 @@
       Nicolas Berthier. See the <a href="legal-notice">legal notice</a>.
     </p>
 
-    <h3>What data is collected</h3>
+    <h2>What data is collected</h2>
     <ul>
       <li>Your account: first name, last name, email address, postal address (shown on your receipts) and your
       password, stored only as an encrypted fingerprint (nobody can read it, not even Nicolas).</li>
@@ -20,7 +20,7 @@
       came from, your device and browser, and your IP address.</li>
     </ul>
 
-    <h3>Why this data is collected</h3>
+    <h2>Why this data is collected</h2>
     <ul>
       <li>To organise the sessions you book (confirm the slot, tell you about changes, follow your progress), to take
       and refund payments, to issue your receipts and give you access to your area: this is necessary for our contract.</li>
@@ -32,7 +32,7 @@
     </ul>
     <p>No data is sold or passed on. No third-party advertising tool (Google, Meta…) is installed on the site.</p>
 
-    <h3>Who has access to this data</h3>
+    <h2>Who has access to this data</h2>
     <p>
       Only Nicolas Berthier has access to all the data, through a management area protected by his personal account
       and a code sent by email. The following providers process it to run the site:
@@ -45,7 +45,7 @@
       <li><strong>Google Fonts</strong> (Google Ireland Ltd) — the site's fonts are loaded from Google's servers, which therefore receive your browser's IP address.</li>
     </ul>
 
-    <h3>Data retention</h3>
+    <h2>Data retention</h2>
     <ul>
       <li>Account, sessions and messages: while your account is in use, then 3 years after your last session or sign-in, unless you ask for deletion earlier.</li>
       <li>Payments and receipts: 10 years, as required by accounting rules.</li>
@@ -54,7 +54,7 @@
       <li>Sign-in codes: 15 minutes.</li>
     </ul>
 
-    <h3 id="cookies">Cookies</h3>
+    <h2 id="cookies">Cookies</h2>
     <ul>
       <li><code>qnh_eleve</code> — technical: keeps you signed in to your student area; removed when you close your browser.</li>
       <li><code>qnh_consent</code> — technical: remembers your choice about audience measurement, for 6 months.</li>
@@ -67,7 +67,7 @@
       in your browser and never sent.
     </p>
 
-    <h3>Your rights</h3>
+    <h2>Your rights</h2>
     <p>
       Under the General Data Protection Regulation (GDPR), you have the right to access, rectify, erase, restrict,
       port and object to the processing of your personal data, and to withdraw your consent at any time. You can edit
@@ -76,5 +76,5 @@
       You may also lodge a complaint with the CNIL (cnil.fr).
     </p>
 
-    <h3>Contact</h3>
+    <h2>Contact</h2>
     <p>For any question about your data, write to <a href="mailto:<?= $v->e($v->config['contact_email']) ?>"><?= $v->e($v->config['contact_email']) ?></a>.</p>

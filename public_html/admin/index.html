@@ -90,14 +90,14 @@
   <header>
     <div class="wrap">
       <a href="../" class="logo">NB<span>.</span></a>
-      <nav id="adminNav" hidden><a href="../" target="_blank" rel="noopener">Site ↗</a><a href="../dossier" target="_blank" rel="noopener">Dossier ↗</a><a href="../carnet" target="_blank" rel="noopener">Carnet ↗</a></nav>
+      <nav id="adminNav" hidden><a href="../" target="_blank" rel="noopener">Site ↗</a><a href="../QNH/admin" target="_blank" rel="noopener">Admin QNH ↗</a></nav>
     </div>
   </header>
 
   <main class="wrap">
     <div id="panelHead" hidden>
-      <p class="label">Progression de la formation</p>
-      <h1>Mettre à jour mes chiffres</h1>
+      <p class="label">Administration du site</p>
+      <h1>Mode du site</h1>
     </div>
 
     <!-- Connexion -->
@@ -125,65 +125,6 @@
         <p class="status" id="modeStatus" style="margin-top:.2rem"></p>
       </section>
 
-      <form id="progressForm">
-        <section class="card">
-          <div class="meta">
-            <span class="label" id="lastUpdate">Dernière mise à jour : –</span>
-            <span class="label" id="source"></span>
-          </div>
-          <h2>Examens théoriques ATPL</h2>
-          <div class="grid">
-            <div class="field"><label for="examsPassed">Réussis</label><input type="number" id="examsPassed" min="0" step="1" inputmode="numeric" required /></div>
-            <div class="field"><label for="examsTotal">Au total</label><input type="number" id="examsTotal" min="1" step="1" inputmode="numeric" required /></div>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Heures de vol</h2>
-          <div class="grid">
-            <div class="field"><label for="hoursDone">Effectuées</label><input type="number" id="hoursDone" min="0" step="0.1" inputmode="decimal" required /></div>
-            <div class="field"><label for="hoursTotal">Prévues</label><input type="number" id="hoursTotal" min="1" step="1" inputmode="numeric" required /></div>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Calendrier de formation</h2>
-          <div class="grid">
-            <div class="field"><label for="start">Début</label><input type="date" id="start" required /></div>
-            <div class="field"><label for="end">Fin prévue</label><input type="date" id="end" required /></div>
-          </div>
-          <p class="hint">La date de mise à jour affichée sur le site se met automatiquement au jour de l'enregistrement.</p>
-        </section>
-
-        <button class="btn" type="submit" id="saveBtn">Enregistrer</button>
-        <p class="status" id="saveStatus"></p>
-      </form>
-
-      <!-- Carnet de bord (page carnet.html, nœud Firebase /logbook/entries) -->
-      <h2 class="section-title">Carnet de bord</h2>
-      <form id="entryForm">
-        <section class="card">
-          <h2>Nouvelle entrée</h2>
-          <div class="field"><label for="eDate">Date</label><input type="date" id="eDate" required /></div>
-          <div class="field"><label for="eTitleFr"><span class="lang-tag">FR</span>Titre</label><input type="text" id="eTitleFr" placeholder="Ex : Premier vol solo" required /></div>
-          <div class="field"><label for="eTextFr"><span class="lang-tag">FR</span>Texte</label><textarea id="eTextFr"></textarea></div>
-          <div class="field"><label for="eTitleEn"><span class="lang-tag">EN</span>Titre</label><input type="text" id="eTitleEn" placeholder="E.g.: First solo flight" /></div>
-          <div class="field"><label for="eTextEn"><span class="lang-tag">EN</span>Texte</label><textarea id="eTextEn"></textarea></div>
-          <div class="field"><label for="eTitleEs"><span class="lang-tag">ES</span>Titre</label><input type="text" id="eTitleEs" placeholder="Ej.: Primer vuelo solo" /></div>
-          <div class="field"><label for="eTextEs"><span class="lang-tag">ES</span>Texte</label><textarea id="eTextEs"></textarea></div>
-          <p class="hint">Anglais et espagnol facultatifs : sans traduction, la page affiche la version française.</p>
-          <div class="field"><label for="ePhoto">Photo (facultative, redimensionnée automatiquement)</label><input type="file" id="ePhoto" accept="image/*" /></div>
-          <img class="preview" id="ePreview" alt="" hidden />
-          <button class="btn" type="submit" id="publishBtn">Publier l'entrée</button>
-          <p class="status" id="publishStatus"></p>
-        </section>
-      </form>
-
-      <section class="card">
-        <h2>Entrées publiées</h2>
-        <div id="entryList"><p class="hint">Chargement…</p></div>
-      </section>
-
       <button class="btn ghost" type="button" id="logoutBtn">Se déconnecter</button>
     </div>
   </main>
@@ -193,10 +134,6 @@
     firebase.initializeApp(NB.FIREBASE);
     const auth = firebase.auth();
     const $ = (id) => document.getElementById(id);
-    const FIELDS = ['examsPassed', 'examsTotal', 'hoursDone', 'hoursTotal', 'start', 'end'];
-
-    const frDate = (iso) => { const d = NB.toDate(iso); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); };
-    const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     const setStatus = (el, text, kind) => { el.textContent = text; el.className = 'status' + (kind ? ' ' + kind : ''); };
 
     // ----- Connexion -----
@@ -221,8 +158,8 @@
       $('panelView').hidden = !user;
       $('panelHead').hidden = !user;
       $('adminNav').hidden = !user;
-      document.title = user ? 'Admin · Progression' : 'Connexion';
-      if (user) { loadMode(); await fillForm(); await loadEntries(); }
+      document.title = user ? 'Admin · Mode du site' : 'Connexion';
+      if (user) loadMode();
     });
 
     // ----- Mode du site : en construction ON / OFF -----
@@ -292,143 +229,6 @@
       }
     });
 
-    // ----- Lecture des chiffres actuels -----
-    async function fillForm() {
-      let stored = null;
-      try {
-        const res = await fetch(NB.FIREBASE.databaseURL + NB.PATH, { cache: 'no-store' });
-        if (res.ok) stored = await res.json();
-      } catch (e) { /* hors ligne : on affiche les valeurs de secours */ }
-      const p = { ...NB.DEFAULTS, ...(stored || {}) };
-      FIELDS.forEach(k => { $(k).value = p[k]; });
-      $('lastUpdate').textContent = 'Dernière mise à jour : ' + frDate(p.updated);
-      $('source').textContent = stored ? 'Source : Firebase' : 'Valeurs par défaut (rien encore enregistré)';
-    }
-
-    // ----- Enregistrement -----
-    $('progressForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const status = $('saveStatus');
-      const data = {
-        examsPassed: Math.round(Number($('examsPassed').value)),
-        examsTotal: Math.round(Number($('examsTotal').value)),
-        hoursDone: Math.round(Number($('hoursDone').value) * 10) / 10,
-        hoursTotal: Math.round(Number($('hoursTotal').value)),
-        start: $('start').value,
-        end: $('end').value,
-        updated: todayIso()
-      };
-
-      if (data.examsPassed > data.examsTotal) return setStatus(status, 'Les examens réussis ne peuvent pas dépasser le total.', 'err');
-      if (data.hoursDone > data.hoursTotal) return setStatus(status, 'Les heures effectuées ne peuvent pas dépasser les heures prévues.', 'err');
-      if (!data.start || !data.end || data.end <= data.start) return setStatus(status, 'La fin de formation doit être après le début.', 'err');
-
-      $('saveBtn').disabled = true;
-      setStatus(status, 'Enregistrement…');
-      try {
-        const token = await auth.currentUser.getIdToken();
-        const res = await fetch(`${NB.FIREBASE.databaseURL}${NB.PATH}?auth=${token}`, {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
-        });
-        if (res.status === 401 || res.status === 403) throw new Error('rules');
-        if (!res.ok) throw new Error('http ' + res.status);
-        $('lastUpdate').textContent = 'Dernière mise à jour : ' + frDate(data.updated);
-        $('source').textContent = 'Source : Firebase';
-        setStatus(status, 'Enregistré. Le site et le dossier affichent les nouveaux chiffres.', 'ok');
-      } catch (err) {
-        setStatus(status, err.message === 'rules'
-          ? 'Refusé par Firebase : vérifie les règles du nœud /portfolio (voir brouillons/firebase-regles-portfolio.txt).'
-          : "L'enregistrement a échoué. Vérifie ta connexion et réessaie.", 'err');
-      } finally {
-        $('saveBtn').disabled = false;
-      }
-    });
-
-    // ===================== CARNET DE BORD =====================
-    const LOGBOOK = NB.FIREBASE.databaseURL + '/logbook/entries';
-    $('eDate').value = todayIso();
-
-    // Photo redimensionnée dans le navigateur (1280 px max, JPEG) avant l'envoi
-    let pendingPhoto = null;
-    $('ePhoto').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      pendingPhoto = null; $('ePreview').hidden = true;
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => {
-        const MAX = 1280, ratio = Math.min(1, MAX / Math.max(img.width, img.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * ratio); canvas.height = Math.round(img.height * ratio);
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        pendingPhoto = canvas.toDataURL('image/jpeg', 0.8);
-        $('ePreview').src = pendingPhoto; $('ePreview').hidden = false;
-        URL.revokeObjectURL(img.src);
-      };
-      img.src = URL.createObjectURL(file);
-    });
-
-    async function authed(path, options) {
-      const token = await auth.currentUser.getIdToken();
-      const res = await fetch(`${path}.json?auth=${token}`, options);
-      if (res.status === 401 || res.status === 403) throw new Error('rules');
-      if (!res.ok) throw new Error('http ' + res.status);
-      return res.json();
-    }
-
-    $('entryForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const status = $('publishStatus');
-      const entry = {
-        date: $('eDate').value,
-        title_fr: $('eTitleFr').value.trim(), text_fr: $('eTextFr').value.trim(),
-        title_en: $('eTitleEn').value.trim(), text_en: $('eTextEn').value.trim(),
-        title_es: $('eTitleEs').value.trim(), text_es: $('eTextEs').value.trim(),
-        photo: pendingPhoto
-      };
-      if (!entry.date || !entry.title_fr) return setStatus(status, 'La date et le titre en français sont obligatoires.', 'err');
-      $('publishBtn').disabled = true;
-      setStatus(status, 'Publication…');
-      try {
-        await authed(LOGBOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
-        $('entryForm').reset(); $('eDate').value = todayIso();
-        pendingPhoto = null; $('ePreview').hidden = true;
-        setStatus(status, 'Entrée publiée.', 'ok');
-        loadEntries();
-      } catch (err) {
-        setStatus(status, err.message === 'rules'
-          ? 'Refusé par Firebase : vérifie la règle d\'écriture de /logbook/entries.'
-          : 'La publication a échoué. Vérifie ta connexion et réessaie.', 'err');
-      } finally {
-        $('publishBtn').disabled = false;
-      }
-    });
-
-    async function loadEntries() {
-      const list = $('entryList');
-      try {
-        const data = await authed(LOGBOOK, { cache: 'no-store' });
-        const rows = data && typeof data === 'object' ? Object.entries(data).filter(([, v]) => v && v.date).sort((a, b) => b[1].date.localeCompare(a[1].date)) : [];
-        list.replaceChildren();
-        if (!rows.length) { list.innerHTML = '<p class="hint">Aucune entrée pour le moment.</p>'; return; }
-        rows.forEach(([id, v]) => {
-          const row = document.createElement('div'); row.className = 'entry-row';
-          const info = document.createElement('div');
-          const when = document.createElement('span'); when.className = 'label'; when.textContent = frDate(v.date) + (v.photo ? ' · photo' : '');
-          const title = document.createElement('strong'); title.textContent = v.title_fr || '(sans titre)';
-          info.append(when, title);
-          const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Supprimer';
-          del.addEventListener('click', async () => {
-            if (!confirm(`Supprimer « ${v.title_fr || 'cette entrée'} » ?`)) return;
-            try { await authed(`${LOGBOOK}/${id}`, { method: 'DELETE' }); loadEntries(); }
-            catch (err) { alert('Suppression refusée par Firebase.'); }
-          });
-          row.append(info, del);
-          list.append(row);
-        });
-      } catch (err) {
-        list.innerHTML = '<p class="hint">Impossible de charger les entrées.</p>';
-      }
-    }
   </script>
 </body>
 </html>

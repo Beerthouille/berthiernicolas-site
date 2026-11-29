@@ -19,11 +19,16 @@ $site = rtrim($v->config['site_url'], '/');
 $offers = [['@type' => 'Offer', 'name' => strip_tags($v->t('offer.intro_name')), 'price' => 0, 'priceCurrency' => 'EUR']];
 foreach ($o->durations() as $h) $offers[] = ['@type' => 'Offer', 'name' => strip_tags($v->t('pricing.row_lesson' . $h)), 'price' => $o->hourly() * $h, 'priceCurrency' => 'EUR'];
 foreach ($o->packs() as $p) $offers[] = ['@type' => 'Offer', 'name' => strip_tags($v->t('pricing.row_pack', ['hours' => $p['hours']])), 'price' => $p['price'], 'priceCurrency' => 'EUR'];
+$files = rtrim($v->config['app_url'] ?? $site, '/');   // assets live under /QNH
 $ld = [
     '@context' => 'https://schema.org',
     '@graph' => [
-        ['@type' => 'Person', '@id' => "$site/#nicolas", 'name' => 'Nicolas Berthier', 'jobTitle' => strip_tags($v->t('home.about_role')), 'url' => $site . '/'],
-        ['@type' => 'Service', 'name' => $v->config['name'], 'serviceType' => strip_tags($v->t('meta.home_title')), 'provider' => ['@id' => "$site/#nicolas"],
+        ['@type' => 'Person', '@id' => "$site/#nicolas", 'name' => 'Nicolas Berthier', 'jobTitle' => strip_tags($v->t('home.about_role')), 'url' => $site . '/',
+            'description' => strip_tags($v->t('home.ld_person', ['n' => (string)$passed])), 'worksFor' => ['@id' => "$site/#qnh"],
+            'knowsAbout' => ['ATPL theory', 'PPL theory', ...array_column($subjects['atpl'], 'title')]],
+        ['@type' => 'EducationalOrganization', '@id' => "$site/#qnh", 'name' => $v->config['name'], 'url' => $site . '/', 'logo' => "$files/assets/img/favicon.png",
+            'email' => $v->config['contact_email'], 'founder' => ['@id' => "$site/#nicolas"]],
+        ['@type' => 'Service', 'name' => $v->config['name'], 'serviceType' => 'ATPL and PPL theory coaching', 'url' => $site . '/', 'provider' => ['@id' => "$site/#qnh"],
             'areaServed' => 'Online', 'availableLanguage' => ['fr', 'en'], 'offers' => $offers],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => strip_tags($f[0]), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => strip_tags($f[1])]], $faq)],
     ],

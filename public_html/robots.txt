@@ -1,4 +1,9 @@
 User-agent: *
 Disallow: /admin/
+# QNH Formation : administration, API (webhook Stripe, créneaux) et espace élève
+Disallow: /QNH/admin
+Disallow: /QNH/api/
+Disallow: /api/
+Disallow: /account
 
 Sitemap: https://berthiernicolas.fr/sitemap.xml

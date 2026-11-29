@@ -37,6 +37,8 @@ final class App
     private readonly Tracker $tracker;
     /** @var \Closure(): \DateTimeImmutable */
     private readonly \Closure $clock;
+    /** Dossier d'index.php dans l'URL de la requête en cours (« /QNH » en ligne) : les fichiers de assets/ y sont */
+    private string $dir = '';
 
     public function __construct(
         private readonly array $config,
@@ -83,14 +85,27 @@ final class App
     /** @return array{0: int, 1: array<string,string>, 2: string} */
     public function respond(Request $r): array
     {
-        $base = rtrim(str_replace('\\', '/', dirname($r->scriptName)), '/');
-        $path = rawurldecode((string)parse_url($r->uri, PHP_URL_PATH));
-        if ($base !== '' && str_starts_with($path, $base)) $path = substr($path, strlen($base));
+        // $dir : dossier d'index.php (« /QNH » en ligne : assets, admin, API). $home : adresse publique des pages,
+        // tirée de site_url (« » : à la racine de berthiernicolas.fr depuis le 29 nov. 2026).
+        $dir = rtrim(str_replace('\\', '/', dirname($r->scriptName)), '/');
+        $home = rtrim((string)parse_url($this->config['site_url'], PHP_URL_PATH), '/');
+        $this->dir = $dir;
+        $raw = (string)parse_url($r->uri, PHP_URL_PATH);
+        $inDir = $dir !== '' && ($raw === $dir || str_starts_with($raw, "$dir/"));
+        if ($inDir) $raw = substr($raw, strlen($dir));
+        $path = rawurldecode($raw);
+        $base = $inDir ? $dir : $home;   // liens et cookies suivent l'adresse d'arrivée (admin : /QNH)
+        $q = $r->query ? '?' . http_build_query($r->query) : '';
 
         $route = Routes::resolve($path, $r->query);
+        // Ancienne adresse /QNH/x d'une page publique : 301 vers la racine. Admin et API (webhook Stripe) restent sous /QNH.
+        if ($inDir && $dir !== $home && !isset(Routes::SPECIAL[$route['page'] ?? ''])) {
+            $to = isset($route['redirect']) ? Routes::path($route['redirect'][0]) : ltrim($raw, '/');   // ltrim : jamais « //autre-site »
+            return [301, self::securityHeaders() + ['Location' => "$home/$to$q"], ''];
+        }
         if (isset($route['redirect'])) {
             [$page, $lang] = $route['redirect'];
-            return [301, self::securityHeaders() + ['Location' => "$base/" . Routes::path($page) . ($r->query ? '?' . http_build_query($r->query) : '')], ''];
+            return [301, self::securityHeaders() + ['Location' => "$base/" . Routes::path($page) . $q], ''];
         }
         [$page, $lang] = [$route['page'], $route['lang']];
         $view = $this->view($lang, $page, $base);
@@ -271,6 +286,7 @@ final class App
         $student = $this->student($base, $r);
         $data = ['reviews' => $this->shownReviews(), 'errors' => [], 'sent' => ($r->query['done'] ?? '') === 'sent',
             'form' => ['first' => $student['first'] ?? '', 'school' => '', 'rating' => 0, 'text' => '', 'email' => $student['email'] ?? '']];
+        $view->noindex = $data['reviews'] === [];   // empty page: kept out of Google until a review is published
         if ($r->method !== 'POST') return $this->page($view, $data);
         $now = ($this->clock)();
         [$f, $errors] = Reviews::check($r->post);
@@ -408,7 +424,7 @@ final class App
 
     private function view(string $lang, string $page, string $base): View
     {
-        return new View($lang, $page, $base, $this->config, new Offer($this->offer), $this->appDir);
+        return new View($lang, $page, $base, $this->config, new Offer($this->offer), $this->appDir, $this->dir);
     }
 
     private function page(View $view, array $data = [], int $status = 200, array $headers = [], ?string $template = null): array

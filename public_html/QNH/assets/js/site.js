@@ -154,4 +154,38 @@
   // ---------- Print button (receipts) ----------
   document.addEventListener('click', function (e) { if (e.target.closest('[data-print]')) window.print(); });
 
+  // ---------- Back to top: shown once the visitor is more than a screen down (the link scrolls like section links) ----------
+  var toTop = document.getElementById('toTop');
+  if (toTop) {
+    var showTop = function () { toTop.hidden = window.scrollY < window.innerHeight; };
+    window.addEventListener('scroll', showTop, { passive: true });
+    showTop();
+  }
+
+  // ---------- Show / hide password (every password field, public site and admin) ----------
+  var fr = html.lang === 'fr';
+  document.querySelectorAll('input[type="password"]').forEach(function (input) {
+    var wrap = document.createElement('div'), btn = document.createElement('button');
+    wrap.className = 'pw-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    btn.type = 'button';
+    btn.className = 'pw-toggle';
+    btn.setAttribute('aria-controls', input.id);
+    // Visible word + hidden end: the button is read « Show password » / « Hide password »
+    var label = function (show) { btn.innerHTML = fr ? (show ? 'Afficher' : 'Masquer') + '<span class="sr-only"> le mot de passe</span>' : (show ? 'Show' : 'Hide') + '<span class="sr-only"> password</span>'; };
+    label(true);
+    btn.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      label(!show);
+      input.focus();
+    });
+    wrap.appendChild(btn);
+  });
+  // A shown password never leaves as plain text in the browser's form memory
+  document.addEventListener('submit', function (e) {
+    e.target.querySelectorAll('.pw-wrap input[type="text"]').forEach(function (i) { i.type = 'password'; });
+  }, true);
+
 })();

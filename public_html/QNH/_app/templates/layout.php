@@ -3,9 +3,12 @@
 $titles = ['home' => 'home_title', 'pricing' => 'pricing_title', 'book' => 'book_title', 'book_done' => 'book_title', 'packs' => 'packs_title', 'pack_done' => 'packs_title', 'account' => 'account_title', 'account_move' => 'account_title', 'account_receipt' => 'account_title', 'account_flight' => 'account_title', 'account_profile' => 'account_title', 'legal' => 'legal_title',
     'terms' => 'terms_title', 'privacy' => 'privacy_title', 'notfound' => 'notfound_title', 'review' => 'reviews_title'];
 $title = strip_tags($v->t('meta.' . $titles[$v->page]));
-$desc = strip_tags($v->t($v->page === 'pricing' ? 'meta.pricing_desc' : 'meta.home_desc'));
-$indexed = $v->page !== 'notfound';
-$og = rtrim($v->config['site_url'], '/') . '/assets/img/og-image.jpg';
+$descKey = 'meta.' . str_replace('_title', '_desc', $titles[$v->page]);   // one description per page; private pages: the home one
+$desc = strip_tags($v->t($v->t($descKey) === $descKey ? 'meta.home_desc' : $descKey));
+// Not in Google: 404, student area, booking and pack confirmations, pages marked by the app (reviews while empty)
+$indexed = !$v->noindex && !in_array($v->page, ['notfound', 'book_done', 'pack_done'], true) && !str_starts_with($v->page, 'account');
+$ldFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP;
+$og = rtrim($v->config['app_url'] ?? $v->config['site_url'], '/') . '/assets/img/og-image.jpg';
 ?><!DOCTYPE html>
 <html lang="<?= $v->lang ?>">
 <head>
@@ -37,6 +40,12 @@ $og = rtrim($v->config['site_url'], '/') . '/assets/img/og-image.jpg';
 <link rel="stylesheet" href="<?= $v->asset('css/qnh.css') ?>">
 <script src="<?= $v->asset('js/lenis.min.js') ?>" defer></script>
 <script src="<?= $v->asset('js/site.js') ?>" defer></script>
+<?php if ($indexed && $v->page !== 'home'): // breadcrumb for Google only (flat site: no visible bar) ?>
+<script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
+    ['@type' => 'ListItem', 'position' => 1, 'name' => $v->config['name'], 'item' => $v->absolute('home')],
+    ['@type' => 'ListItem', 'position' => 2, 'name' => explode(' | ', $title)[0], 'item' => $v->absolute($v->page)],
+]], $ldFlags) ?></script>
+<?php endif; ?>
 </head>
 <body data-page="<?= $v->page ?>"<?= str_starts_with($v->page, 'account') ? ' class="app"' : '' ?>>
 <a class="skip" href="#main"><?= $v->t('nav.skip') ?></a>
@@ -45,6 +54,7 @@ $og = rtrim($v->config['site_url'], '/') . '/assets/img/og-image.jpg';
 <?= $content ?>
 </main>
 <?= $v->render('partials/footer') ?>
+<a href="#main" class="to-top" id="toTop" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="sr-only"><?= $v->t('nav.top') ?></span></a>
 <?php if ($v->consent === null): ?><?= $v->render('partials/consent') ?><?php endif; ?>
 </body>
 </html>

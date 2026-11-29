@@ -1,28 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>https://berthiernicolas.fr/</loc>
-    <lastmod>2026-10-27</lastmod>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://berthiernicolas.fr/?lang=fr" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://berthiernicolas.fr/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://berthiernicolas.fr/?lang=es" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://berthiernicolas.fr/" />
-  </url>
-  <url>
-    <loc>https://berthiernicolas.fr/dossier</loc>
-    <lastmod>2026-10-27</lastmod>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://berthiernicolas.fr/dossier?lang=fr" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://berthiernicolas.fr/dossier?lang=en" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://berthiernicolas.fr/dossier?lang=es" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://berthiernicolas.fr/dossier" />
-  </url>
-  <url>
-    <loc>https://berthiernicolas.fr/carnet</loc>
-    <lastmod>2026-10-25</lastmod>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://berthiernicolas.fr/carnet?lang=fr" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://berthiernicolas.fr/carnet?lang=en" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://berthiernicolas.fr/carnet?lang=es" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://berthiernicolas.fr/carnet" />
-  </url>
+<!-- Pages publiques de QNH Formation (racine du site depuis le lancement), Navlog Maker et SOP Trainer.
+     /reviews est absente tant qu'aucun avis n'est publié (page en noindex) : l'ajouter au premier avis publié. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://berthiernicolas.fr/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://berthiernicolas.fr/pricing</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://berthiernicolas.fr/packs</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://berthiernicolas.fr/book</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://berthiernicolas.fr/legal-notice</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://berthiernicolas.fr/terms</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://berthiernicolas.fr/privacy</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://berthiernicolas.fr/navlog/</loc></url>
+  <url><loc>https://berthiernicolas.fr/sop/</loc></url>
 </urlset>
