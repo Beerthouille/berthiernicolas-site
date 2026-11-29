@@ -1374,3 +1374,16 @@ section + section{border-top:0;}
 
 /* Legal pages: date of the last change, under the title */
 .updated{font-size:var(--fs-sm);color:var(--ink-3);}
+
+/* Hero: Nicolas flying (the first thing seen), the exam question card overlapping its lower edge */
+.hero-grid{grid-template-areas:"copy photo" "copy quiz";row-gap:0;}
+.hero-copy{grid-area:copy;}
+.hero-photo{grid-area:photo;margin:0;}
+.hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 40%;border-radius:var(--r-lg);box-shadow:var(--shadow);}
+.hero-quiz{grid-area:quiz;position:relative;margin:calc(-1 * var(--s-8)) var(--s-5) 0;}
+/* one column: the photo as a band above the title, so the face shows on landing */
+@media (max-width:820px){
+  .hero-grid{grid-template-columns:1fr;grid-template-areas:"photo" "copy" "quiz";row-gap:var(--s-6);}
+  .hero-photo img{aspect-ratio:16/9;}
+  .hero-quiz{margin:0;}
+}

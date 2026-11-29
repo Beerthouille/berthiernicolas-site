@@ -45,7 +45,6 @@ $mail = $v->config['contact_email'];
             </form>
           </li>
           <?php endif; ?>
-          <li><a href="https://berthiernicolas.fr/navlog/"><?= $v->t('footer.tools') ?>: <?= $v->t('footer.navlog') ?></a></li>
         </ul>
       </div>
     </div>

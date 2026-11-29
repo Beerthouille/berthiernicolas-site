@@ -63,6 +63,9 @@ $ld = [
       <?php endif; ?>
     </div>
 
+    <figure class="hero-photo">
+      <img src="<?= $v->asset('img/flying.jpg') ?>" alt="<?= $v->e(strip_tags($v->t('home.hero_photo_alt'))) ?>" width="1200" height="900" fetchpriority="high" decoding="async">
+    </figure>
     <div class="hero-quiz">
       <?php foreach ($questions as $key => $q): $t = $q[$v->lang]; ?>
       <form class="quiz panel" data-track="<?= $key ?>" data-answer="<?= (int)$q['answer'] ?>"<?= $key === $firstTrack ? '' : ' hidden' ?> aria-labelledby="quiz-<?= $key ?>">

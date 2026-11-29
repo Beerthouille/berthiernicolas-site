@@ -65,7 +65,8 @@ return [
         'quiz_wrong' => 'Pas tout à fait : la bonne réponse est {letter}.',
         'quiz_why' => "L'explication de Nicolas",
         'quiz_show' => "Voir la réponse et l'explication",
-        'quiz_more' => 'Tu veux comprendre les autres matières comme ça ? {min} minutes, gratuit.',
+        'quiz_more' => "Tu veux qu'on t'explique comme ça les matières qui te bloquent ? On commence par un appel gratuit de {min} minutes : on regarde où tu en es, ce qui coince, et si je peux vraiment t'aider.",
+        'hero_photo_alt' => "Nicolas aux commandes d'un Tecnam P2008 pendant un vol d'entraînement au-dessus de Burgos",
         'results_title' => 'Mes examens théoriques ATPL',
         'results_lead' => 'Toutes les matières théoriques ATPL réussies : les mêmes examens que toi.',
         'results_passed' => 'examens théoriques ATPL réussis',
@@ -569,8 +570,6 @@ return [
         'contact' => 'Contact',
         'reply' => 'Réponse sous {n} h',
         'whatsapp' => 'WhatsApp',
-        'tools' => 'Outil gratuit',
-        'navlog' => 'Navlog Maker',
     ],
     'subjects' => [
         'ppl' => 'PPL',

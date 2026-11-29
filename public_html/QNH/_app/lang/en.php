@@ -65,7 +65,8 @@ return [
         'quiz_wrong' => 'Not quite: the right answer is {letter}.',
         'quiz_why' => "Nicolas's explanation",
         'quiz_show' => 'Show the answer and explanation',
-        'quiz_more' => 'Want to understand the other subjects like this? {min} minutes, free.',
+        'quiz_more' => 'Want your hardest subjects explained like this? It starts with a free {min}-minute call: we look at where you are, what is blocking you, and whether I am the right help for you.',
+        'hero_photo_alt' => 'Nicolas at the controls of a Tecnam P2008 during a training flight over Burgos',
         'results_title' => 'My ATPL theory exams',
         'results_lead' => 'Every ATPL theory subject passed: the same exams you are preparing.',
         'results_passed' => 'ATPL theory exams passed',
@@ -568,8 +569,6 @@ return [
         'contact' => 'Contact',
         'reply' => 'Reply within {n} h',
         'whatsapp' => 'WhatsApp',
-        'tools' => 'Free tool',
-        'navlog' => 'Navlog Maker',
     ],
     'subjects' => [
         'ppl' => 'PPL',
