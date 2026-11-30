@@ -64,7 +64,8 @@ final class Mailer
         $e = fn(string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         // Liens dans une phrase : cliquables, sans avaler la ponctuation finale
         $links = fn(string $s) => preg_replace('~https?://[^\s<]*[^\s<.,;:!?)]~', '<a href="$0" style="color:' . self::LINK . ';">$0</a>', $s);
-        $p = fn(string $html, string $style = '') => '<p style="margin:0 0 18px;' . $style . '">' . $html . '</p>';
+        // Couleur et police sur chaque <p> : certains webmails imposent p { color:#000 } et ignorent l'héritage de la cellule
+        $p = fn(string $html, string $style = '') => '<p style="margin:0 0 18px;font-family:' . self::BODY . ';font-size:16px;line-height:1.6;color:' . self::INK . ';' . $style . '">' . $html . '</p>';
         $button = fn(string $label, string $url) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;"><tr>'
             . '<td bgcolor="' . self::GREEN . '" style="background:' . self::GREEN . ';">'
             . '<a href="' . $e($url) . '" style="display:inline-block;padding:14px 24px;font-family:' . self::BODY . ';font-size:16px;font-weight:bold;color:' . self::GROUND . ';text-decoration:none;">'

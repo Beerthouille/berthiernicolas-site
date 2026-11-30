@@ -140,29 +140,39 @@
     }).join('') + '</div>' : '';
   }
 
-  function load() {
+  // quiet: a background refresh (slots booked by someone else disappear) — keeps the month shown, no loading text
+  function load(quiet) {
     var c = checked();
     if (!c) { picker.hidden = true; nextEl.hidden = true; return; }
     picker.hidden = false;
     var my = ++request;
-    msg.textContent = T.loading;
-    grid.setAttribute('aria-busy', 'true');
-    fetch(D.api + '?type=' + c.dataset.type + '&hours=' + c.dataset.hours, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+    if (!quiet) { msg.textContent = T.loading; grid.setAttribute('aria-busy', 'true'); }
+    fetch(D.api + '?type=' + c.dataset.type + '&hours=' + c.dataset.hours, { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (res) {
         if (my !== request) return;
+        // Nothing changed: leave the calendar and the wheel alone (no lost focus mid-choice)
+        if (quiet && JSON.stringify(res.slots || {}) === JSON.stringify(slots)) return;
         slots = res.slots || {};
         lastDay = Object.keys(slots).sort().pop() || '';
+        var had = !!fTime.value;
         if (!slots[fDate.value] || slots[fDate.value].indexOf(fTime.value) < 0) { fTime.value = ''; }
         if (!slots[fDate.value]) { fDate.value = ''; }
-        var first = fDate.value || Object.keys(slots).sort()[0];
-        view = first ? parse(first) : new Date();
-        view.setDate(1);
+        if (quiet && had && !fTime.value) { formMsg.textContent = T.taken; formMsg.hidden = false; }
+        if (!quiet || !view) {
+          var first = fDate.value || Object.keys(slots).sort()[0];
+          view = first ? parse(first) : new Date();
+          view.setDate(1);
+        }
         renderCalendar(); renderTimes(); renderNext(); summary();
       })
-      .catch(function () { if (my === request) { msg.textContent = T.error; grid.innerHTML = ''; } })
+      .catch(function () { if (my === request && !quiet) { msg.textContent = T.error; grid.innerHTML = ''; } })
       .then(function () { grid.removeAttribute('aria-busy'); });
   }
+
+  // Keep the free slots live while the page stays open: every 30 s when visible, and as soon as the tab is shown again
+  setInterval(function () { if (!document.hidden && !submitBtn.classList.contains('is-loading')) load(true); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(true); });
 
   // On a phone, bring the step that just opened into view
   function reveal(id) { if (phone.matches) { var el = $(id); if (el && !el.hidden) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }

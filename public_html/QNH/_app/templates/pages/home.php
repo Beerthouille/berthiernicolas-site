@@ -95,22 +95,7 @@ $ld = [
   </div>
 </section>
 
-<?php if ($average !== null): ?>
-<section id="proof" class="proof-band">
-  <div class="wrap">
-    <div class="section-head">
-      <h2><?= $v->t('home.results_title') ?></h2>
-      <p class="lead"><?= $v->t('home.results_lead') ?></p>
-    </div>
-    <ul class="results">
-      <li><span class="result-score"><?= $passed ?>/<?= $passed ?></span><span class="result-name"><?= $v->t('home.results_passed') ?></span></li>
-      <li><span class="result-score"><?= number_format($average, 1) ?>%</span><span class="result-name"><?= $v->t('home.results_average') ?></span></li>
-    </ul>
-  </div>
-</section>
-<?php endif; ?>
-
-<section id="method">
+<section id="method" class="tinted">
   <div class="wrap">
     <div class="section-head">
       <h2><?= $v->t('home.method_title') ?></h2>
@@ -125,25 +110,6 @@ $ld = [
       </li>
       <?php endforeach; ?>
     </ol>
-  </div>
-</section>
-
-<section id="subjects" class="tinted">
-  <div class="wrap">
-    <div class="section-head">
-      <h2><?= $v->t('home.subjects_title', ['ppl' => (string)count($subjects['ppl']), 'atpl' => (string)count($subjects['atpl'])]) ?></h2>
-      <p class="lead"><?= $v->t('home.subjects_note') ?></p>
-    </div>
-    <?php foreach (['atpl', 'ppl'] as $track): ?>
-    <div class="chips-row">
-      <h3 class="chips-title"><?= $v->t("subjects.$track") ?></h3>
-      <ul class="chips">
-        <?php foreach ($subjects[$track] as $s): ?>
-        <li<?= $track === 'atpl' ? ' class="subj-' . $v->e($s['code']) . '"' : '' ?>><span class="chip-code"><?= $v->e($s['code']) ?></span> <?= $v->e($s['title']) ?></li>
-        <?php endforeach; ?>
-      </ul>
-    </div>
-    <?php endforeach; ?>
   </div>
 </section>
 

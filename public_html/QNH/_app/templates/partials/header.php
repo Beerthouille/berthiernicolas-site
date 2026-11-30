@@ -16,11 +16,11 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
         <a href="<?= $v->url('home') ?>" class="nav-site"><?= $v->t('nav.site') ?></a>
         <?php else: ?>
         <a href="<?= $v->section('method') ?>"><?= $v->t('nav.method') ?></a>
-        <a href="<?= $v->section('subjects') ?>"><?= $v->t('nav.subjects') ?></a>
+        <a href="<?= $v->section('band') ?>"><?= $v->t('nav.subjects') ?></a>
         <a href="<?= $v->section('about') ?>"><?= $v->t('nav.about') ?></a>
         <a href="<?= $v->url('pricing') ?>"<?= $v->page === 'pricing' ? ' aria-current="page"' : '' ?>><?= $v->t('nav.pricing') ?></a>
         <a href="<?= $v->section('faq') ?>"><?= $v->t('nav.faq') ?></a>
-        <a href="<?= $v->url('account') ?>" class="menu-only"><?= $v->student ? $v->t('nav.account_signed', ['first' => $v->e($v->student['first'])]) : $v->t('nav.account') ?></a>
+        <a href="<?= $v->url('account') ?>" class="menu-only"<?= $v->student ? '' : ' data-auth' ?>><?= $v->student ? $v->t('nav.account_signed', ['first' => $v->e($v->student['first'])]) : $v->t('nav.account') ?></a>
         <?php endif; ?>
       </nav>
     </div>
@@ -30,15 +30,22 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
       <span class="avatar" aria-hidden="true"><?= $v->e(mb_strtoupper(mb_substr($v->student['first'], 0, 1))) ?></span><span class="who"><?= $v->t('nav.student_area') ?></span>
     </a>
     <?php else: ?>
-    <a href="<?= $v->url('account') ?>" class="btn btn-ghost head-portal"><?= $v->t('nav.account') ?></a>
+    <a href="<?= $v->url('account') ?>" class="btn btn-ghost head-portal" data-auth><?= $v->t('nav.account') ?></a>
     <?php endif; ?>
     <a href="<?= $v->url('book') ?>?type=<?= $v->introUsed ? 'lesson' : 'intro' ?>" class="btn btn-primary head-book"><?= $v->t('nav.book') ?></a>
     <?php endif; ?>
     <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="headMenu" aria-label="<?= $v->t('nav.menu') ?>">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ic-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
 </header>
+<?php if (!$app && !$v->student): // Sign up / Log in opens over the page (site.js); without JS the links lead to the full page ?>
+<dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+  <button type="button" class="icon-btn auth-close" aria-label="<?= $v->t('nav.close') ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="auth-body" data-loading="<?= $v->e(strip_tags($v->t('book.cal_loading'))) ?>"></div>
+</dialog>
+<?php endif; ?>
 <?php if ($app): ?>
 <nav class="tabbar" aria-label="<?= $v->e(strip_tags($v->t('nav.app'))) ?>">
   <?php foreach ($appLinks as [$page, $label]): ?>

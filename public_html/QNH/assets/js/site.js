@@ -3,16 +3,18 @@
 (function () {
   'use strict';
   var html = document.documentElement;
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------- Sections: their parts rise in once, staggered, as they arrive (CSS does nothing if motion is reduced) ----------
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    var parts = document.querySelectorAll('main section:not(.hero) .wrap > *, main .band .tile');
+  // ---------- Sections: their parts fade in once, staggered, as they arrive; titles are wiped in by a mask (CSS) ----------
+  if ('IntersectionObserver' in window && !reduced) {
+    var parts = document.querySelectorAll('main section:not(.hero) .wrap > :not(.section-head):not(.plan-cards), main section:not(.hero) .section-head > *, ' +
+      'main section:not(.hero) .wrap h2, main .plan-card, main .band .tile');
     if (parts.length) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
       }, { rootMargin: '0px 0px -8% 0px' });
       parts.forEach(function (el, i) {
-        el.setAttribute('data-reveal', '');
+        el.setAttribute('data-reveal', el.tagName === 'H2' ? 'mask' : '');
         el.style.transitionDelay = (el.classList.contains('tile') ? (i % 13) * 40 : (Array.prototype.indexOf.call(el.parentNode.children, el) % 4) * 80) + 'ms';
         io.observe(el);
       });
@@ -87,16 +89,35 @@
     if (f.hasAttribute('data-confirm') && !window.confirm(f.getAttribute('data-confirm'))) { e.preventDefault(); return; }
     f.setAttribute('data-sending', '');
     f.setAttribute('aria-busy', 'true');
+    slowSpinner(f, e.submitter);
   });
+  // Doherty threshold: an answer within 400 ms feels instant; past that, the button shows it is working
+  function slowSpinner(f, btn) {
+    btn = btn || f.querySelector('[type="submit"]');
+    if (btn && btn.classList.contains('btn')) setTimeout(function () { if (f.hasAttribute('data-sending') && f.isConnected) btn.classList.add('is-loading'); }, 400);
+  }
   // Back button (page restored from cache): the form must work again
   window.addEventListener('pageshow', function (e) {
-    if (e.persisted) document.querySelectorAll('form[data-sending]').forEach(function (f) { f.removeAttribute('data-sending'); f.removeAttribute('aria-busy'); });
+    if (e.persisted) document.querySelectorAll('form[data-sending]').forEach(function (f) {
+      f.removeAttribute('data-sending'); f.removeAttribute('aria-busy');
+      f.querySelectorAll('.is-loading').forEach(function (b) { b.classList.remove('is-loading'); });
+    });
   });
+
+  // ---------- Buttons: a short pulse confirms the press ----------
+  document.addEventListener('click', function (e) {
+    var b = !reduced && e.target.closest('.btn');
+    if (!b) return;
+    b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
+  });
+  document.addEventListener('animationend', function (e) { if (e.animationName === 'btn-pulse') e.target.classList.remove('pulse'); });
 
   // ---------- Clean addresses: no « #section » or « ?done=… » left in the address bar ----------
   // Links to a section of this page scroll there (smoothly, below the header: CSS) without changing the address.
   // Smooth scrolling (Lenis, as on the first QNH site): the mouse wheel and section links glide. Off with reduced motion.
-  var lenis = window.Lenis && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? new window.Lenis({ duration: 1.1, smoothWheel: true, autoRaf: true }) : null;
+  // Not on touch screens (iPad, even with a trackpad): smoothing on top of the system's own momentum made scrolling lag.
+  var touch = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+  var lenis = window.Lenis && !reduced && !touch ? new window.Lenis({ duration: 1.1, smoothWheel: true, autoRaf: true }) : null;
   function goTo(el, instant) {
     // Lenis takes a position: the section top, below the fixed header (CSS scroll-padding-top)
     if (lenis && !instant) lenis.scrollTo(el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0));
@@ -165,7 +186,9 @@
   }
 
   // ---------- Show / hide password (every password field, public site and admin) ----------
-  document.querySelectorAll('input[type="password"]').forEach(function (input) {
+  passwordToggles(document);
+  function passwordToggles(root) { root.querySelectorAll('input[type="password"]').forEach(function (input) {
+    if (input.parentNode.classList.contains('pw-wrap')) return;
     var wrap = document.createElement('div'), btn = document.createElement('button');
     wrap.className = 'pw-wrap';
     input.parentNode.insertBefore(wrap, input);
@@ -183,10 +206,135 @@
       input.focus();
     });
     wrap.appendChild(btn);
-  });
+  }); }
   // A shown password never leaves as plain text in the browser's form memory
   document.addEventListener('submit', function (e) {
     e.target.querySelectorAll('.pw-wrap input[type="text"]').forEach(function (i) { i.type = 'password'; });
   }, true);
+
+  // ---------- Your route to the exam: the line fills as the page scrolls, each waypoint lights up as the line reaches it ----------
+  var route = document.querySelector('.route');
+  if (route && !reduced) {
+    var wps = route.querySelectorAll('.waypoint'), frame = 0;
+    var paint = function () {
+      frame = 0;
+      var r = route.getBoundingClientRect(), vh = window.innerHeight;
+      var vertical = getComputedStyle(route).gridTemplateColumns.split(' ').length === 1;   // phone: the line runs down
+      // Across: full between 85 % and 40 % of the screen height. Down: the fill follows the line at 60 % of the screen.
+      var p = vertical ? (vh * 0.6 - r.top) / r.height : (vh * 0.85 - r.top) / (vh * 0.45);
+      p = Math.max(0, Math.min(1, p));
+      route.style.setProperty('--p', p.toFixed(3));
+      wps.forEach(function (w) {
+        var b = w.getBoundingClientRect();
+        w.classList.toggle('on', p > 0 && p >= (vertical ? (b.top - r.top) / r.height : (b.left - r.left) / r.width) - 0.001);
+      });
+    };
+    route.classList.add('live');
+    window.addEventListener('scroll', function () { if (!frame) frame = requestAnimationFrame(paint); }, { passive: true });
+    window.addEventListener('resize', paint);
+    paint();
+  }
+
+  // ---------- Rubber band past the edge: the page (or a time-wheel column) stretches a little, then springs back ----------
+  // Mouse wheel and trackpad on a computer only: touch screens already bounce on their own.
+  if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var band$ = null;
+    var release = function () {
+      if (!band$) return;
+      var el = band$.el;
+      clearTimeout(band$.timer); band$ = null;
+      el.classList.remove('rb-pull');
+      el.style.setProperty('--rb', '0px');
+      setTimeout(function () { if (!band$ || band$.el !== el) el.classList.remove('rb'); }, 650);
+    };
+    document.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.querySelector('dialog[open]')) return;
+      var col = e.target.closest && e.target.closest('.wheel-col');
+      var pos = col ? col.scrollTop : window.scrollY;
+      var max = col ? col.scrollHeight - col.clientHeight : html.scrollHeight - window.innerHeight;
+      var dir = e.deltaY < 0 && pos <= 0 ? 1 : e.deltaY > 0 && pos >= max - 1 ? -1 : 0;
+      if (!dir || (!col && lenis && Math.abs(lenis.targetScroll - lenis.animatedScroll) > 1)) return;   // still gliding to the edge
+      var el = col || html;
+      if (!band$ || band$.el !== el || band$.dir !== dir) { release(); band$ = { el: el, dir: dir, pull: 0 }; }
+      band$.pull += Math.abs(e.deltaY);
+      el.classList.add('rb', 'rb-pull');
+      el.style.setProperty('--rb', (dir * 80 * (1 - Math.exp(-band$.pull / 400))).toFixed(1) + 'px');   // harder the further it goes, never past 80 px
+      clearTimeout(band$.timer);
+      band$.timer = setTimeout(release, 140);
+    }, { passive: true });
+  }
+
+  // ---------- Sign up / Log in: opens over the page instead of leaving it ----------
+  // The panel is the real sign-in page's, fetched and sent in the background: same server checks, same messages.
+  // Signed in (the answer is no longer the sign-in page): go to where the server sent us. Modifier click or no <dialog>: the full page.
+  var dlg = document.getElementById('authDialog');
+  if (dlg && dlg.showModal) {
+    var dBody = dlg.querySelector('.auth-body'), opener = null, authPath = '';
+    var authShow = function (text, url) {
+      var doc = new DOMParser().parseFromString(text, 'text/html');
+      var panel = doc.querySelector('.account-login');
+      if (!panel) { location.href = url; return; }
+      var head = doc.querySelector('.page-head .wrap');
+      dBody.textContent = '';
+      if (head) {
+        var h = document.createElement('h2');
+        h.id = 'authTitle'; h.className = 'auth-title'; h.innerHTML = head.querySelector('h1').innerHTML;
+        dBody.appendChild(h);
+        head.querySelectorAll('p').forEach(function (p) { dBody.appendChild(document.adoptNode(p)); });
+      }
+      dBody.appendChild(document.adoptNode(panel));
+      passwordToggles(dBody);
+      var first = dBody.querySelector('[autofocus]') || dBody.querySelector('input:not([type="hidden"])');
+      if (first) first.focus();
+    };
+    var authLoad = function (url, opts) {
+      dBody.setAttribute('aria-busy', 'true');
+      return fetch(url, Object.assign({ credentials: 'same-origin', headers: { Accept: 'text/html' } }, opts || {}))
+        .then(function (r) { return r.text().then(function (t) { authShow(t, r.url); }); })
+        .then(function () { dBody.removeAttribute('aria-busy'); });
+    };
+    var closeAuth = function () {
+      if (!dlg.open) return;
+      if (reduced) { dlg.close(); return; }
+      dlg.classList.add('closing');
+      setTimeout(function () { dlg.classList.remove('closing'); dlg.close(); }, 180);
+    };
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-auth]');
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      setMenu(false);
+      opener = a; authPath = a.pathname;
+      dBody.innerHTML = '<p class="auth-loading" role="status"></p>';
+      dBody.firstChild.textContent = dBody.dataset.loading;
+      dlg.showModal();
+      html.classList.add('modal-open');
+      if (lenis) lenis.stop();
+      authLoad(a.href).catch(function () { location.href = a.href; });
+    });
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg || e.target.closest('.auth-close')) { closeAuth(); return; }   // backdrop or ✕
+      var a = e.target.closest('a[href]');   // « Sign in » / « Sign up » tabs, « Forgot your password? »: stay in the pop-up
+      if (a && a.origin === location.origin && a.pathname === authPath && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+        e.preventDefault();
+        authLoad(a.href).catch(function () { location.href = a.href; });
+      }
+    });
+    dlg.addEventListener('submit', function (e) {
+      var f = e.target;
+      e.preventDefault();
+      if (f.hasAttribute('data-sending')) return;
+      f.setAttribute('data-sending', ''); f.setAttribute('aria-busy', 'true');
+      slowSpinner(f, e.submitter);
+      // getAttribute: these forms carry a field named « action », which hides f.action
+      authLoad(f.getAttribute('action') || location.href, { method: 'POST', body: new FormData(f) }).catch(function () { f.removeAttribute('data-sending'); f.submit(); });
+    });
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); closeAuth(); });   // Escape: same closing animation
+    dlg.addEventListener('close', function () {
+      html.classList.remove('modal-open');
+      if (lenis) lenis.start();
+      if (opener) opener.focus();
+    });
+  }
 
 })();

@@ -36,7 +36,7 @@ $data = [
         'submitCredits' => $v->t('book.submit_credits'), 'missingTerms' => $v->t('book.err.terms'), 'priceCredits' => $v->t('book.price_credits'),
         'needType' => $v->t('book.need_type'), 'needSubject' => $v->t('book.need_subject'), 'needSlot' => $v->t('book.need_slot'), 'needTerms' => $v->t('book.need_terms'),
         'hour' => $v->t('book.wheel_hour'), 'minute' => $v->t('book.wheel_minute'),
-        'tzLocal' => $v->t('book.tz_local'), 'full' => $v->t('book.day_full'), 'nextTitle' => $v->t('book.next_title'),
+        'tzLocal' => $v->t('book.tz_local'), 'full' => $v->t('book.day_full'), 'nextTitle' => $v->t('book.next_title'), 'taken' => $v->t('book.err.taken'),
     ],
 ];
 ?>
@@ -82,10 +82,10 @@ $data = [
         </fieldset>
 
         <fieldset class="panel step-panel" id="step2">
-          <legend class="step-head"><span class="step-num">2</span><span class="step-title"><?= $v->t('book.s2') ?></span></legend>
+          <legend class="step-head"><span class="step-num">2</span><span class="step-title" id="step2Title"><?= $v->t('book.s2') ?></span></legend>
           <div class="step-body">
           <div class="select-wrap">
-            <select id="fSubject" name="subject">
+            <select id="fSubject" name="subject" aria-labelledby="step2Title">
               <option value=""><?= $v->t('book.subject_ph') ?></option>
               <?php foreach (['atpl' => 'ATPL', 'ppl' => 'PPL'] as $track => $label): ?>
               <optgroup label="<?= $label ?>">
