@@ -39,19 +39,22 @@ final class Routes
         'index.html' => 'home', 'index.php' => 'home', 'mentions-legales.html' => 'legal', 'legal-notice.html' => 'legal',
         'cgv.html' => 'terms', 'terms-of-sale.html' => 'terms', 'confidentialite.html' => 'privacy', 'privacy-policy.html' => 'privacy',
         'portail.html' => 'account',
+        // administration en français jusqu'au 30 nov. 2026 (favoris de Nicolas)
+        'admin/disponibilites' => 'admin_availability', 'admin/deconnexion' => 'admin_logout', 'admin/eleves' => 'admin_students',
+        'admin/deplacer' => 'admin_move', 'admin/reglages' => 'admin_settings', 'admin/avis' => 'admin_reviews',
     ];
 
-    /** Pages sans version anglaise : administration (en français) et API */
+    /** Pages hors du site public, restées sous /QNH : administration et API */
     public const SPECIAL = [
         'admin' => 'admin',
-        'admin_availability' => 'admin/disponibilites',
-        'admin_logout' => 'admin/deconnexion',
+        'admin_availability' => 'admin/availability',
+        'admin_logout' => 'admin/logout',
         'admin_messages' => 'admin/messages',
-        'admin_students' => 'admin/eleves',
-        'admin_move' => 'admin/deplacer',
-        'admin_settings' => 'admin/reglages',
+        'admin_students' => 'admin/students',
+        'admin_move' => 'admin/move',
+        'admin_settings' => 'admin/settings',
         'admin_audience' => 'admin/audience',
-        'admin_reviews' => 'admin/avis',
+        'admin_reviews' => 'admin/reviews',
         'slots' => 'api/creneaux',
         'agenda' => 'api/agenda',
         'stripe' => 'api/stripe',
@@ -61,7 +64,6 @@ final class Routes
     /**
      * Chemin relatif au dossier du site (« », « pricing », « book/ »…) =>
      * ['page' => id, 'lang' => en|fr] ou ['redirect' => [id, 'en']] ou ['page' => 'notfound', 'lang' => 'en'].
-     * « fr » ne sert plus qu'à l'administration (en français, pour Nicolas).
      */
     public static function resolve(string $path, array $query = []): array
     {
@@ -71,7 +73,7 @@ final class Routes
         }
         if (isset(self::OLD[$path])) return ['redirect' => [self::OLD[$path], 'en']];
         $special = array_search($path, self::SPECIAL, true);
-        if ($special !== false) return ['page' => $special, 'lang' => 'fr'];
+        if ($special !== false) return ['page' => $special, 'lang' => 'en'];
         return ['page' => 'notfound', 'lang' => 'en'];
     }
 

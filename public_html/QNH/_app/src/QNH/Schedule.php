@@ -28,13 +28,13 @@ final class Schedule
             $part = trim($part);
             if ($part === '') continue;
             if (!preg_match('/^(\d{1,2})(?:[:h](\d{2})?)?\s*[-–à]\s*(\d{1,2})(?:[:h](\d{2})?)?$/u', $part, $m)) {
-                throw new \InvalidArgumentException("Plage illisible : « $part » (exemple : 18:00-21:00)");
+                throw new \InvalidArgumentException("Unreadable range: “{$part}” (example: 18:00-21:00)");
             }
             $a = (int)$m[1] * 60 + (int)($m[2] ?? 0);
             $b = (int)$m[3] * 60 + (int)($m[4] ?? 0);
             if ((int)$m[3] === 24 && (int)($m[4] ?? 0) === 0) $b = 1440;
             if ($a >= $b || $b > 1440 || (int)($m[2] ?? 0) > 59 || (int)($m[4] ?? 0) > 59) {
-                throw new \InvalidArgumentException("Plage impossible : « $part »");
+                throw new \InvalidArgumentException("Impossible range: “{$part}”");
             }
             $ranges[] = [$a, $b];
         }

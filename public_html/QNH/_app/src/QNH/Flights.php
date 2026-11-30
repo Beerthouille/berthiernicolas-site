@@ -28,13 +28,13 @@ final class Flights
     public function period(string $fromDate, string $fromTime, string $toDate, string $toTime, \DateTimeImmutable $now): array
     {
         if (!Schedule::validDate($fromDate) || !Schedule::validDate($toDate) || !preg_match('/^\d{2}:\d{2}$/', $fromTime) || !preg_match('/^\d{2}:\d{2}$/', $toTime)) {
-            throw new \InvalidArgumentException('Indique le début et la fin du vol (date et heure).');
+            throw new \InvalidArgumentException('Give the start and end of the flight (date and time).');
         }
         $start = new \DateTimeImmutable("{$fromDate}T$fromTime", $this->tz);
         $end = new \DateTimeImmutable("{$toDate}T$toTime", $this->tz);
-        if ($end <= $start) throw new \InvalidArgumentException('La fin doit être après le début.');
-        if ($end <= $now) throw new \InvalidArgumentException('Cette période est déjà passée.');
-        if ($start->modify('+' . self::MAX_DAYS . ' days') < $end) throw new \InvalidArgumentException('Une période de ' . self::MAX_DAYS . ' jours au plus (sinon, ferme les jours dans le calendrier).');
+        if ($end <= $start) throw new \InvalidArgumentException('The end must be after the start.');
+        if ($end <= $now) throw new \InvalidArgumentException('This period is already over.');
+        if ($start->modify('+' . self::MAX_DAYS . ' days') < $end) throw new \InvalidArgumentException('A period of ' . self::MAX_DAYS . ' days at most (otherwise, close the days in the calendar).');
         return [$start->format('Y-m-d\TH:i'), $end->format('Y-m-d\TH:i')];
     }
 

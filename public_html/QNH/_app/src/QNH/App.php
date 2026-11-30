@@ -99,7 +99,7 @@ final class App
 
         $route = Routes::resolve($path, $r->query);
         // Ancienne adresse /QNH/x d'une page publique : 301 vers la racine. Admin et API (webhook Stripe) restent sous /QNH.
-        if ($inDir && $dir !== $home && !isset(Routes::SPECIAL[$route['page'] ?? ''])) {
+        if ($inDir && $dir !== $home && !isset(Routes::SPECIAL[$route['page'] ?? $route['redirect'][0] ?? ''])) {
             $to = isset($route['redirect']) ? Routes::path($route['redirect'][0]) : ltrim($raw, '/');   // ltrim : jamais « //autre-site »
             return [301, self::securityHeaders() + ['Location' => "$home/$to$q"], ''];
         }

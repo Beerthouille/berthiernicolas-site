@@ -165,7 +165,6 @@
   }
 
   // ---------- Show / hide password (every password field, public site and admin) ----------
-  var fr = html.lang === 'fr';
   document.querySelectorAll('input[type="password"]').forEach(function (input) {
     var wrap = document.createElement('div'), btn = document.createElement('button');
     wrap.className = 'pw-wrap';
@@ -175,7 +174,7 @@
     btn.className = 'pw-toggle';
     btn.setAttribute('aria-controls', input.id);
     // Visible word + hidden end: the button is read « Show password » / « Hide password »
-    var label = function (show) { btn.innerHTML = fr ? (show ? 'Afficher' : 'Masquer') + '<span class="sr-only"> le mot de passe</span>' : (show ? 'Show' : 'Hide') + '<span class="sr-only"> password</span>'; };
+    var label = function (show) { btn.innerHTML = (show ? 'Show' : 'Hide') + '<span class="sr-only"> password</span>'; };
     label(true);
     btn.addEventListener('click', function () {
       var show = input.type === 'password';

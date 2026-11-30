@@ -4,25 +4,25 @@ $card = function (array $r, bool $isPending) use ($v, $csrf): string {
     ob_start(); ?>
     <article class="panel admin-review">
       <p class="admin-review-head">
-        <span class="stars" aria-label="<?= (int)$r['rating'] ?> sur 5"><?= str_repeat('★', (int)$r['rating']) . str_repeat('☆', 5 - (int)$r['rating']) ?></span>
+        <span class="stars" aria-label="<?= (int)$r['rating'] ?> out of 5"><?= str_repeat('★', (int)$r['rating']) . str_repeat('☆', 5 - (int)$r['rating']) ?></span>
         <strong><?= $v->e($r['first']) ?></strong><?= $r['school'] !== '' ? ', ' . $v->e($r['school']) : '' ?>
         <span class="booking-mail"><?= $v->e($r['email']) ?></span>
-        <span class="badge<?= $r['verified'] ? ' paid' : '' ?>"><?= $r['verified'] ? 'Élève vérifié' : 'Non vérifié' ?></span>
+        <span class="badge<?= $r['verified'] ? ' paid' : '' ?>"><?= $r['verified'] ? 'Verified student' : 'Not verified' ?></span>
         <span class="booking-mail"><?= $v->e(str_replace('T', ' ', substr($r['at'], 0, 16))) ?></span>
       </p>
       <p class="admin-review-text"><?= nl2br($v->e($r['text'])) ?></p>
       <div class="admin-review-actions">
         <?php if ($isPending): ?>
-        <form method="post" action="<?= $v->url('admin_reviews', 'fr') ?>">
+        <form method="post" action="<?= $v->url('admin_reviews') ?>">
           <input type="hidden" name="_csrf" value="<?= $v->e($csrf) ?>"><input type="hidden" name="id" value="<?= $v->e($r['id']) ?>">
-          <button type="submit" name="action" value="publish" class="btn btn-primary btn-sm">Publier</button>
+          <button type="submit" name="action" value="publish" class="btn btn-primary btn-sm">Publish</button>
         </form>
         <?php endif; ?>
-        <form method="post" action="<?= $v->url('admin_reviews', 'fr') ?>" class="admin-review-remove" data-confirm="<?= $isPending ? 'Refuser cet avis ?' : 'Retirer cet avis du site ?' ?>">
+        <form method="post" action="<?= $v->url('admin_reviews') ?>" class="admin-review-remove" data-confirm="<?= $isPending ? 'Refuse this review?' : 'Remove this review from the site?' ?>">
           <input type="hidden" name="_csrf" value="<?= $v->e($csrf) ?>"><input type="hidden" name="id" value="<?= $v->e($r['id']) ?>">
-          <label class="sr-only" for="reason-<?= $v->e($r['id']) ?>">Raison envoyée à l'auteur</label>
-          <input class="input" id="reason-<?= $v->e($r['id']) ?>" name="reason" maxlength="500" placeholder="Raison envoyée à l'auteur (en anglais, recommandé)">
-          <button type="submit" name="action" value="remove" class="btn btn-ghost btn-sm"><?= $isPending ? 'Refuser' : 'Retirer' ?></button>
+          <label class="sr-only" for="reason-<?= $v->e($r['id']) ?>">Reason sent to the author</label>
+          <input class="input" id="reason-<?= $v->e($r['id']) ?>" name="reason" maxlength="500" placeholder="Reason sent to the author (in English)">
+          <button type="submit" name="action" value="remove" class="btn btn-ghost btn-sm"><?= $isPending ? 'Refuse' : 'Remove' ?></button>
         </form>
       </div>
     </article>
@@ -32,18 +32,18 @@ $card = function (array $r, bool $isPending) use ($v, $csrf): string {
 <div class="admin-head-row">
   <div>
     <p class="eyebrow">Administration</p>
-    <h1>Avis</h1>
+    <h1>Reviews</h1>
   </div>
 </div>
-<?php if ($done === 'published'): ?><p class="result-box show success">Avis publié : il apparaît sur l'accueil et la page des avis.</p><?php endif; ?>
-<?php if ($done === 'removed'): ?><p class="result-box show success">Avis supprimé (aucune raison donnée : l'auteur n'a pas été prévenu).</p><?php endif; ?>
-<?php if ($done === 'removed_told'): ?><p class="result-box show success">Avis supprimé : l'auteur a reçu la raison par e-mail.</p><?php endif; ?>
-<p class="field-note">Un avis refusé ou retiré doit être expliqué à son auteur (Code de la consommation) : écris la raison, elle lui est envoyée par e-mail. Sans raison, rien n'est envoyé (par exemple si l'auteur t'a demandé de le retirer).</p>
+<?php if ($done === 'published'): ?><p class="result-box show success">Review published: it shows on the homepage and the reviews page.</p><?php endif; ?>
+<?php if ($done === 'removed'): ?><p class="result-box show success">Review removed (no reason given: the author was not told).</p><?php endif; ?>
+<?php if ($done === 'removed_told'): ?><p class="result-box show success">Review removed: the author got the reason by email.</p><?php endif; ?>
+<p class="field-note">A refused or removed review must be explained to its author (French consumer code): write the reason, it is emailed to them. Without a reason, nothing is sent (for example if the author asked you to remove it).</p>
 
-<h2 class="account-h">À valider (<?= count($pending) ?>)</h2>
-<?php if ($pending === []): ?><p class="lesson-empty">Aucun avis en attente.</p><?php endif; ?>
+<h2 class="account-h">To approve (<?= count($pending) ?>)</h2>
+<?php if ($pending === []): ?><p class="lesson-empty">No review waiting.</p><?php endif; ?>
 <?php foreach ($pending as $r): ?><?= $card($r, true) ?><?php endforeach; ?>
 
-<h2 class="account-h">Publiés (<?= count($published) ?>)</h2>
-<?php if ($published === []): ?><p class="lesson-empty">Aucun avis publié.</p><?php endif; ?>
+<h2 class="account-h">Published (<?= count($published) ?>)</h2>
+<?php if ($published === []): ?><p class="lesson-empty">No review published.</p><?php endif; ?>
 <?php foreach ($published as $r): ?><?= $card($r, false) ?><?php endforeach; ?>

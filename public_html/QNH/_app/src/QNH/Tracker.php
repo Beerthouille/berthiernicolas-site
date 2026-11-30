@@ -111,7 +111,7 @@ final class Tracker
     {
         if (isset($row['utm_source'])) return $row['utm_source'] . (isset($row['utm_medium']) ? ' / ' . $row['utm_medium'] : '');
         $host = (string)parse_url((string)($row['ref'] ?? ''), PHP_URL_HOST);
-        if ($host === '') return 'Accès direct';
+        if ($host === '') return 'Direct';
         $host = preg_replace('/^(www|m|l|lm)\./', '', $host);
         foreach (['google.' => 'Google', 'bing.' => 'Bing', 'duckduckgo.' => 'DuckDuckGo', 'instagram.' => 'Instagram', 'facebook.' => 'Facebook',
             'linkedin.' => 'LinkedIn', 'youtube.' => 'YouTube', 't.co' => 'X (Twitter)', 'tiktok.' => 'TikTok', 'whatsapp.' => 'WhatsApp'] as $k => $name) {
@@ -123,10 +123,10 @@ final class Tracker
     /** Appareil et navigateur, d'après le navigateur annoncé. */
     public static function device(string $ua): array
     {
-        $kind = preg_match('/iPad|Tablet/i', $ua) ? 'Tablette' : (preg_match('/Mobi|Android/i', $ua) ? 'Mobile' : 'Ordinateur');
+        $kind = preg_match('/iPad|Tablet/i', $ua) ? 'Tablet' : (preg_match('/Mobi|Android/i', $ua) ? 'Mobile' : 'Computer');
         $browser = match (true) {
             str_contains($ua, 'Edg/') => 'Edge', str_contains($ua, 'OPR/') => 'Opera', str_contains($ua, 'Firefox/') => 'Firefox',
-            str_contains($ua, 'Chrome/') => 'Chrome', str_contains($ua, 'Safari/') => 'Safari', default => 'Autre',
+            str_contains($ua, 'Chrome/') => 'Chrome', str_contains($ua, 'Safari/') => 'Safari', default => 'Other',
         };
         $os = match (true) {
             str_contains($ua, 'iPhone') || str_contains($ua, 'iPad') => 'iOS', str_contains($ua, 'Android') => 'Android',

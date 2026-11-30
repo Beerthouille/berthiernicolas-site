@@ -9,12 +9,12 @@ final class Settings
 {
     /** clé => [min, max, libellé] (nombres entiers) */
     public const NUMBERS = [
-        'hourly' => [10, 200, 'Tarif horaire (€)'],
-        'intro_minutes' => [10, 60, 'Appel découverte (minutes)'],
-        'cancel_hours' => [0, 168, 'Annulation gratuite jusqu\'à (heures avant)'],
-        'booking.min_notice_hours' => [0, 168, 'Réservable au plus tôt (heures avant)'],
-        'booking.horizon_days' => [7, 365, 'Réservable jusqu\'à (jours à l\'avance)'],
-        'booking.buffer_minutes' => [0, 60, 'Pause entre deux séances (minutes)'],
+        'hourly' => [10, 200, 'Hourly rate (€)'],
+        'intro_minutes' => [10, 60, 'Setup call (minutes)'],
+        'cancel_hours' => [0, 168, 'Free cancellation up to (hours before)'],
+        'booking.min_notice_hours' => [0, 168, 'Bookable at the earliest (hours before)'],
+        'booking.horizon_days' => [7, 365, 'Bookable up to (days ahead)'],
+        'booking.buffer_minutes' => [0, 60, 'Break between two sessions (minutes)'],
     ];
     public const STEPS = [5, 15, 30, 60];
 
@@ -57,7 +57,7 @@ final class Settings
             self::put($new, $key, (int)$raw);
         }
         $step = (int)($in['step'] ?? 0);
-        if (!in_array($step, self::STEPS, true)) $errors['step'] = 'Intervalle entre deux heures de début : 5, 15, 30 ou 60 minutes.';
+        if (!in_array($step, self::STEPS, true)) $errors['step'] = 'Interval between two start times: 5, 15, 30 or 60 minutes.';
         else $new['booking']['step'] = $step;
 
         $packs = [];
@@ -66,17 +66,17 @@ final class Settings
             $p = trim((string)($in['pack_price'][$i] ?? ''));
             if ($h === '' && $p === '') continue;
             if (!preg_match('/^\d+$/', $h) || !preg_match('/^\d+$/', $p) || (int)$h < 2 || (int)$h > 50 || (int)$p < 1 || (int)$p > 5000) {
-                $errors["pack.$i"] = "Pack « $h h / $p € » : heures entre 2 et 50, prix en euros entiers.";
+                $errors["pack.$i"] = "Pack “{$h} h / €{$p}”: hours between 2 and 50, price in whole euros.";
                 continue;
             }
             $packs[(int)$h] = ['hours' => (int)$h, 'price' => (int)$p];
         }
-        if ($packs === []) $errors['packs'] = 'Garde au moins un pack.';
+        if ($packs === []) $errors['packs'] = 'Keep at least one pack.';
         ksort($packs);
         $new['packs'] = array_values($packs);
         $hourly = (int)($new['hourly'] ?? $offer['hourly']);
         foreach ($new['packs'] as $p) {
-            if ($p['price'] >= $p['hours'] * $hourly) $errors['packs'] = "Un pack doit coûter moins cher que les mêmes heures au tarif horaire ({$p['hours']} h × $hourly €).";
+            if ($p['price'] >= $p['hours'] * $hourly) $errors['packs'] = "A pack must cost less than the same hours at the hourly rate ({$p['hours']} h × €$hourly).";
         }
         // Heures à la carte : « à partir de N heures => X € / h ». Sans paliers envoyés, ceux en place sont gardés.
         if (isset($in['tier_from'])) {
@@ -86,17 +86,17 @@ final class Settings
                 $rate = trim((string)($in['tier_rate'][$i] ?? ''));
                 if ($f === '' && $rate === '') continue;
                 if (!preg_match('/^\d+$/', $f) || !preg_match('/^\d+$/', $rate) || (int)$f < 1 || (int)$f > (int)$offer['custom']['max'] || (int)$rate < 1) {
-                    $errors["tier.$i"] = "Palier « dès $f h : $rate € » : heures entre 1 et {$offer['custom']['max']}, prix en euros entiers.";
+                    $errors["tier.$i"] = "Tier “from {$f} h: €{$rate}”: hours between 1 and {$offer['custom']['max']}, price in whole euros.";
                     continue;
                 }
                 $tiers[(int)$f] = ['from' => (int)$f, 'rate' => (int)$rate];
             }
             ksort($tiers);
             $tiers = array_values($tiers);
-            if (($tiers[0]['from'] ?? 0) !== 1) $errors['tiers'] = 'Le premier palier commence à 1 heure.';
+            if (($tiers[0]['from'] ?? 0) !== 1) $errors['tiers'] = 'The first tier starts at 1 hour.';
             foreach ($tiers as $i => $t) {
-                if ($t['rate'] > $hourly) $errors['tiers'] = "Un palier ne peut pas coûter plus que le tarif horaire ($hourly € / h).";
-                if ($i > 0 && $t['rate'] > $tiers[$i - 1]['rate']) $errors['tiers'] = "Plus d'heures ne peut pas coûter plus cher l'heure (palier dès {$t['from']} h).";
+                if ($t['rate'] > $hourly) $errors['tiers'] = "A tier cannot cost more than the hourly rate (€$hourly / h).";
+                if ($i > 0 && $t['rate'] > $tiers[$i - 1]['rate']) $errors['tiers'] = "More hours cannot cost more per hour (tier from {$t['from']} h).";
             }
             $new['custom']['tiers'] = $tiers;
         }

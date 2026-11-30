@@ -24,9 +24,10 @@ final class View
     /** Page à ne pas indexer (avis encore vides…) : balise robots noindex, pas de lien canonique */
     public bool $noindex = false;
     public readonly string $assetBase;
+    public readonly string $lang;
 
     public function __construct(
-        public readonly string $lang,
+        string $lang,
         public readonly string $page,
         public readonly string $base,       // dossier du site dans l'URL, ex. « /QNH » ou « »
         public readonly array $config,
@@ -35,6 +36,8 @@ final class View
         ?string $assetBase = null,   // dossier des fichiers statiques (« /QNH ») quand les pages sont servies ailleurs (racine)
     ) {
         $this->assetBase = $assetBase ?? $base;
+        // Tout est en anglais (une seule langue de textes) ; une ancienne réservation marquée « fr » s'affiche en anglais
+        $lang = $this->lang = is_file("$appDir/lang/$lang.php") ? $lang : 'en';
         $this->strings = require "$appDir/lang/$lang.php";
         $packs = array_column($offer->packs(), 'hours');
         $last = array_pop($packs);

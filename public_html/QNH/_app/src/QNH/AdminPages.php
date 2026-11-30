@@ -8,8 +8,8 @@ namespace QNH;
 
 final class AdminPages
 {
-    public const DAYS = ['1' => 'Lundi', '2' => 'Mardi', '3' => 'Mercredi', '4' => 'Jeudi', '5' => 'Vendredi', '6' => 'Samedi', '7' => 'Dimanche'];
-    private const UNSET = 'Connexion Firebase non configurée : firebase_api_key et admin_uid dans _app/config/config.php.';
+    public const DAYS = ['1' => 'Monday', '2' => 'Tuesday', '3' => 'Wednesday', '4' => 'Thursday', '5' => 'Friday', '6' => 'Saturday', '7' => 'Sunday'];
+    private const UNSET = 'Firebase sign-in is not set up: firebase_api_key and admin_uid in _app/config/config.php.';
 
     public function __construct(
         private readonly View $v,
@@ -36,7 +36,7 @@ final class AdminPages
         $post = $r->method === 'POST';
         $action = (string)($r->post['action'] ?? '');
         if ($post && (!$r->sameOrigin() || !$this->auth->csrfOk($r->post['_csrf'] ?? null))) {
-            return $this->render('login', ['step' => 'password', 'error' => 'Session expirée, recommence.'], 403);
+            return $this->render('login', ['step' => 'password', 'error' => 'Session expired, start again.'], 403);
         }
 
         if ($page === 'admin_logout') {
@@ -53,15 +53,15 @@ final class AdminPages
                 $res = $this->auth->login((string)($r->post['email'] ?? ''), (string)($r->post['password'] ?? ''), $r->ip, $ts);
                 $this->audit->log('login_password', $res, $r->ip, $now);
                 if ($res === 'code') return $this->render('login', ['step' => 'code', 'error' => null]);
-                $msg = ['wrong' => 'E-mail ou mot de passe incorrect.', 'limited' => 'Trop d\'essais. Réessaie dans 15 minutes.', 'unset' => self::UNSET,
-                    'unavailable' => 'Firebase ne répond pas : réessaie dans un instant.'][$res];
+                $msg = ['wrong' => 'Wrong email or password.', 'limited' => 'Too many tries. Try again in 15 minutes.', 'unset' => self::UNSET,
+                    'unavailable' => 'Firebase is not responding: try again in a moment.'][$res];
                 return $this->render('login', ['step' => 'password', 'error' => $msg], ['limited' => 429, 'unavailable' => 503][$res] ?? 401);
             }
             if ($post && $action === 'code') {
                 $res = $this->auth->confirm((string)($r->post['code'] ?? ''), $ts);
                 $this->audit->log('login_code', $res, $r->ip, $now);
                 if ($res === 'ok') return $this->redirect('admin');
-                $msg = ['wrong' => 'Code incorrect.', 'expired' => 'Code expiré : reconnecte-toi.', 'locked' => 'Trop d\'essais : reconnecte-toi.'][$res];
+                $msg = ['wrong' => 'Wrong code.', 'expired' => 'Code expired: sign in again.', 'locked' => 'Too many tries: sign in again.'][$res];
                 return $this->render('login', ['step' => $res === 'wrong' ? 'code' : 'password', 'error' => $msg], 401);
             }
             return $this->render('login', [
@@ -117,7 +117,7 @@ final class AdminPages
                 if (isset($r->post['notify'])) $this->notices->moved($this->bookings->find($b['id']), $b['start']);
                 return $this->redirect('admin', '?done=moved');
             }
-            $error = $res === 'taken' ? 'Ce créneau n\'est pas libre (ou trop proche, ou hors disponibilités).' : 'Déplacement impossible.';
+            $error = $res === 'taken' ? 'This slot is not free (or too soon, or outside your availability).' : 'The session could not be moved.';
         }
         $slots = $this->bookings->slotsToMove($b, $now);
         $day = isset($slots[$date]) ? $date : (string)array_key_first($slots);
@@ -187,14 +187,14 @@ final class AdminPages
 
         if (($r->query['export'] ?? '') === 'csv') {
             $out = fopen('php://temp', 'r+');
-            fputcsv($out, ['date', 'visiteur', 'ip', 'page', 'adresse', 'provenance', 'utm_source', 'utm_medium', 'utm_campaign', 'appareil', 'navigateur'], ';', '"', '');
+            fputcsv($out, ['date', 'visitor', 'ip', 'page', 'address', 'source', 'utm_source', 'utm_medium', 'utm_campaign', 'device', 'browser'], ';', '"', '');
             foreach ($views as $v) {
                 $d = Tracker::device($v['ua'] ?? '');
                 fputcsv($out, [$v['t'], $v['vid'], $v['ip'], $v['page'], $v['path'], Tracker::source($v), $v['utm_source'] ?? '', $v['utm_medium'] ?? '', $v['utm_campaign'] ?? '', $d['kind'], $d['browser']], ';', '"', '');
             }
             rewind($out);
             $csv = "\u{FEFF}" . stream_get_contents($out);   // BOM : accents corrects dans Excel
-            $this->audit->log('audience', "Export CSV ($days jours)", $r->ip, $now);
+            $this->audit->log('audience', "CSV export ($days days)", $r->ip, $now);
             return [200, App::securityHeaders() + self::privateHeaders() + ['Content-Type' => 'text/csv; charset=UTF-8',
                 'Content-Disposition' => 'attachment; filename="qnh-audience-' . $now->format('Y-m-d') . ".csv\""], $csv];
         }
@@ -307,13 +307,13 @@ final class AdminPages
                 return $this->availabilityPage($r, $now, $today, $last, [], null, ['blockForm' => $form, 'preview' => $this->flights->affected($start, $end, $now)]);
             }
             $res = $this->flights->block($start, $end, $form['note'], $now);
-            $names = implode(', ', array_map(fn($b) => "{$b['first']} {$b['last']} ({$b['start']})", $res['cancelled'])) ?: 'aucune séance';
-            $this->audit->log('flight', "Vol $start → $end" . ($form['note'] !== '' ? " ({$form['note']})" : '') . " : séances annulées : $names" . ($res['stopped'] ? ', ' . count($res['stopped']) . ' paiement(s) en cours arrêté(s)' : ''), $r->ip, $now);
+            $names = implode(', ', array_map(fn($b) => "{$b['first']} {$b['last']} ({$b['start']})", $res['cancelled'])) ?: 'no session';
+            $this->audit->log('flight', "Flight $start → $end" . ($form['note'] !== '' ? " ({$form['note']})" : '') . ": sessions cancelled: $names" . ($res['stopped'] ? ', ' . count($res['stopped']) . ' payment(s) in progress stopped' : ''), $r->ip, $now);
             return $this->redirect('admin_availability', '?' . http_build_query(['done' => 'blocked', 'n' => count($res['cancelled'])]));
         }
         if ($action === 'block_delete') {
             $ok = $this->bookings->removeBlock((string)($r->post['id'] ?? ''), $now);
-            if ($ok) $this->audit->log('flight', 'Vol retiré : le temps redevient libre', $r->ip, $now);
+            if ($ok) $this->audit->log('flight', 'Flight removed: the time is free again', $r->ip, $now);
             return $this->redirect('admin_availability', $ok ? '?done=unblocked' : '');
         }
         if ($action === 'week') {
@@ -322,24 +322,24 @@ final class AdminPages
             $days = array_values(array_intersect(array_map('intval', (array)($r->post['days'] ?? [])), range(1, 7)));
             try {
                 $ranges = Schedule::parseRanges("$from-$to");
-                if ($ranges === []) throw new \InvalidArgumentException('Indique de quelle heure à quelle heure tu travailles.');
+                if ($ranges === []) throw new \InvalidArgumentException('Say from what time to what time you work.');
             } catch (\InvalidArgumentException $e) {
                 return $this->availabilityPage($r, $now, $today, $last, ['week' => $e->getMessage()]);
             }
             $this->bookings->saveWeek($ranges, $days, $today);
-            $names = implode(', ', array_map(fn($d) => self::DAYS[(string)$d], $days)) ?: 'aucun jour';
-            $this->audit->log('availability', "Semaine type : {$ranges[0]}, $names", $r->ip, $now);
+            $names = implode(', ', array_map(fn($d) => self::DAYS[(string)$d], $days)) ?: 'no day';
+            $this->audit->log('availability', "Usual week: {$ranges[0]}, $names", $r->ip, $now);
             return $this->redirect('admin_availability', '?done=week');
         }
 
         $date = (string)($r->post['toggle'] ?? $r->post['date'] ?? '');
         if (!Schedule::validDate($date) || $date < $today || $date > $last) {
-            return $this->availabilityPage($r, $now, $today, $last, ['day' => 'Ce jour ne peut pas être modifié (passé, ou plus loin que la période réservable).']);
+            return $this->availabilityPage($r, $now, $today, $last, ['day' => 'This day cannot be changed (past, or beyond the bookable period).']);
         }
         $back = fn(string $done) => $this->redirect('admin_availability', '?' . http_build_query(['day' => $date, 'done' => $done]));
         if ($action === 'toggle') {
             $open = $this->bookings->toggleDay($date);
-            $this->audit->log('availability', "$date " . ($open ? 'ouvert' : 'fermé'), $r->ip, $now);
+            $this->audit->log('availability', "$date " . ($open ? 'open' : 'closed'), $r->ip, $now);
             return $back($open ? 'opened' : 'closed');
         }
         if ($action === 'hours' || $action === 'reset') {
@@ -350,7 +350,7 @@ final class AdminPages
                 return $this->availabilityPage($r, $now, $today, $last, ['day' => $e->getMessage()], $date);
             }
             $this->bookings->setDayHours($date, $ranges);
-            $this->audit->log('availability', "$date : " . ($ranges === [] ? 'fermé' : implode(', ', $ranges)), $r->ip, $now);
+            $this->audit->log('availability', "$date: " . ($ranges === [] ? 'closed' : implode(', ', $ranges)), $r->ip, $now);
             return $back($action);
         }
         return $this->redirect('admin_availability');
@@ -457,7 +457,7 @@ final class AdminPages
 
     private function redirect(string $page, string $suffix = ''): array
     {
-        return [303, App::securityHeaders() + self::privateHeaders() + ['Location' => $this->v->url($page, 'fr') . $suffix], ''];
+        return [303, App::securityHeaders() + self::privateHeaders() + ['Location' => $this->v->url($page) . $suffix], ''];
     }
 
     private static function privateHeaders(): array
