@@ -14,7 +14,6 @@ $og = rtrim($v->config['app_url'] ?? $v->config['site_url'], '/') . '/assets/img
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="<?= $v->asset('js/theme.js') ?>"></script>
 <title><?= $v->e($title) ?></title>
 <meta name="description" content="<?= $v->e($desc) ?>">
 <?php if ($indexed): ?>
@@ -22,8 +21,7 @@ $og = rtrim($v->config['app_url'] ?? $v->config['site_url'], '/') . '/assets/img
 <?php else: ?>
 <meta name="robots" content="noindex">
 <?php endif; ?>
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C1626" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#05080C">
 <link rel="icon" href="<?= $v->asset('img/favicon.svg') ?>" type="image/svg+xml">
 <link rel="icon" href="<?= $v->asset('img/favicon.png') ?>" sizes="256x256" type="image/png">
 <link rel="apple-touch-icon" href="<?= $v->asset('img/favicon.png') ?>">
@@ -36,7 +34,7 @@ $og = rtrim($v->config['app_url'] ?? $v->config['site_url'], '/') . '/assets/img
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=B612:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= $v->asset('css/qnh.css') ?>">
 <script src="<?= $v->asset('js/lenis.min.js') ?>" defer></script>
 <script src="<?= $v->asset('js/site.js') ?>" defer></script>

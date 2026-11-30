@@ -63,8 +63,7 @@
     </ul>
     <p>
       Without your consent, the site only counts page views per day, with no cookie and nothing about you. You can change
-      your choice at any time with the “Cookies” link at the bottom of every page. Your light or dark theme choice is kept
-      in your browser and never sent.
+      your choice at any time with the “Cookies” link at the bottom of every page.
     </p>
 
     <h2>Your rights</h2>

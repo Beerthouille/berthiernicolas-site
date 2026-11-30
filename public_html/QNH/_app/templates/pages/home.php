@@ -4,11 +4,10 @@ $o = $v->offer;
 [$ctaUrl, $ctaText] = $v->startCta();
 $subjects = $v->subjects();
 $proof = $v->data('proof');
-$questions = array_map(fn(array $list) => $list[array_rand($list)], $v->data('questions'));   // one question per track, a new one on each visit
+$questions = $v->subjectQuestions();   // one question per ATPL subject, a new one on each visit
+$shown = isset($questions['061']) ? '061' : array_key_first($questions);   // the one visible without JavaScript
 $average = $proof['atpl_average'];   // 13 ATPL exams passed, overall average in %
 $passed = count($subjects['atpl']);
-$tracks = $v->list('home.tracks');
-$firstTrack = array_key_first($tracks);   // ATPL first: the main subject
 $letters = ['A', 'B', 'C', 'D'];
 $faq = $v->list('home.faq');
 array_splice($faq, 4, 0, [$v->list('home.faq_pay')[$v->card ? 0 : 1]]);
@@ -36,21 +35,9 @@ $ld = [
 ?>
 <section class="hero" id="top">
   <div class="wrap hero-grid">
+    <h1><?= $v->t('home.title') ?></h1>
     <div class="hero-copy">
-      <h1><?= $v->t('home.title') ?></h1>
-      <p class="lead"><?= $v->t('home.lead') ?></p>
-
-      <div class="track-switch" id="trackSwitch" hidden>
-        <span class="track-label" id="trackLabel"><?= $v->t('home.track_label') ?></span>
-        <div class="seg" role="group" aria-labelledby="trackLabel">
-          <?php foreach ($tracks as $key => [$label]): ?>
-          <button type="button" class="seg-btn<?= $key === $firstTrack ? ' active' : '' ?>" data-track="<?= $key ?>" aria-pressed="<?= $key === $firstTrack ? 'true' : 'false' ?>"><?= $label ?></button>
-          <?php endforeach; ?>
-        </div>
-      </div>
-      <?php foreach ($tracks as $key => [, $text]): ?>
-      <p class="track-text" data-track="<?= $key ?>"<?= $key === $firstTrack ? '' : ' hidden' ?>><?= $text ?></p>
-      <?php endforeach; ?>
+      <p class="lead"><?= $v->t('home.lead') ?><?php if ($average !== null): ?> <?= $v->t('home.lead_average', ['avg' => number_format($average, 1)]) ?><?php endif; ?></p>
 
       <div class="hero-cta">
         <a href="<?= $ctaUrl ?>" class="btn btn-primary btn-lg"><?= $ctaText ?></a>
@@ -58,43 +45,54 @@ $ld = [
       <?php if (!$v->introUsed): ?><p class="hero-note"><?= $v->t('home.cta_intro_note') ?></p><?php endif; ?>
       <?php if ($start = $v->lessonsStart()): ?><p class="opening-note"><?= $v->t('home.lessons_from', ['date' => $start]) ?></p><?php endif; ?>
       <p class="hero-facts"><?= $v->t('home.facts') ?></p>
-      <?php if ($average !== null): ?>
-      <p class="hero-proof"><span><?= $v->t('home.hero_exams', ['n' => (string)$passed]) ?></span><span><?= $v->t('home.hero_average', ['avg' => number_format($average, 1)]) ?></span></p>
-      <?php endif; ?>
     </div>
 
     <figure class="hero-photo">
-      <img src="<?= $v->asset('img/flying.jpg') ?>" alt="<?= $v->e(strip_tags($v->t('home.hero_photo_alt'))) ?>" width="1200" height="900" fetchpriority="high" decoding="async">
+      <img src="<?= $v->asset('img/photo.jpg') ?>" alt="<?= $v->e(strip_tags($v->t('home.hero_photo_alt'))) ?>" width="720" height="960" fetchpriority="high" decoding="async">
     </figure>
-    <div class="hero-quiz">
-      <?php foreach ($questions as $key => $q): $t = $q[$v->lang]; ?>
-      <form class="quiz panel" data-track="<?= $key ?>" data-answer="<?= (int)$q['answer'] ?>"<?= $key === $firstTrack ? '' : ' hidden' ?> aria-labelledby="quiz-<?= $key ?>">
-        <p class="quiz-label"><?= $v->t('home.quiz_label') ?></p>
-        <h2 class="quiz-head" id="quiz-<?= $key ?>"><?= $v->t('home.quiz_head', ['code' => $v->e($q['code']), 'subject' => $v->e($t['subject'])]) ?></h2>
-        <fieldset class="quiz-options">
-          <legend class="quiz-q"><?= $v->e($t['q']) ?></legend>
-          <?php foreach ($t['options'] as $i => $opt): ?>
-          <label class="quiz-option">
-            <input type="radio" name="q-<?= $key ?>" value="<?= $i ?>">
-            <span class="quiz-letter" aria-hidden="true"><?= $letters[$i] ?></span>
-            <span class="quiz-text"><?= $v->e($opt) ?></span>
-          </label>
-          <?php endforeach; ?>
-        </fieldset>
-        <p class="quiz-result" role="status" aria-live="polite"></p>
-        <details class="quiz-why">
-          <summary><?= $v->t('home.quiz_show') ?></summary>
-          <div class="quiz-why-body">
-            <p class="quiz-answer" data-right="<?= $v->e(strip_tags($v->t('home.quiz_right'))) ?>" data-wrong="<?= $v->e(strip_tags($v->t('home.quiz_wrong'))) ?>"><strong><?= $letters[$q['answer']] ?>. <?= $v->e($t['options'][$q['answer']]) ?></strong></p>
-            <h3><?= $v->t('home.quiz_why') ?></h3>
-            <p><?= $v->e($t['why']) ?></p>
-            <?php if (!$v->introUsed): ?><p class="quiz-more"><?= $v->t('home.quiz_more') ?></p><?php endif; ?>
-            <a href="<?= $ctaUrl ?>" class="btn btn-secondary"><?= $ctaText ?></a>
-          </div>
-        </details>
-      </form>
-      <?php endforeach; ?>
+  </div>
+</section>
+
+<section id="band" class="band-section" aria-labelledby="bandTitle">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="bandTitle"><?= $v->t('home.band_title') ?></h2>
+      <p class="lead"><?= $v->t('home.band_hint') ?></p>
     </div>
+  </div>
+  <div class="band" id="subjectBand">
+    <?php foreach ($subjects['atpl'] as $s): if (!isset($questions[$s['code']])) continue; $c = $v->e($s['code']); ?>
+    <button type="button" class="tile subj-<?= $c ?>" data-code="<?= $c ?>" aria-pressed="<?= $s['code'] === $shown ? 'true' : 'false' ?>" aria-controls="quizform-<?= $c ?>"><span class="tile-code"><?= $c ?></span><span class="tile-name"><?= $v->e($s['short']) ?></span></button>
+    <?php endforeach; ?>
+  </div>
+  <div class="wrap band-quiz">
+    <?php foreach ($questions as $code => $q): $t = $q[$v->lang]; $c = $v->e($code); ?>
+    <form class="quiz panel subj-<?= $c ?>" data-code="<?= $c ?>" data-answer="<?= (int)$q['answer'] ?>" id="quizform-<?= $c ?>"<?= $code === $shown ? '' : ' hidden' ?> aria-labelledby="quiz-<?= $c ?>">
+      <p class="quiz-label"><?= $v->t('home.quiz_label') ?></p>
+      <h3 class="quiz-head" id="quiz-<?= $c ?>"><?= $v->t('home.quiz_head', ['code' => $c, 'subject' => $v->e($t['subject'])]) ?></h3>
+      <fieldset class="quiz-options">
+        <legend class="quiz-q"><?= $v->e($t['q']) ?></legend>
+        <?php foreach ($t['options'] as $i => $opt): ?>
+        <label class="quiz-option">
+          <input type="radio" name="q-<?= $c ?>" value="<?= $i ?>">
+          <span class="quiz-letter" aria-hidden="true"><?= $letters[$i] ?></span>
+          <span class="quiz-text"><?= $v->e($opt) ?></span>
+        </label>
+        <?php endforeach; ?>
+      </fieldset>
+      <p class="quiz-result" role="status" aria-live="polite"></p>
+      <details class="quiz-why">
+        <summary><?= $v->t('home.quiz_show') ?></summary>
+        <div class="quiz-why-body">
+          <p class="quiz-answer" data-right="<?= $v->e(strip_tags($v->t('home.quiz_right'))) ?>" data-wrong="<?= $v->e(strip_tags($v->t('home.quiz_wrong'))) ?>"><strong><?= $letters[$q['answer']] ?>. <?= $v->e($t['options'][$q['answer']]) ?></strong></p>
+          <h4><?= $v->t('home.quiz_why') ?></h4>
+          <p><?= $v->e($t['why']) ?></p>
+          <?php if (!$v->introUsed): ?><p class="quiz-more"><?= $v->t('home.quiz_more') ?></p><?php endif; ?>
+          <a href="<?= $ctaUrl ?>" class="btn btn-secondary"><?= $ctaText ?></a>
+        </div>
+      </details>
+    </form>
+    <?php endforeach; ?>
   </div>
 </section>
 
@@ -117,12 +115,13 @@ $ld = [
   <div class="wrap">
     <div class="section-head">
       <h2><?= $v->t('home.method_title') ?></h2>
+      <p class="lead"><?= $v->t('home.method_lead') ?></p>
     </div>
-    <ol class="steps-3">
-      <?php foreach ($v->list('home.steps') as $i => [$title, $text]): ?>
-      <li>
-        <span class="step-n" aria-hidden="true"><?= $i + 1 ?></span>
+    <ol class="route">
+      <?php foreach ($v->list('home.steps') as [$title, $meta, $text]): ?>
+      <li class="waypoint">
         <h3><?= $title ?></h3>
+        <p class="waypoint-meta"><?= $meta ?></p>
         <p><?= $text ?></p>
       </li>
       <?php endforeach; ?>
@@ -141,7 +140,7 @@ $ld = [
       <h3 class="chips-title"><?= $v->t("subjects.$track") ?></h3>
       <ul class="chips">
         <?php foreach ($subjects[$track] as $s): ?>
-        <li><span class="chip-code"><?= $v->e($s['code']) ?></span> <?= $v->e($s['title']) ?></li>
+        <li<?= $track === 'atpl' ? ' class="subj-' . $v->e($s['code']) . '"' : '' ?>><span class="chip-code"><?= $v->e($s['code']) ?></span> <?= $v->e($s['title']) ?></li>
         <?php endforeach; ?>
       </ul>
     </div>
@@ -157,7 +156,7 @@ $ld = [
         <source src="<?= $v->asset($proof['video']) ?>" type="video/mp4">
       </video>
       <?php else: ?>
-      <img src="<?= $v->asset($media ?? 'img/photo.jpg') ?>" alt="<?= $v->t($media ? 'home.about_portrait_alt' : 'home.about_photo_alt') ?>" width="720" height="960" loading="lazy" decoding="async">
+      <img src="<?= $v->asset($media ?? 'img/flying.jpg') ?>" alt="<?= $v->t($media ? 'home.about_portrait_alt' : 'home.about_photo_alt') ?>" width="<?= $media ? 720 : 1200 ?>" height="<?= $media ? 960 : 900 ?>" loading="lazy" decoding="async">
       <?php endif; ?>
     </figure>
     <div class="about-text">

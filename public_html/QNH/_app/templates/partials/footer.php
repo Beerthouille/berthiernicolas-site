@@ -28,7 +28,7 @@ $mail = $v->config['contact_email'];
           <li><a href="<?= $v->url('review') ?>"><?= $v->t('nav.reviews') ?></a></li>
           <li><a href="<?= $v->section('about') ?>"><?= $v->t('nav.about') ?></a></li>
           <li><a href="<?= $v->url('book') ?>"><?= $v->t('nav.book') ?></a></li>
-          <li><a href="<?= $v->url('account') ?>"><?= $v->t('nav.account') ?></a></li>
+          <li><a href="<?= $v->url('account') ?>"><?= $v->t('nav.student_area') ?></a></li>
         </ul>
       </div>
       <div>

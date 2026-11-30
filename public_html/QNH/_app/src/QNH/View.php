@@ -134,7 +134,17 @@ final class View
     {
         $all = require $this->appDir . '/data/subjects.php';
         $i = $this->lang === 'en' ? 2 : 1;
-        return array_map(fn($list) => array_map(fn($s) => ['code' => $s[0], 'title' => $s[$i][0], 'desc' => $s[$i][1]], $list), $all);
+        return array_map(fn($list) => array_map(fn($s) => ['code' => $s[0], 'title' => $s[$i][0], 'desc' => $s[$i][1], 'short' => $s[$i][2] ?? $s[$i][0]], $list), $all);
+    }
+
+    /** Bande des matières de l'accueil : pour chaque matière ATPL qui en a, une question tirée au hasard parmi tous les parcours (ordre des matières). */
+    public function subjectQuestions(): array
+    {
+        $byCode = [];
+        foreach ($this->data('questions') as $list) foreach ($list as $q) $byCode[$q['code']][] = $q;
+        $out = [];
+        foreach ($this->subjects()['atpl'] as $s) if (isset($byCode[$s['code']])) $out[$s['code']] = $byCode[$s['code']][array_rand($byCode[$s['code']])];
+        return $out;
     }
 
     /** Fichier de données de _app/data (preuves, questions du jour…). */

@@ -2,6 +2,7 @@
 // Home page questions: several per track (ATPL, PPL, Retake); one is picked at random on each visit. English only.
 // Questions de type examen, rédigées pour QNH : jamais tirées d'une banque officielle.
 // La première de chaque liste a été relue par Nicolas (24 nov. 2026). Les autres, ajoutées le 24 nov. 2026 par Claude : À RELIRE.
+// 021, 033, 070 et 090 (fin de la liste ATPL) : ajoutées le 30 nov. 2026 par Claude pour que chaque matière ait sa question : À RELIRE.
 // 'answer' : index de la bonne réponse dans 'options' (0 = A).
 declare(strict_types=1);
 
@@ -61,6 +62,51 @@ return [
                 'why' => 'Annex 1 is Personnel Licensing. Annex 2 is the Rules of the Air, Annex 6 the Operation of Aircraft and Annex 11 Air Traffic Services. These numbers come back again and again in 010: learn the main ones by heart.',
             ],
             'answer' => 0,
+        ],
+        [
+            'code' => '021',
+            'en' => [
+                'subject' => 'Airframes, systems, electrics, powerplant',
+                'q' => 'With a constant-speed propeller, you pull the propeller lever back to reduce RPM and leave the throttle where it is. What happens?',
+                'options' => [
+                    'The blade angle increases and the manifold pressure rises slightly',
+                    'The blade angle decreases and the manifold pressure falls',
+                    'The blade angle increases and the manifold pressure does not change',
+                    'The blade angle does not change and the manifold pressure rises',
+                ],
+                'why' => 'The governor coarsens the blades so the propeller absorbs more torque and the engine slows down. At lower RPM the engine draws less air through the same throttle opening, so the pressure in the manifold rises a little. The trap: thinking the manifold pressure only depends on the throttle.',
+            ],
+            'answer' => 0,
+        ],
+        [
+            'code' => '033',
+            'en' => [
+                'subject' => 'Flight planning',
+                'q' => 'Trip fuel 4,000 kg, contingency 5 % of trip fuel, alternate fuel 1,200 kg, final reserve 1,000 kg, taxi fuel 200 kg. What is the minimum fuel on board at take-off?',
+                'options' => ['6,200 kg', '6,400 kg', '6,600 kg', '6,800 kg'],
+                'why' => 'Take-off fuel = trip 4,000 + contingency 200 + alternate 1,200 + final reserve 1,000 = 6,400 kg. The taxi fuel is burnt before take-off: adding it gives the block fuel, 6,600 kg, which is the trap.',
+            ],
+            'answer' => 1,
+        ],
+        [
+            'code' => '070',
+            'en' => [
+                'subject' => 'Operational procedures',
+                'q' => 'In the Global Reporting Format, a runway is reported with runway condition code 6. What does it mean?',
+                'options' => ['The runway is dry', 'The runway is wet, braking good', 'The runway is contaminated, braking medium', 'The runway is icy, braking nil'],
+                'why' => 'The runway condition code runs from 6 down to 0. 6 is a dry runway; 5 is good braking (for example wet, water 3 mm or less); 0 is less than poor (wet ice, water on compacted snow). The trap: reading 6 as the worst grade, like a hazard level.',
+            ],
+            'answer' => 0,
+        ],
+        [
+            'code' => '090',
+            'en' => [
+                'subject' => 'Communications',
+                'q' => 'Your radio fails completely during a VFR flight. Which transponder code do you select?',
+                'options' => ['7500', '7600', '7700', '7000'],
+                'why' => 'Squawk 7600 for a radio communication failure. 7500 is unlawful interference, 7700 is emergency, and 7000 is the European VFR conspicuity code you squawk when no code has been assigned. A memory aid: "75 taken alive, 76 radio fix, 77 going to heaven".',
+            ],
+            'answer' => 1,
         ],
     ],
     'ppl' => [

@@ -23,14 +23,11 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
         <a href="<?= $v->url('account') ?>" class="menu-only"><?= $v->student ? $v->t('nav.account_signed', ['first' => $v->e($v->student['first'])]) : $v->t('nav.account') ?></a>
         <?php endif; ?>
       </nav>
-      <div class="head-tools">
-        <button type="button" class="icon-btn" id="themeToggle" aria-label="<?= $v->t('nav.theme') ?>"><span id="toggleLabel" aria-hidden="true"></span></button>
-      </div>
     </div>
     <?php if (!$app): ?>
     <?php if ($v->student): $first = $v->e($v->student['first']); ?>
     <a href="<?= $v->url('account') ?>" class="btn btn-ghost head-portal signed-in" aria-label="<?= $v->e(strip_tags($v->t('nav.account_signed', ['first' => $first]))) ?>" title="<?= $v->e(strip_tags($v->t('nav.account_signed', ['first' => $first]))) ?>">
-      <span class="avatar" aria-hidden="true"><?= $v->e(mb_strtoupper(mb_substr($v->student['first'], 0, 1))) ?></span><span class="who"><?= $first ?></span>
+      <span class="avatar" aria-hidden="true"><?= $v->e(mb_strtoupper(mb_substr($v->student['first'], 0, 1))) ?></span><span class="who"><?= $v->t('nav.student_area') ?></span>
     </a>
     <?php else: ?>
     <a href="<?= $v->url('account') ?>" class="btn btn-ghost head-portal"><?= $v->t('nav.account') ?></a>

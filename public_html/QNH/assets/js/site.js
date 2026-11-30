@@ -1,22 +1,24 @@
-// QNH Formation — page behaviour: theme switch, mobile menu, home switches and live question, forms.
+// QNH Formation — page behaviour: mobile menu, home switches and live question, forms.
 // Everything works without it; this only enhances.
 (function () {
   'use strict';
   var html = document.documentElement;
 
-  // ---------- Theme ----------
-  var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
-  var MOON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 1020.354 15.354z"/></svg>';
-  var themeBtn = document.getElementById('themeToggle');
-  var themeIcon = document.getElementById('toggleLabel');
-  function paintIcon() { if (themeIcon) themeIcon.innerHTML = html.getAttribute('data-theme') === 'night' ? MOON : SUN; }
-  paintIcon();
-  if (themeBtn) themeBtn.addEventListener('click', function () {
-    var next = html.getAttribute('data-theme') === 'night' ? 'day' : 'night';
-    html.setAttribute('data-theme', next);
-    try { localStorage.setItem('qnh-theme', next); } catch (e) {}
-    paintIcon();
-  });
+  // ---------- Sections: their parts rise in once, staggered, as they arrive (CSS does nothing if motion is reduced) ----------
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var parts = document.querySelectorAll('main section:not(.hero) .wrap > *, main .band .tile');
+    if (parts.length) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      parts.forEach(function (el, i) {
+        el.setAttribute('data-reveal', '');
+        el.style.transitionDelay = (el.classList.contains('tile') ? (i % 13) * 40 : (Array.prototype.indexOf.call(el.parentNode.children, el) % 4) * 80) + 'ms';
+        io.observe(el);
+      });
+      html.classList.add('reveal-on');
+    }
+  }
 
   // ---------- Mobile menu ----------
   var menuBtn = document.getElementById('menuBtn');
@@ -32,26 +34,22 @@
     if (e.key === 'Escape' && menu && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
   });
 
-  // ---------- Home: « I'm preparing » switch (question + text), live question ----------
-  // Without JS: the ATPL question works with its « show the answer » link.
-  function pressed(seg, key) {
-    seg.querySelectorAll('.seg-btn').forEach(function (b) {
-      var on = b.dataset.track === key;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
-  }
-  var trackSeg = document.getElementById('trackSwitch');
-  if (trackSeg) {
-    trackSeg.hidden = false;
-    trackSeg.addEventListener('click', function (e) {
-      var b = e.target.closest('.seg-btn');
-      if (!b) return;
-      var key = b.dataset.track;
-      pressed(trackSeg, key);
-      document.querySelectorAll('.track-text[data-track], .quiz[data-track]').forEach(function (el) { el.hidden = el.dataset.track !== key; });
-    });
-  }
+  // ---------- Home: subject band, one exam-style question per subject ----------
+  // Without JS: one question is shown and works with its « show the answer » link.
+  var band = document.getElementById('subjectBand');
+  if (band) band.addEventListener('click', function (e) {
+    var tile = e.target.closest('.tile');
+    if (!tile) return;
+    var code = tile.dataset.code;
+    band.querySelectorAll('.tile').forEach(function (t) { t.setAttribute('aria-pressed', String(t === tile)); });
+    document.querySelectorAll('.quiz[data-code]').forEach(function (q) { q.hidden = q.dataset.code !== code; });
+    // Phone: the question opens below the band, often off screen: bring it up (smoothly unless motion is reduced)
+    var form = document.getElementById('quizform-' + code);
+    if (form && form.getBoundingClientRect().top > window.innerHeight - 160) {
+      var y = form.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(html).scrollPaddingTop) || 0);
+      if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  });
   document.querySelectorAll('.quiz').forEach(function (quiz) {
     var right = +quiz.dataset.answer, letters = 'ABCD';
     quiz.addEventListener('change', function (e) {
