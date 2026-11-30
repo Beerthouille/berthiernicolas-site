@@ -35,16 +35,20 @@
   });
 
   // ---------- Home: subject band, one exam-style question per subject ----------
-  // Without JS: one question is shown and works with its « show the answer » link.
+  // No question until a subject is picked; picking it again closes it. Without JS the band stays hidden (its buttons would do nothing).
   var band = document.getElementById('subjectBand');
+  if (band) band.closest('section').hidden = false;
   if (band) band.addEventListener('click', function (e) {
     var tile = e.target.closest('.tile');
     if (!tile) return;
-    var code = tile.dataset.code;
-    band.querySelectorAll('.tile').forEach(function (t) { t.setAttribute('aria-pressed', String(t === tile)); });
+    var open = tile.getAttribute('aria-pressed') !== 'true';
+    var code = open ? tile.dataset.code : '';
+    band.querySelectorAll('.tile').forEach(function (t) { t.setAttribute('aria-pressed', String(open && t === tile)); });
     document.querySelectorAll('.quiz[data-code]').forEach(function (q) { q.hidden = q.dataset.code !== code; });
+    if (!open) return;
     // Phone: the question opens below the band, often off screen: bring it up (smoothly unless motion is reduced)
     var form = document.getElementById('quizform-' + code);
+    form.classList.remove('opening'); void form.offsetWidth; form.classList.add('opening');   // replay the opening animation (CSS)
     if (form && form.getBoundingClientRect().top > window.innerHeight - 160) {
       var y = form.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(html).scrollPaddingTop) || 0);
       if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

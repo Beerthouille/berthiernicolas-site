@@ -1489,3 +1489,17 @@ footer{border-top:0;}
 /* Long names break only at their soft hyphens (data/subjects.php), never mid-word */
 .band .tile-name{hyphens:manual;max-width:100%;}
 .cta-band :focus-visible{outline-color:var(--on-accent);}   /* the cyan ring disappears on the green band */
+
+/* ---------- The question box opens: it drops in from the band, its colour bar draws down, the answers follow ---------- */
+@keyframes quiz-open{from{opacity:0;transform:translateY(-16px);}}
+@keyframes quiz-bar{from{border-left-color:transparent;}}
+@keyframes quiz-line{from{opacity:0;transform:translateX(-12px);}}
+@media (prefers-reduced-motion:no-preference){
+  .band-quiz .quiz.opening{animation:quiz-open .45s var(--ease) both,quiz-bar .6s var(--ease) both;}
+  .band-quiz .quiz.opening .quiz-q,.band-quiz .quiz.opening .quiz-option{animation:quiz-line .4s var(--ease) both;}
+  .band-quiz .quiz.opening .quiz-q{animation-delay:.08s;}
+  .band-quiz .quiz.opening .quiz-option:nth-of-type(1){animation-delay:.14s;}
+  .band-quiz .quiz.opening .quiz-option:nth-of-type(2){animation-delay:.2s;}
+  .band-quiz .quiz.opening .quiz-option:nth-of-type(3){animation-delay:.26s;}
+  .band-quiz .quiz.opening .quiz-option:nth-of-type(4){animation-delay:.32s;}
+}

@@ -4,8 +4,7 @@ $o = $v->offer;
 [$ctaUrl, $ctaText] = $v->startCta();
 $subjects = $v->subjects();
 $proof = $v->data('proof');
-$questions = $v->subjectQuestions();   // one question per ATPL subject, a new one on each visit
-$shown = isset($questions['061']) ? '061' : array_key_first($questions);   // the one visible without JavaScript
+$questions = $v->subjectQuestions();   // one question per ATPL subject, a new one on each visit; none shown until a subject is picked
 $average = $proof['atpl_average'];   // 13 ATPL exams passed, overall average in %
 $passed = count($subjects['atpl']);
 $letters = ['A', 'B', 'C', 'D'];
@@ -53,7 +52,7 @@ $ld = [
   </div>
 </section>
 
-<section id="band" class="band-section" aria-labelledby="bandTitle">
+<section id="band" class="band-section" aria-labelledby="bandTitle" hidden>
   <div class="wrap">
     <div class="section-head">
       <h2 id="bandTitle"><?= $v->t('home.band_title') ?></h2>
@@ -62,12 +61,12 @@ $ld = [
   </div>
   <div class="band" id="subjectBand">
     <?php foreach ($subjects['atpl'] as $s): if (!isset($questions[$s['code']])) continue; $c = $v->e($s['code']); ?>
-    <button type="button" class="tile subj-<?= $c ?>" data-code="<?= $c ?>" aria-pressed="<?= $s['code'] === $shown ? 'true' : 'false' ?>" aria-controls="quizform-<?= $c ?>"><span class="tile-code"><?= $c ?></span><span class="tile-name"><?= $v->e($s['short']) ?></span></button>
+    <button type="button" class="tile subj-<?= $c ?>" data-code="<?= $c ?>" aria-pressed="false" aria-controls="quizform-<?= $c ?>"><span class="tile-code"><?= $c ?></span><span class="tile-name"><?= $v->e($s['short']) ?></span></button>
     <?php endforeach; ?>
   </div>
   <div class="wrap band-quiz">
     <?php foreach ($questions as $code => $q): $t = $q[$v->lang]; $c = $v->e($code); ?>
-    <form class="quiz panel subj-<?= $c ?>" data-code="<?= $c ?>" data-answer="<?= (int)$q['answer'] ?>" id="quizform-<?= $c ?>"<?= $code === $shown ? '' : ' hidden' ?> aria-labelledby="quiz-<?= $c ?>">
+    <form class="quiz panel subj-<?= $c ?>" data-code="<?= $c ?>" data-answer="<?= (int)$q['answer'] ?>" id="quizform-<?= $c ?>" hidden aria-labelledby="quiz-<?= $c ?>">
       <p class="quiz-label"><?= $v->t('home.quiz_label') ?></p>
       <h3 class="quiz-head" id="quiz-<?= $c ?>"><?= $v->t('home.quiz_head', ['code' => $c, 'subject' => $v->e($t['subject'])]) ?></h3>
       <fieldset class="quiz-options">
