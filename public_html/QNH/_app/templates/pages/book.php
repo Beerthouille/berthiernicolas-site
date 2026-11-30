@@ -7,6 +7,7 @@
 $o = $v->offer;
 $student ??= null;
 $introUsed ??= false;   // appel découverte déjà pris : plus proposé
+$balance ??= 0;         // heures de pack disponibles (élève connecté)
 if ($introUsed && $form['type'] === 'intro') $form['type'] = '';
 $subjects = $v->subjects();
 $err = fn(string $k) => isset($errors[$k]) ? '<span class="field-err" role="alert">' . $v->t('book.err.' . $errors[$k]) . '</span>' : '';
@@ -147,14 +148,18 @@ $data = [
           <fieldset class="pay-box" id="payBox"<?= $form['type'] === 'lesson' ? '' : ' hidden' ?>>
           <legend class="field-label"><?= $v->t('book.pay_title') ?></legend>
           <?php $pay = $cardEnabled ? $form['pay'] : 'credits'; ?>
+          <?php ob_start(); ?>
           <label class="choice compact">
             <input type="radio" name="pay" value="card"<?= $pay === 'card' ? ' checked' : '' ?><?= $cardEnabled ? '' : ' disabled' ?>>
             <span class="choice-body"><span class="choice-title"><?= $v->t('book.pay_card') ?></span><span class="choice-desc"><?= $cardEnabled ? $v->t('book.pay_card_d') : $v->t('book.pay_card_off') ?></span></span>
           </label>
+          <?php $cardChoice = ob_get_clean(); ob_start(); ?>
           <label class="choice compact">
             <input type="radio" name="pay" value="credits"<?= $pay === 'credits' ? ' checked' : '' ?>>
-            <span class="choice-body"><span class="choice-title"><?= $v->t('book.pay_credits') ?></span><span class="choice-desc"><?= $v->t('book.pay_credits_d') ?></span></span>
+            <span class="choice-body"><span class="choice-title"><?= $v->t('book.pay_credits') ?></span><span class="choice-desc"><?= $balance > 0 ? $v->t('book.pay_credits_left', ['n' => (string)$balance]) : $v->t('book.pay_credits_d') ?></span></span>
           </label>
+          <?php $creditsChoice = ob_get_clean(); ?>
+          <?= $balance > 0 ? $creditsChoice . $cardChoice : $cardChoice . $creditsChoice   // hours already paid for come first ?>
           <label class="check">
             <input type="checkbox" name="terms" value="1"<?= $form['terms'] ? ' checked' : '' ?><?= isset($errors['terms']) ? ' aria-invalid="true"' : '' ?>>
             <span><?= $v->t('book.terms_session', ['terms_url' => $v->url('terms')]) ?></span>

@@ -130,7 +130,7 @@ final class App
             str_starts_with($page, 'account') => (new AccountPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
                 $this->studentAuth($base, $r), $this->clock, fn(View $v, string $tpl, array $data, int $status, array $headers) => $this->page($v, $data, $status, $headers, $tpl), $this->flights, $this->accounts))->handle($page, $r),
             $page === 'book' && $r->method === 'POST' => $this->bookPost($r, $view, $origin),
-            $page === 'book' => $this->page($view, ['form' => $this->prefill($this->bookForm($r->query), $base, $r), 'errors' => [], 'cardEnabled' => $this->payments->cardEnabled()] + $this->who($this->student($base, $r))),
+            $page === 'book' => $this->bookPage($r, $view, $base),
             $page === 'book_done' => $this->bookDone($r, $view, $base),
             $page === 'home' => $this->page($view, ['reviews' => $this->shownReviews()]),
             $page === 'review' => $this->reviewPage($r, $view, $base),
@@ -340,7 +340,17 @@ final class App
     /** Page de réservation : l'élève connecté, et s'il a déjà eu son appel découverte (alors plus proposé). */
     private function who(?array $student): array
     {
-        return ['student' => $student, 'introUsed' => $student !== null && $this->bookings->introUsed($student['email'])];
+        return ['student' => $student, 'introUsed' => $student !== null && $this->bookings->introUsed($student['email']),
+            'balance' => $student !== null ? $this->payments->balance($student['email']) : 0];
+    }
+
+    /** Page de réservation : un élève qui a des heures de pack les voit cochées d'office (sauf choix explicite dans l'adresse). */
+    private function bookPage(Request $r, View $view, string $base): array
+    {
+        $who = $this->who($this->student($base, $r));
+        $form = $this->prefill($this->bookForm($r->query), $base, $r);
+        if ($who['balance'] > 0 && !isset($r->query['pay'])) $form['pay'] = 'credits';
+        return $this->page($view, ['form' => $form, 'errors' => [], 'cardEnabled' => $this->payments->cardEnabled()] + $who);
     }
 
     /** Vers la connexion, puis retour ici (avec les choix déjà faits : formule, jour, heure…). */
