@@ -29,6 +29,24 @@ final class AccountPages
     }
 
     /** Après connexion : compléter le compte si besoin, sinon revenir où l'élève allait (ou son espace). */
+    /** Lien de vérification de l'adresse (seulement si elle ne l'est pas encore ; une fois par minute au plus). */
+    private function sendVerify(string $email, string $next, int $now): void
+    {
+        $token = $this->accounts->issueVerify($email, $now);
+        if ($token === null) return;
+        $q = ['e' => $email, 't' => $token] + ($next !== '' ? ['next' => $next] : []);
+        $this->notices->verifyEmail($email, $this->v->absolute('account_verify') . '?' . http_build_query($q));
+    }
+
+    /** Clic sur le lien de l'e-mail (connecté ou non, sur n'importe quel appareil) : retour à la réservation commencée. */
+    private function verify(Request $r, \DateTimeImmutable $now): array
+    {
+        $next = $this->safeNext((string)($r->query['next'] ?? ''));
+        $ok = $this->accounts->checkVerify((string)($r->query['e'] ?? ''), (string)($r->query['t'] ?? ''), $now->getTimestamp());
+        if ($ok && $next !== '') return [303, App::securityHeaders() + ['Cache-Control' => 'no-store', 'Location' => $next], ''];
+        return $this->redirect('account', '?done=' . ($ok ? 'verified' : 'verify_invalid'));
+    }
+
     private function afterSignIn(string $next): array
     {
         $email = (string)$this->auth->current((($this->clock)())->getTimestamp());
@@ -68,14 +86,23 @@ final class AccountPages
 
         if ($post && !$r->sameOrigin()) return $this->redirect('account');
         if ($page === 'account_flight') return $this->flight($r, $now);   // lien signé de l'e-mail : pas besoin d'être connecté
+        if ($page === 'account_verify') return $this->verify($r, $now);   // idem : lien de vérification de l'adresse
 
         // ---------- Pas connecté : e-mail + mot de passe, ou code par e-mail (première fois, mot de passe oublié) ----------
         // « next » : page où revenir ensuite (réservation commencée, achat d'heures), seulement une adresse de ce site.
         $next = $this->safeNext((string)($r->post['next'] ?? $r->query['next'] ?? ''));
         if ($email === null) {
             if ($page !== 'account') return $this->redirect('account');
-            $login = fn(string $step, ?string $error, string $mail, int $status = 200) => $this->page('account/login', ['step' => $step, 'error' => $error, 'email' => $mail, 'next' => $next], $status);
+            $login = fn(string $step, ?string $error, string $mail, int $status = 200) => $this->page('account/login', ['step' => $step, 'error' => $error, 'email' => $mail, 'next' => $next,
+                'reset' => isset($r->query['reset']), 'done' => (string)($r->query['done'] ?? '')], $status);
             $mail = (string)($r->post['email'] ?? '');
+            if ($post && $action === 'signup') {
+                // Inscription : compte et connexion tout de suite ; l'adresse se vérifie par lien, seulement exigé pour réserver
+                $res = $this->auth->signup($mail, (string)($r->post['password'] ?? ''), $r->ip, $now->getTimestamp(), Tracker::vid($r));
+                if ($res !== 'ok') return $login('signup', $res, $mail, $res === 'limited' ? 429 : 422);
+                $this->sendVerify(mb_strtolower(trim($mail)), $next, $now->getTimestamp());
+                return $this->afterSignIn($next);
+            }
             if ($post && $action === 'password') {
                 $res = $this->auth->loginPassword($mail, (string)($r->post['password'] ?? ''), $r->ip, $now->getTimestamp());
                 if ($res === 'ok') return $this->afterSignIn($next);
@@ -93,7 +120,7 @@ final class AccountPages
             }
             if ($post && $action === 'restart') $this->auth->restart();
             $pending = $post && $action === 'restart' ? null : $this->auth->pending();
-            $step = $pending ? 'code' : ($post && $action === 'restart' || isset($r->query['code']) ? 'email' : 'password');
+            $step = $pending ? 'code' : ($post && $action === 'restart' || isset($r->query['code']) ? 'email' : (isset($r->query['signup']) ? 'signup' : 'password'));
             return $login($step, null, $pending ?? '');
         }
 
@@ -102,6 +129,10 @@ final class AccountPages
         if ($post && $action === 'logout') {
             $this->auth->logout();
             return $this->redirect('account');
+        }
+        if ($post && $action === 'resend_verify') {
+            $this->sendVerify($email, $next, $now->getTimestamp());
+            return $next !== '' ? [303, App::securityHeaders() + ['Cache-Control' => 'no-store', 'Location' => $next . (str_contains($next, '?') ? '&' : '?') . 'verify=sent'], ''] : $this->redirect('account', '?done=verify_sent');
         }
         // Compte à compléter (nom, adresse, mot de passe) avant tout le reste
         if ($page === 'account_profile' || !$this->accounts->complete($email)) return $this->profile($r, $email, $now, $next);

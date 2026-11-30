@@ -7,7 +7,7 @@ namespace QNH;
 
 final class StudentAuth
 {
-    private const IDLE_S = 8 * 3600;
+    private const IDLE_S = PhpSession::LIFETIME_S;   // 30 jours sans visite, puis reconnexion
 
     public function __construct(
         private readonly Session $session,
@@ -27,6 +27,19 @@ final class StudentAuth
         $this->session->set('student_pending', $email);
         $this->notices->loginCode($email, $lang, $this->codes->issue($email, 'login', $now));
         return 'sent';
+    }
+
+    /** Inscription : compte créé et élève connecté tout de suite ; l'adresse se vérifie ensuite (lien par e-mail).
+     *  'ok' | 'invalid' | 'password' | 'exists' | 'limited' */
+    public function signup(string $email, string $password, string $ip, int $now, ?string $vid = null): string
+    {
+        $email = mb_strtolower(trim($email));
+        if (mb_strlen($email) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL)) return 'invalid';
+        if (mb_strlen($password) < Accounts::PASSWORD_MIN || strlen($password) > 200) return 'password';
+        if (!$this->limit->hit('signup-ip', $ip, 5, 3600, $now)) return 'limited';
+        if (!$this->accounts->create($email, $password, new \DateTimeImmutable('@' . $now), $vid)) return 'exists';
+        $this->start($email, 'password', $now);
+        return 'ok';
     }
 
     /** 'ok' | 'wrong' (adresse ou mot de passe, sans dire lequel) | 'limited' */
@@ -59,6 +72,7 @@ final class StudentAuth
         if ($email === null) return 'expired';
         $res = $this->codes->check($email, 'login', $code, $now);
         if ($res !== 'ok') return $res;
+        $this->accounts->markVerified($email);   // le code reçu prouve l'adresse
         $this->start($email, 'code', $now);
         return 'ok';
     }

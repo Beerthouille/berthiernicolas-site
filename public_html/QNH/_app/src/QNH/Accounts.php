@@ -1,6 +1,8 @@
 <?php
 // Comptes élèves (var/accounts.json), par adresse e-mail : nom, adresse postale (reçus), mot de passe (empreinte seulement).
-// Le compte est créé après la première connexion par code e-mail ; il faut un compte complet pour réserver ou acheter.
+// Inscription par e-mail + mot de passe (compte « unverified » jusqu'au clic sur le lien reçu), ou première connexion par code
+// e-mail (adresse déjà prouvée). Il faut un compte complet pour préparer une réservation, et une adresse vérifiée pour la valider.
+// Comptes d'avant le 30 nov. 2026 : pas de clé « unverified », donc vérifiés (créés par code e-mail).
 declare(strict_types=1);
 
 namespace QNH;
@@ -9,6 +11,7 @@ final class Accounts
 {
     public const PASSWORD_MIN = 10;
     private const LIMITS = ['first' => 60, 'last' => 60, 'line1' => 120, 'line2' => 120, 'postcode' => 12, 'city' => 80, 'country' => 60];
+    public const VERIFY_TTL_S = 7 * 86400;   // lien de vérification valable 7 jours
 
     public function __construct(private readonly Store $store)
     {
@@ -69,6 +72,60 @@ final class Accounts
             $a['updated'] = $now->format(DATE_ATOM);
             $all[$key] = $a;
         });
+    }
+
+    /** Inscription : compte avec mot de passe seulement (nom et adresse ensuite), adresse à vérifier. false : l'adresse a déjà un compte. */
+    public function create(string $email, string $password, \DateTimeImmutable $now, ?string $vid = null): bool
+    {
+        $key = self::key($email);
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        return $this->store->update('accounts', function (array &$all) use ($key, $hash, $now, $vid) {
+            if (isset($all[$key])) return false;
+            $all[$key] = ['created' => $now->format(DATE_ATOM), 'password_hash' => $hash, 'unverified' => true] + ($vid !== null ? ['vid' => $vid] : []);
+            return true;
+        });
+    }
+
+    /** Adresse e-mail prouvée (lien cliqué, ou connexion par code) : seule condition en plus pour réserver ou acheter. */
+    public function verified(string $email): bool
+    {
+        $a = $this->find($email);
+        return $a !== null && empty($a['unverified']);
+    }
+
+    public function markVerified(string $email): void
+    {
+        $key = self::key($email);
+        $this->store->update('accounts', function (array &$all) use ($key) {
+            if (isset($all[$key])) unset($all[$key]['unverified'], $all[$key]['verify_hash'], $all[$key]['verify_expires']);
+        });
+    }
+
+    /** Nouveau jeton pour le lien de vérification (seule son empreinte est gardée). null : déjà vérifié, ou un envoi il y a moins d'une minute. */
+    public function issueVerify(string $email, int $now): ?string
+    {
+        $key = self::key($email);
+        $token = bin2hex(random_bytes(32));
+        $ok = $this->store->update('accounts', function (array &$all) use ($key, $token, $now) {
+            $a = $all[$key] ?? null;
+            if ($a === null || empty($a['unverified']) || $now - (int)($a['verify_sent'] ?? 0) < 60) return false;
+            $all[$key]['verify_hash'] = hash('sha256', $token);
+            $all[$key]['verify_expires'] = $now + self::VERIFY_TTL_S;
+            $all[$key]['verify_sent'] = $now;
+            return true;
+        });
+        return $ok ? $token : null;
+    }
+
+    /** Lien cliqué : jeton juste et pas expiré => adresse vérifiée. */
+    public function checkVerify(string $email, string $token, int $now): bool
+    {
+        $a = $this->find($email);
+        if ($a === null) return false;
+        if (empty($a['unverified'])) return true;   // déjà vérifiée (second clic)
+        if (!is_string($a['verify_hash'] ?? null) || (int)($a['verify_expires'] ?? 0) < $now || !hash_equals($a['verify_hash'], hash('sha256', $token))) return false;
+        $this->markVerified($email);
+        return true;
     }
 
     /** Mot de passe juste ? (comparaison en temps constant même pour une adresse inconnue) */

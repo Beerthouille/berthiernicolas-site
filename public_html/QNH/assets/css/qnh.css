@@ -1436,7 +1436,6 @@ section.tinted{background:var(--surface);}
 .band .tile-name{font-family:var(--font-display);font-weight:700;font-size:var(--fs-xs);line-height:1.2;}
 .band .tile:hover{filter:brightness(1.08);}
 .band .tile:focus-visible{outline:3px solid #05080C;outline-offset:-6px;}   /* dark ring: at least 6:1 on every subject colour */
-.band .tile[aria-pressed="true"]{box-shadow:inset 0 -10px 0 var(--bg);}
 @media (prefers-reduced-motion:no-preference){ .band .tile:hover{transform:translateY(-6px);} }
 .band-quiz{margin-top:var(--s-7);}
 .band-quiz .quiz{max-width:860px;border:0;border-left:10px solid var(--subj);background:var(--surface);box-shadow:none;}
@@ -1502,4 +1501,31 @@ footer{border-top:0;}
   .band-quiz .quiz.opening .quiz-option:nth-of-type(2){animation-delay:.2s;}
   .band-quiz .quiz.opening .quiz-option:nth-of-type(3){animation-delay:.26s;}
   .band-quiz .quiz.opening .quiz-option:nth-of-type(4){animation-delay:.32s;}
+}
+
+/* ---------- Sign-in page: two equal choices at the top (sign in / first time), forgotten password on its own ---------- */
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg);margin-bottom:var(--s-2);}
+.auth-tab{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s-3);text-align:center;font-weight:700;color:var(--ink-2);text-decoration:none;transition:background var(--t-fast),color var(--t-fast);}
+.auth-tab:hover{color:var(--ink);background:var(--surface-2);}
+.auth-tab[aria-current="page"]{background:var(--accent);color:var(--on-accent);}
+.account-forgot{margin:var(--s-2) 0 0;font-size:var(--fs-sm);text-align:right;}
+.account-forgot a{color:var(--blue);}
+
+/* ---------- Subject band: the picked tile springs up with a diamond pointing at its question, the others dim ----------
+   (after the reveal rules on purpose: same specificity, so these transforms win) */
+.band .tile[data-code]{position:relative;transition:transform .45s cubic-bezier(.34,1.56,.64,1),filter .3s var(--ease);}
+.band .tile[data-code]::after{content:"";position:absolute;left:50%;bottom:-13px;width:26px;height:26px;background:var(--subj);
+  transform:translateX(-50%) rotate(45deg) scale(0);transition:transform .35s cubic-bezier(.34,1.56,.64,1) .08s;}
+.band .tile[data-code][aria-pressed="true"]{z-index:1;transform:translateY(-12px);}
+.band .tile[data-code][aria-pressed="true"]::after{transform:translateX(-50%) rotate(45deg) scale(1);}
+.band:has(.tile[aria-pressed="true"]) .tile[data-code]:not([aria-pressed="true"]){filter:saturate(.45) brightness(.6);}
+.band:has(.tile[aria-pressed="true"]) .tile[data-code]:not([aria-pressed="true"]):hover{filter:none;}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .band .tile[data-code]:not([aria-pressed="true"]):hover{transform:translateY(-6px);}
+}
+@media (prefers-reduced-motion:reduce){ .band .tile[data-code],.band .tile[data-code]::after{transition:none;} }
+/* Tiles in several rows (tablet, phone): the picked one pops above its neighbours; no pointer, it would point into the grid */
+@media (max-width:1080px){
+  .band .tile[data-code][aria-pressed="true"]{transform:scale(1.08);box-shadow:0 10px 24px -8px rgba(0,0,0,.8);}
+  .band .tile[data-code]::after{display:none;}
 }

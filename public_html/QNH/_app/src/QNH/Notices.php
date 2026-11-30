@@ -62,6 +62,13 @@ final class Notices
             "Your QNH admin sign-in code: $code\n\nValid for 15 minutes. If this wasn't you, change your Firebase account password.");
     }
 
+    /** Inscription : lien pour vérifier l'adresse (nécessaire seulement pour réserver ou acheter). */
+    public function verifyEmail(string $email, string $link): void
+    {
+        $v = ($this->viewFor)('en');
+        $this->mailer->send($email, self::plain($v->t('mail.verify_subject')), self::plain($v->t('mail.verify_body', ['link' => $link])), $this->config['contact_email']);
+    }
+
     public function loginCode(string $email, string $lang, string $code): void
     {
         $v = ($this->viewFor)($lang);

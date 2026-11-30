@@ -18,6 +18,7 @@ final class Routes
         'account_move' => ['en' => 'account/move'],
         'account_receipt' => ['en' => 'account/receipt'],
         'account_flight' => ['en' => 'account/flight'],
+        'account_verify' => ['en' => 'account/verify'],
         'account_profile' => ['en' => 'account/details'],
         'legal' => ['en' => 'legal-notice'],
         'terms' => ['en' => 'terms'],

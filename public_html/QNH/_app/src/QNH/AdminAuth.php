@@ -7,7 +7,7 @@ namespace QNH;
 
 final class AdminAuth
 {
-    private const IDLE_S = 4 * 3600;
+    private const IDLE_S = PhpSession::LIFETIME_S;   // 30 jours sans visite ; la connexion garde mot de passe + code e-mail
     private const STEP_S = 600;     // 10 min pour saisir le code après le mot de passe
 
     public function __construct(

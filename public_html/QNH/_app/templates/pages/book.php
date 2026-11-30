@@ -136,6 +136,7 @@ $data = [
           <?php else: ?>
           <p class="who-box"><?= $v->t('book.booking_as', ['name' => $v->e($student['first'] . ' ' . $student['last']), 'email' => $v->e($student['email'])]) ?>
             <a href="<?= $v->url('account_profile') ?>"><?= $v->t('book.edit_details') ?></a></p>
+          <?php if (!($verified ?? true)): ?><?= $v->render('partials/verify-box', ['student' => $student, 'studentCsrf' => $studentCsrf ?? '']) ?><?php endif; ?>
           <?php endif; ?>
           <div class="form-grid">
             <div class="field full">

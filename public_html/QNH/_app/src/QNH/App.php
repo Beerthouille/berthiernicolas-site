@@ -24,6 +24,7 @@ final class App
     private readonly array $offer;
     private readonly \DateTimeZone $tz;
     private readonly Store $store;
+    private readonly string $sessionDir;   // sessions gardées 30 jours, hors du dossier partagé du serveur
     private readonly Bookings $bookings;
     private readonly RateLimit $limit;
     private readonly Payments $payments;
@@ -57,6 +58,7 @@ final class App
         $varDir ??= "$appDir/var";
         $this->tz = new \DateTimeZone($config['timezone']);
         $this->store = new Store($varDir);
+        $this->sessionDir = "$varDir/sessions";
         $offer = Settings::apply($offer, $this->store->read('settings'));   // réglages modifiés dans l'admin
         $this->offer = $offer;
         $this->bookings = new Bookings($this->store, $offer, require "$appDir/data/subjects.php", $this->tz);
@@ -125,7 +127,7 @@ final class App
             $page === 'agenda' => $this->agenda($r),
             $page === 'stripe' => $this->webhook($r),
             str_starts_with($page, 'admin') => (new AdminPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
-                new AdminAuth($this->session ??= new PhpSession("$base/", $r->https), $this->limit, $this->firebase, new EmailCodes($this->store), fn(string $code) => $this->notices->adminCode($code)),
+                new AdminAuth($this->session ??= new PhpSession("$base/", $r->https, 'qnh_admin', 'Strict', $this->sessionDir), $this->limit, $this->firebase, new EmailCodes($this->store), fn(string $code) => $this->notices->adminCode($code)),
                 new Audit($this->store), new Settings($this->store), $this->offer, $this->clock, $this->flights, $this->accounts, $this->tracker, $this->reviews))->handle($page, $r),
             str_starts_with($page, 'account') => (new AccountPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
                 $this->studentAuth($base, $r), $this->clock, fn(View $v, string $tpl, array $data, int $status, array $headers) => $this->page($v, $data, $status, $headers, $tpl), $this->flights, $this->accounts))->handle($page, $r),
@@ -216,6 +218,7 @@ final class App
             return $this->toSignIn($view, $view->url('book') . '?' . http_build_query(array_intersect_key($r->post, array_flip(['type', 'hours', 'subject', 'date', 'time']))));
         }
         $form = self::withAccount($form, $account);
+        if (!$this->accounts->verified($account['email'])) return $fail(['form' => 'verify']);   // tout se prépare sans ; seule la validation l'exige
         if ($form['type'] === 'intro' && $this->bookings->introUsed($account['email'])) return $fail(['type' => 'intro_used']);
         if ($form['type'] === 'lesson' && $form['pay'] === 'card' && !$card) return $fail(['form' => 'payment_off']);
         if (!$this->limit->hit('book', $r->ip, 6, 3600, $now->getTimestamp())) return $fail(['form' => 'rate']);
@@ -326,7 +329,7 @@ final class App
 
     private function studentAuth(string $base, Request $r): StudentAuth
     {
-        $this->studentSession ??= new PhpSession("$base/", $r->https, 'qnh_eleve', 'Lax');
+        $this->studentSession ??= new PhpSession("$base/", $r->https, 'qnh_eleve', 'Lax', $this->sessionDir);
         return new StudentAuth($this->studentSession, new EmailCodes($this->store), $this->limit, $this->accounts, $this->notices);
     }
 
@@ -341,7 +344,14 @@ final class App
     private function who(?array $student): array
     {
         return ['student' => $student, 'introUsed' => $student !== null && $this->bookings->introUsed($student['email']),
-            'balance' => $student !== null ? $this->payments->balance($student['email']) : 0];
+            'balance' => $student !== null ? $this->payments->balance($student['email']) : 0] + $this->verifyState($student);
+    }
+
+    /** Adresse e-mail pas encore vérifiée : la page le dit (avec un bouton pour renvoyer le lien), la validation est refusée. */
+    private function verifyState(?array $student): array
+    {
+        $verified = $student === null || $this->accounts->verified($student['email']);
+        return ['verified' => $verified, 'studentCsrf' => $verified ? '' : ($this->studentSession !== null ? (new StudentAuth($this->studentSession, new EmailCodes($this->store), $this->limit, $this->accounts, $this->notices))->csrf() : '')];
     }
 
     /** Page de réservation : un élève qui a des heures de pack les voit cochées d'office (sauf choix explicite dans l'adresse). */
@@ -383,11 +393,12 @@ final class App
             'last' => (string)($r->post['last'] ?? ''), 'email' => (string)($r->post['email'] ?? ''), 'terms' => isset($r->post['terms'])];
         $account = $this->student($view->base, $r);
         if ($account !== null) $form = self::withAccount($form, $account);
-        if ($r->method !== 'POST') return $this->page($view, ['form' => $form, 'errors' => [], 'cardEnabled' => $card, 'student' => $account]);
+        if ($r->method !== 'POST') return $this->page($view, ['form' => $form, 'errors' => [], 'cardEnabled' => $card, 'student' => $account] + $this->verifyState($account));
         $now = ($this->clock)();
-        $fail = fn(array $errors) => $this->page($view, ['form' => $form, 'errors' => $errors, 'cardEnabled' => $card, 'student' => $account], 422);
+        $fail = fn(array $errors) => $this->page($view, ['form' => $form, 'errors' => $errors, 'cardEnabled' => $card, 'student' => $account] + $this->verifyState($account), 422);
         if (!$r->sameOrigin()) return $fail(['form' => 'origin']);
         if ($account === null) return $this->toSignIn($view, $view->url('packs') . '?' . http_build_query(['pack' => $form['pack'], 'hours' => $form['hours']]));
+        if (!$this->accounts->verified($account['email'])) return $fail(['form' => 'verify']);
         if (!$card) return $fail(['form' => 'payment_off']);
         if (!$this->limit->hit('pack', $r->ip, 6, 3600, $now->getTimestamp())) return $fail(['form' => 'rate']);
         try {

@@ -43,7 +43,7 @@
     if (!tile) return;
     var open = tile.getAttribute('aria-pressed') !== 'true';
     var code = open ? tile.dataset.code : '';
-    band.querySelectorAll('.tile').forEach(function (t) { t.setAttribute('aria-pressed', String(open && t === tile)); });
+    band.querySelectorAll('.tile').forEach(function (t) { t.style.transitionDelay = ''; t.setAttribute('aria-pressed', String(open && t === tile)); });   // no scroll-in stagger on the pick
     document.querySelectorAll('.quiz[data-code]').forEach(function (q) { q.hidden = q.dataset.code !== code; });
     if (!open) return;
     // Phone: the question opens below the band, often off screen: bring it up (smoothly unless motion is reduced)
