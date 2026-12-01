@@ -57,6 +57,7 @@
     <h2 id="cookies">Cookies</h2>
     <ul>
       <li><code>qnh_eleve</code> — technical: keeps you signed in to your student area; removed when you close your browser.</li>
+      <li><code>qnh_theme</code> — technical, only if you use the light/dark button: remembers your choice, for 1 year.</li>
       <li><code>qnh_consent</code> — technical: remembers your choice about audience measurement, for 6 months.</li>
       <li><code>qnh_vid</code> — audience measurement, <strong>only if you accept</strong>: a random identifier linking your
       visits together (at most 13 months). If you refuse, it is not set; if you change your mind, it is deleted.</li>

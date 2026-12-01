@@ -47,6 +47,8 @@ return [
         'packs' => 'Hour packs',
         'reviews' => 'Reviews',
         'top' => 'Back to top',
+        'theme_light' => 'Light theme',
+        'theme_dark' => 'Dark theme',
     ],
     'home' => [
         'title' => '13 out of 13.<br><span class="title-accent">Your turn.</span>',

@@ -132,7 +132,7 @@ header{
 }
 .logo{align-items:baseline;gap:var(--s-2);font-family:var(--font-head);font-weight:400;font-size:30px;line-height:1;line-height:round(nearest,calc(1 * 1em),8px);letter-spacing:0;text-transform:uppercase;}
 .logo .mark{color:var(--ink);}
-.logo-word{font-family:var(--font-head);color:var(--accent);}
+.logo-word{font-family:var(--font-head);color:var(--accent-ink);}
 .head-menu{display:flex;align-items:center;gap:var(--s-4);}
 .head-menu nav{display:flex;align-items:center;gap:var(--s-2);}
 .head-menu nav a{
@@ -866,7 +866,7 @@ section.account-block{padding:0;border-top:0;}
 @media print{
   header:not(.receipt-head),footer,.no-print,.skip,.consent,.to-top,.sticky-cta{display:none !important;}
   /* Printed receipt: black on white paper, whatever the screen theme */
-  :root{--bg:#fff;--surface:#fff;--surface-2:#fff;--ink:#000;--ink-2:#222;--ink-3:#444;--line:rgba(0,0,0,.2);--line-strong:rgba(0,0,0,.4);--accent:#000;}
+  :root,:root[data-theme="light"]{color-scheme:light;--bg:#fff;--surface:#fff;--surface-2:#fff;--ink:#000;--ink-2:#222;--ink-3:#444;--line:rgba(0,0,0,.2);--line-strong:rgba(0,0,0,.4);--accent:#000;}
   body{background:#fff;color:#000;}
   .receipt-page{padding:0;}
   .receipt{border:0;box-shadow:none;max-width:none;}
@@ -1146,7 +1146,7 @@ section + section{border-top:0;}
 .price-table .price-cell{font-weight:700;font-size:var(--fs-md);color:var(--ink);}
 .price-table .act{text-align:right;width:1%;white-space:nowrap;}
 .price-table tr.best th,.price-table tr.best td{background:color-mix(in srgb,var(--accent) 6%,var(--surface));}
-.price-table tr.best th{box-shadow:inset 3px 0 0 var(--accent);}
+.price-table tr.best th{box-shadow:inset 3px 0 0 var(--accent-ink);}
 .best-note{display:block;margin-top:var(--s-2);font-size:var(--fs-xs);font-weight:600;color:var(--accent-ink);}
 .pay-line{margin-top:var(--s-4);font-size:var(--fs-sm);color:var(--ink-3);}
 .pricing-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-7);align-items:start;}
@@ -1278,12 +1278,12 @@ section + section{border-top:0;}
   .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:55;
     background:var(--bg);box-shadow:inset 0 var(--bw) 0 var(--line-strong);padding-bottom:env(safe-area-inset-bottom);}
   .tabbar a{display:flex;align-items:center;justify-content:center;min-height:56px;font-size:var(--fs-sm);font-weight:600;color:var(--ink-2);text-decoration:none;}
-  .tabbar a[aria-current="page"]{color:var(--accent-ink);box-shadow:inset 0 2px 0 var(--accent);}
+  .tabbar a[aria-current="page"]{color:var(--accent-ink);box-shadow:inset 0 2px 0 var(--accent-ink);}
   body.app footer{padding-bottom:calc(var(--s-6) + 64px);}
 }
 
 /* ---------- Reviews (home, /reviews, admin) ---------- */
-.stars{color:var(--accent);letter-spacing:2px;}
+.stars{color:var(--accent-ink);letter-spacing:2px;}
 .review-card{margin:0;display:grid;gap:var(--s-2);align-content:start;padding:var(--s-5);border-radius:var(--r-lg);background:var(--surface);border:0;outline:0;outline:var(--bw) solid var(--line);outline-offset:calc(-1 * var(--bw));}
 .review-card blockquote{margin:0;}
 .review-card blockquote p{margin:0;color:var(--ink);}
@@ -1301,7 +1301,7 @@ section + section{border-top:0;}
 .stars-input{display:inline-flex;flex-direction:row-reverse;gap:var(--s-2);}
 .stars-input input{position:absolute;opacity:0;width:1px;height:1px;}
 .stars-input label{font-size:2rem;line-height:1;line-height:round(nearest,calc(1 * 1em),8px);padding:4px;color:var(--line-strong);cursor:pointer;transition:color var(--t-fast);}
-.stars-input input:checked ~ label,.stars-input label:hover,.stars-input label:hover ~ label{color:var(--accent);}
+.stars-input input:checked ~ label,.stars-input label:hover,.stars-input label:hover ~ label{color:var(--accent-ink);}
 .stars-input input:focus-visible + label{outline:2px solid var(--blue);outline-offset:2px;border-radius:var(--r-sm);}
 .admin-review{display:grid;gap:var(--s-2);margin-bottom:var(--s-4);padding:var(--s-5);}
 .admin-review-head{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-2);align-items:center;margin:0;}
@@ -1331,7 +1331,7 @@ section + section{border-top:0;}
 }
 
 /* ---------- Opening date of paid sessions (until it has passed) ---------- */
-.opening-note{margin:var(--s-4) 0;padding:var(--s-4) var(--s-4);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;background:color-mix(in srgb,var(--accent) 7%,var(--surface));font-size:var(--fs-sm);color:var(--ink);max-width:60ch;}
+.opening-note{margin:var(--s-4) 0;padding:var(--s-4) var(--s-4);border-left:3px solid var(--accent-ink);border-radius:0 var(--r) var(--r) 0;background:color-mix(in srgb,var(--accent) 7%,var(--surface));font-size:var(--fs-sm);color:var(--ink);max-width:60ch;}
 
 /* Show / hide password (site.js adds the button) */
 .pw-wrap{position:relative;}
@@ -1358,7 +1358,7 @@ section + section{border-top:0;}
 .hero{padding:calc(var(--header-h) + var(--s-7)) 0 var(--s-7);}
 .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,420px);grid-template-areas:"title title" "copy photo";gap:var(--s-6) var(--s-7);align-items:start;}
 .hero h1{grid-area:title;font-size:clamp(3.5rem,14.5vw,15rem);line-height:.86;line-height:round(nearest,calc(.86 * 1em),8px);max-width:none;margin:0;}
-.title-accent{color:var(--accent);}
+.title-accent{color:var(--accent-ink);}
 .hero-copy{grid-area:copy;}
 .hero .lead{font-size:clamp(1.25rem,1rem + .6vw,1.5rem);line-height:1.45;line-height:round(nearest,calc(1.45 * 1em),8px);max-width:36ch;color:var(--ink);margin-bottom:var(--s-6);}
 .hero-photo{grid-area:photo;margin:0;container-type:inline-size;}
@@ -1377,7 +1377,7 @@ section + section{border-top:0;}
 .waypoint::before{content:"";position:absolute;left:0;top:0;width:30px;height:30px;box-sizing:border-box;background:var(--bg);border:4px solid var(--accent);transform:rotate(45deg);}
 .waypoint:last-child::before{background:var(--accent);}
 .waypoint h3{font-family:var(--font-head);font-weight:400;text-transform:uppercase;font-size:clamp(2rem,1.4rem + 1.4vw,2.75rem);line-height:1;line-height:round(nearest,calc(1 * 1em),8px);}
-.waypoint-meta{color:var(--accent);font-weight:700;margin:var(--s-2) 0 var(--s-4);}
+.waypoint-meta{color:var(--accent-ink);font-weight:700;margin:var(--s-2) 0 var(--s-4);}
 .waypoint p:last-child{max-width:28ch;}
 @media (max-width:820px){
   .route{grid-template-columns:1fr;gap:var(--s-7);padding-left:var(--s-7);}
@@ -1448,7 +1448,7 @@ section.tinted .faq details{background:var(--bg);}
 .cta-band{border:0;background:var(--accent);color:var(--on-accent);padding:var(--s-7) var(--s-7);}
 .cta-band h2{font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:.9;line-height:round(up,calc(.9 * 1em),8px);color:var(--on-accent);}
 .cta-band p{color:var(--on-accent);}
-.cta-band .btn-primary{background:var(--on-accent);color:var(--ink);}
+.cta-band .btn-primary{background:var(--on-accent);color:#F2F5F7;}   /* near-black button, light text, in both themes */
 .cta-band .btn-primary:hover{background:#1A232E;}
 footer{border-top:0;}
 .footer-brand .logo{font-size:clamp(2.5rem,1rem + 5vw,5.5rem);}
@@ -1589,16 +1589,16 @@ html.modal-open{overflow:hidden;}
 .plan-amount{font-family:var(--font-head);font-size:clamp(2.75rem,2rem + 2vw,3.75rem);line-height:1;line-height:round(nearest,calc(1 * 1em),8px);color:var(--ink);}
 .plan-unit{color:var(--ink-3);font-size:var(--fs-sm);}
 .plan-was{color:var(--ink-3);font-size:var(--fs-md);}
-.plan-sub{margin:0;min-height:1.6em;color:var(--accent);font-weight:700;font-size:var(--fs-sm);}
+.plan-sub{margin:0;min-height:1.6em;color:var(--accent-ink);font-weight:700;font-size:var(--fs-sm);}
 .plan-points{list-style:none;margin:var(--s-2) 0 0;padding:0;display:grid;gap:var(--s-2);font-size:var(--fs-sm);color:var(--ink-2);}
 .plan-points li{display:flex;gap:var(--s-2);}
-.plan-points li::before{content:"";flex:none;width:12px;height:6px;margin-top:8px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg);}
+.plan-points li::before{content:"";flex:none;width:12px;height:6px;margin-top:8px;border-left:2px solid var(--accent-ink);border-bottom:2px solid var(--accent-ink);transform:rotate(-45deg);}
 @media (min-width:900px){ .plan-card.is-best{margin-block:-8px;padding-block:calc(var(--s-6) + 8px) calc(var(--s-5) + 8px);} }
 .plan-extras{margin-top:var(--s-6);}
 .plan-extras caption{caption-side:top;text-align:left;padding:var(--s-4) var(--s-5);font-weight:700;color:var(--ink);background:var(--surface-2);}
 .trust{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2) var(--s-6);list-style:none;margin:var(--s-6) 0 0;padding:0;font-size:var(--fs-sm);font-weight:700;color:var(--ink-2);}
 .trust li{display:flex;align-items:center;gap:var(--s-2);}
-.trust svg{width:18px;height:18px;flex:none;color:var(--accent);}
+.trust svg{width:18px;height:18px;flex:none;color:var(--accent-ink);}
 
 /* ---------- 8 px grid: leads on 32 px lines (body text 24, from --lh-body) ---------- */
 .lead{line-height:1.6;line-height:32px;}
@@ -1606,7 +1606,7 @@ html.modal-open{overflow:hidden;}
 .about-media img,.about-media video{aspect-ratio:auto;height:round(nearest,calc(100cqw * .75),8px);}   /* 4:3, height snapped to the 8 px grid */
 /* ---------- 8 px grid: lines that take no room (outline, inset line), so boxes stay whole multiples of 8 ---------- */
 .plan-card{border:0;outline:var(--bw) solid var(--line-strong);outline-offset:calc(-1 * var(--bw));}
-.plan-card.is-best{border:0;outline:2px solid var(--accent);outline-offset:-2px;}
+.plan-card.is-best{border:0;outline:2px solid var(--accent-ink);outline-offset:-2px;}
 .plan-price{height:64px;}
 .price-table-wrap{border:0;outline:var(--bw) solid var(--line-strong);outline-offset:calc(-1 * var(--bw));}
 .price-table th,.price-table td{border-top:0;box-shadow:inset 0 var(--bw) 0 var(--line);}
@@ -1630,3 +1630,87 @@ html.modal-open{overflow:hidden;}
 .model-form{padding:calc(var(--s-4) - var(--bw));}   /* dashed frame: its pixel comes out of the padding */
 textarea.input{padding-block:calc(var(--s-2) - var(--bw));}   /* rows × 24 + 16: any number of rows stays on the grid */
 .custom-hours{padding:calc(var(--s-4) - var(--bw));}   /* dashed frame: its pixel comes out of the padding */
+
+/* =====================================================================
+   Light theme, "logbook + green blocks" (1 Dec 2026). Warm chart paper and warm ink; the bright green stays a FILL
+   with dark text (buttons, slabs, the recommended card, the CTA band), and --accent-ink is the deep green for any green
+   TEXT or LINE (4.5:1 or better on every light surface). Flat, warm-ink offset shadows instead of blurred black ones.
+   On when <html data-theme="light">: the qnh_theme cookie (set by the header toggle) or, without one, the system setting
+   via theme.js. The admin never sets it, so it stays dark.
+   ===================================================================== */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F6F1E7;
+  --surface:#FCFAF5;
+  --surface-2:#ECE4D3;
+  --ink:#1A1712;
+  --ink-2:#3B352C;
+  --ink-3:#635A4C;
+  --line:rgba(26,23,18,.14);
+  --line-strong:rgba(26,23,18,.85);
+  --accent:#3BE38A;
+  --accent-hover:#2CCB78;
+  --on-accent:#0B1A12;
+  --accent-ink:#0F6A3A;
+  --blue:#1B5A96;
+  --on-blue:#FFFFFF;
+  --success:#0F6A3A;
+  --warn:#FFB020;
+  --warn-ink:#7F4B00;
+  --danger:#AE2620;
+  --chart-ink:rgba(26,23,18,.07);
+  --shadow-pop:8px 8px 0 #1A1712;
+}
+/* Subject tiles: the pale ones one step deeper so the band keeps its edge on paper; text stays #05080C (6.2:1 or better) */
+[data-theme="light"] .subj-010{--subj:#F5A000;} [data-theme="light"] .subj-040{--subj:#12C6EE;}
+[data-theme="light"] .subj-050{--subj:#1EC8AA;} [data-theme="light"] .subj-061{--subj:#22CC74;}
+[data-theme="light"] .subj-062{--subj:#86D21E;} [data-theme="light"] .subj-070{--subj:#D8C914;}
+[data-theme="light"] .subj-081{--subj:#FF7DB2;} [data-theme="light"] .subj-090{--subj:#A4B5C3;}
+/* Subject colours are fills only on paper: the pale ones (070, 062, 090…) can't carry text, so the question box names its subject in ink */
+[data-theme="light"] .band-quiz .quiz-label,[data-theme="light"] .band-quiz .quiz-option:not(.right):not(.wrong) .quiz-letter{color:var(--ink);}
+[data-theme="light"] .band:has(.tile[aria-pressed="true"]) .tile[data-code]:not([aria-pressed="true"]){filter:saturate(.35) opacity(.45);}
+
+/* Green slabs behind the big words: "Your turn." and "Formation" in the footer logo */
+[data-theme="light"] .hero h1 .title-accent{display:inline-block;margin-top:.08em;padding:.08em .08em 0;line-height:.86;background:var(--accent);color:var(--on-accent);}
+[data-theme="light"] .footer-brand .logo-word{display:inline-block;padding:.08em .08em 0;line-height:.9;background:var(--accent);color:var(--on-accent);}
+[data-theme="light"] header{box-shadow:inset 0 -4px 0 var(--accent);}
+
+/* Chart graticule behind the tinted sections (32 px, on the 8 px grid) */
+[data-theme="light"] section.tinted{background-color:var(--surface-2);background-image:linear-gradient(var(--chart-ink) 1px,transparent 1px),linear-gradient(90deg,var(--chart-ink) 1px,transparent 1px);background-size:32px 32px;}
+
+/* Hero notice: a light green wash */
+[data-theme="light"] .opening-note{background:color-mix(in srgb,var(--accent) 14%,var(--surface));}
+
+/* Recommended price card: a solid green block, everything on it dark */
+[data-theme="light"] .plan-card.is-best{--ink-2:var(--on-accent);--ink-3:var(--on-accent);background:var(--accent);outline:2px solid var(--ink);box-shadow:var(--shadow-pop);}
+[data-theme="light"] .plan-card.is-best .plan-badge{background:var(--ink);color:var(--accent);}
+[data-theme="light"] .plan-card.is-best .plan-sub{color:var(--on-accent);}
+[data-theme="light"] .plan-card.is-best .plan-points li::before{border-color:var(--on-accent);}
+[data-theme="light"] .plan-card.is-best .btn-primary{background:var(--ink);color:var(--surface);}
+[data-theme="light"] .plan-card.is-best .btn-primary:hover{background:#3B352C;}   /* --ink-2 is the green-card ink here */
+
+/* Hard edges: the CTA band, secondary buttons, photos on a green offset */
+[data-theme="light"] .cta-band{outline:2px solid var(--ink);outline-offset:-2px;box-shadow:var(--shadow-pop);}
+[data-theme="light"] .btn-secondary{border-color:var(--ink);}
+[data-theme="light"] .hero-photo img,[data-theme="light"] .about-media img,[data-theme="light"] .about-media video{box-shadow:16px 16px 0 var(--accent);}
+
+/* Pop-ups and the cookie banner: a warm dim instead of near-black */
+/* Full-width panels (phone menu, booking bar at the bottom): an offset shadow would show as a lopsided bar; a straight warm-ink edge instead */
+@media (max-width:1080px){ [data-theme="light"] .head-menu{box-shadow:none;} [data-theme="light"] .summary{box-shadow:0 -2px 0 var(--ink);} }
+[data-theme="light"] .auth-dialog{box-shadow:var(--shadow-pop);}
+[data-theme="light"] .auth-dialog::backdrop{background:rgba(26,23,18,.6);}
+[data-theme="light"] .consent{background:linear-gradient(to top,color-mix(in srgb,var(--bg) 94%,transparent) 60%,transparent);}
+[data-theme="light"] .consent-inner{box-shadow:var(--shadow-pop);}
+
+/* ---------- Light / dark switch: header icon (sun in dark, moon in light); on phones it moves into the menu ---------- */
+.theme-ic-moon,.theme-to-dark{display:none;}
+[data-theme="light"] .theme-ic-sun,[data-theme="light"] .theme-to-light{display:none;}
+[data-theme="light"] .theme-ic-moon{display:block;}
+[data-theme="light"] .theme-to-dark{display:inline;}
+.head-menu nav .theme-item{display:none;}
+@media (max-width:640px){
+  .headbar .theme-btn{display:none;}
+  .head-menu nav .theme-item{display:flex;align-items:center;gap:var(--s-2);width:100%;padding:16px 4px;border:0;background:none;cursor:pointer;
+    font-size:var(--fs-base);font-weight:500;color:var(--ink-2);text-align:left;box-shadow:inset 0 calc(-1 * var(--bw)) 0 var(--line);}
+  .head-menu nav .theme-item svg{width:16px;height:16px;}
+}

@@ -10,7 +10,7 @@ $indexed = !$v->noindex && !in_array($v->page, ['notfound', 'book_done', 'pack_d
 $ldFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP;
 $og = rtrim($v->config['app_url'] ?? $v->config['site_url'], '/') . '/assets/img/og-image.jpg';
 ?><!DOCTYPE html>
-<html lang="<?= $v->page === 'legal_fr' ? 'fr' : $v->lang ?>">
+<html lang="<?= $v->page === 'legal_fr' ? 'fr' : $v->lang ?>"<?= $v->theme ? ' data-theme="' . $v->theme . '"' : '' ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,7 +21,11 @@ $og = rtrim($v->config['app_url'] ?? $v->config['site_url'], '/') . '/assets/img
 <?php else: ?>
 <meta name="robots" content="noindex">
 <?php endif; ?>
-<meta name="theme-color" content="#05080C">
+<meta name="color-scheme" content="<?= $v->theme ?? 'dark light' ?>">
+<meta name="theme-color" content="<?= $v->theme === 'light' ? '#F6F1E7' : '#05080C' ?>">
+<?php if ($v->theme === null): // no saved choice: follow the system before the first paint ?>
+<script src="<?= $v->asset('js/theme.js') ?>"></script>
+<?php endif; ?>
 <link rel="icon" href="<?= $v->asset('img/favicon.svg') ?>" type="image/svg+xml">
 <link rel="icon" href="<?= $v->asset('img/favicon.png') ?>" sizes="256x256" type="image/png">
 <link rel="apple-touch-icon" href="<?= $v->asset('img/favicon.png') ?>">

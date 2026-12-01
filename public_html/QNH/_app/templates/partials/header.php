@@ -14,6 +14,7 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
         <a href="<?= $v->url($page) ?>"<?= $v->page === $page ? ' aria-current="page"' : '' ?>><?= $v->t($label) ?></a>
         <?php endforeach; ?>
         <a href="<?= $v->url('home') ?>" class="nav-site"><?= $v->t('nav.site') ?></a>
+        <button type="button" class="theme-item" data-theme-toggle hidden><svg class="theme-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="theme-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span class="theme-to-light"><?= $v->t('nav.theme_light') ?></span><span class="theme-to-dark"><?= $v->t('nav.theme_dark') ?></span></button>
         <?php else: ?>
         <a href="<?= $v->section('method') ?>"><?= $v->t('nav.method') ?></a>
         <a href="<?= $v->section('band') ?>"><?= $v->t('nav.subjects') ?></a>
@@ -21,6 +22,7 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
         <a href="<?= $v->url('pricing') ?>"<?= $v->page === 'pricing' ? ' aria-current="page"' : '' ?>><?= $v->t('nav.pricing') ?></a>
         <a href="<?= $v->section('faq') ?>"><?= $v->t('nav.faq') ?></a>
         <a href="<?= $v->url('account') ?>" class="menu-only"<?= $v->student ? '' : ' data-auth' ?>><?= $v->student ? $v->t('nav.account_signed', ['first' => $v->e($v->student['first'])]) : $v->t('nav.account') ?></a>
+        <button type="button" class="theme-item" data-theme-toggle hidden><svg class="theme-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="theme-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span class="theme-to-light"><?= $v->t('nav.theme_light') ?></span><span class="theme-to-dark"><?= $v->t('nav.theme_dark') ?></span></button>
         <?php endif; ?>
       </nav>
     </div>
@@ -34,6 +36,8 @@ $appLinks = [['account', 'account.tab_sessions'], ['book', 'account.tab_book'], 
     <?php endif; ?>
     <a href="<?= $v->url('book') ?>?type=<?= $v->introUsed ? 'lesson' : 'intro' ?>" class="btn btn-primary head-book"><?= $v->t('nav.book') ?></a>
     <?php endif; ?>
+    <!-- Light / dark: hidden until site.js wires it (no JS: the system setting applies) -->
+    <button type="button" class="icon-btn theme-btn" data-theme-toggle hidden><svg class="theme-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="theme-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span class="sr-only"><span class="theme-to-light"><?= $v->t('nav.theme_light') ?></span><span class="theme-to-dark"><?= $v->t('nav.theme_dark') ?></span></span></button>
     <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="headMenu" aria-label="<?= $v->t('nav.menu') ?>">
       <svg class="ic-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       <svg class="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>

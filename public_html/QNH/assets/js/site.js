@@ -36,6 +36,19 @@
     if (e.key === 'Escape' && menu && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
   });
 
+  // ---------- Light / dark: the header button (and its twin in the phone menu) flips the theme, kept for a year ----------
+  document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      var next = html.dataset.theme === 'light' ? 'dark' : 'light';
+      html.dataset.theme = html.dataset.themeChoice = next;   // themeChoice: theme.js stops following the system
+      var tc = document.querySelector('meta[name="theme-color"]'), cs = document.querySelector('meta[name="color-scheme"]');
+      if (tc) tc.content = next === 'light' ? '#F6F1E7' : '#05080C';
+      if (cs) cs.content = next;
+      document.cookie = 'qnh_theme=' + next + '; Max-Age=31536000; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    });
+  });
+
   // ---------- Home: subject band, one exam-style question per subject ----------
   // No question until a subject is picked; picking it again closes it. Without JS the band stays hidden (its buttons would do nothing).
   var band = document.getElementById('subjectBand');

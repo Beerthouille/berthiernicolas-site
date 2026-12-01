@@ -11,6 +11,8 @@ final class View
     private array $vars;
     /** Choix du bandeau de mesure d'audience : 'yes' | 'no' | null (bandeau affiché) */
     public ?string $consent = null;
+    /** Thème choisi avec le bouton de l'en-tête : 'light' | 'dark' | null (réglage du système, via theme.js) */
+    public ?string $theme = null;
     /** Paiement par carte ouvert (clé Stripe en place) : sinon le site ne promet pas de paiement en ligne */
     public bool $card = false;
     /** Date du jour (« 2026-11-24 »), donnée par l'application */
