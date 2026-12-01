@@ -16,7 +16,7 @@
       email address. Only the first name, school, rating, text and month are shown; the email address never is.</li>
       <li>For security: a fingerprint of your IP address (not the address itself), kept for at most one hour to
       limit abuse and password guessing.</li>
-      <li>Only if you accept (“Audience measurement” banner): the pages you visit, date and time, the site or ad you
+      <li>Only if you accept (“Cookies: your choice” banner): the pages you visit, date and time, the site or ad you
       came from, your device and browser, and your IP address.</li>
     </ul>
 

@@ -292,7 +292,7 @@ return [
         'when' => '{day} {d} {month} {y} at {time}',
     ],
     'consent' => [
-        'title' => 'Audience measurement',
+        'title' => 'Cookies: your choice',
         'text' => 'With your consent, this site records your visit (pages viewed, where you came from, device, IP address) in a 13-month cookie, to know which ads and links bring students. Nothing is shared or sold. You can change your mind at any time (“Cookies” link at the bottom of the page). <a href="{privacy}">Learn more</a>.',
         'accept' => 'Accept',
         'refuse' => 'Refuse',

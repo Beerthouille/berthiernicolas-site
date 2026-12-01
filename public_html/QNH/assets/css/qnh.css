@@ -1436,7 +1436,12 @@ header{border-bottom:0;}
 .quiz-why-body{border-top:0;}
 .footer-grid .footer-h{font-family:var(--font-display);font-weight:700;line-height:1.3;line-height:round(nearest,calc(1.3 * 1em),8px);}
 .footer-grid .footer-h{font-size:var(--fs-xs);color:var(--ink-3);}
-.consent-inner{border:0;outline:0;background:var(--surface-2);}
+/* cookie banner: must not melt into the page — a blue frame on its own dark plate over a dimmed strip, two equal white buttons */
+.consent{background:linear-gradient(to top,rgba(5,8,12,.9) 60%,rgba(5,8,12,0));padding-top:var(--s-7);}
+.consent-inner{border:0;outline:2px solid var(--blue);outline-offset:-2px;background:var(--surface-2);box-shadow:var(--shadow-pop),0 0 0 6px rgba(56,217,255,.12);}
+.consent-text h2{color:var(--blue);}
+.consent-actions .btn{--btn-h:48px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:var(--fs-base);}
+.consent-actions .btn:hover{background:var(--blue);border-color:var(--blue);color:var(--on-blue);}
 .faq{border-top:0;}
 .faq details{border-bottom:0;background:var(--surface-2);margin-bottom:var(--s-2);padding:0 var(--s-5);}
 section.tinted .faq details{background:var(--bg);}
