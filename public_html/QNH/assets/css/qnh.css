@@ -101,7 +101,8 @@ h1,h2,h3,h4{
   text-wrap:balance;
 }
 /* Anton for page titles and the big section titles only; small h2s inside panels and legal text stay in B612 */
-h1,.section-head h2,.about-text h2,.cta-band h2{font-family:var(--font-head);font-weight:400;text-transform:uppercase;line-height:var(--lh-head);line-height:round(nearest,calc(var(--lh-head) * 1em),8px);}
+/* round up, never down: rounding down squeezed the lines of two-line titles together */
+h1,.section-head h2,.about-text h2,.cta-band h2{font-family:var(--font-head);font-weight:400;text-transform:uppercase;line-height:var(--lh-head);line-height:round(up,calc(var(--lh-head) * 1em),8px);}
 p{margin:0;color:var(--ink);text-wrap:pretty;}
 a{color:inherit;}
 img{max-width:100%;display:block;}
@@ -824,7 +825,7 @@ section.account-block{padding:0;border-top:0;}
 .booking-list .booking-item{grid-template-columns:4rem minmax(0,1fr) auto;}
 .booking-list a.badge{text-decoration:none;}
 .hours-balance{display:flex;align-items:baseline;gap:var(--s-2);margin-bottom:var(--s-4);}
-.hours-balance .mono{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:600;color:var(--ink);}
+.hours-balance .mono{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:600;color:var(--ink);line-height:1;line-height:round(up,calc(1 * 1em),8px);}
 .ledger{list-style:none;margin:var(--s-4) 0 0;padding:0;}
 .ledger li{display:flex;justify-content:space-between;gap:var(--s-2);padding:var(--s-2) 0;border-top:var(--bw) dashed var(--line);font-size:var(--fs-sm);color:var(--ink);}
 .ledger small{display:block;font-size:var(--fs-xs);color:var(--ink-3);}
@@ -950,19 +951,22 @@ form[aria-busy="true"] [type="submit"]{opacity:.65;cursor:progress}
 .avail-day.past{opacity:.45;}
 .avail-day.past .avail-toggle{cursor:default;}
 .avail-day:not(.past):hover{border-color:var(--blue);}
-.avail-day .b{position:absolute;top:5px;right:22px;min-width:16px;height:16px;padding:0 4px;border-radius:var(--r-pill);background:var(--blue);color:var(--on-blue);font-size:10px;font-weight:700;line-height:16px;line-height:round(nearest,16px,8px);text-align:center;pointer-events:none;}
-.avail-more{position:absolute;top:2px;right:3px;width:18px;height:20px;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--ink-3);text-decoration:none;font-weight:700;line-height:1;line-height:round(nearest,calc(1 * 1em),8px);}
-.avail-more:hover,.avail-more:focus-visible{color:var(--ink);background:var(--surface-2);}
+.avail-day .b{position:absolute;top:8px;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:var(--r-pill);background:var(--blue);color:var(--on-blue);font-size:10px;font-weight:700;line-height:16px;line-height:round(nearest,16px,8px);text-align:center;pointer-events:none;}
 .avail-legend{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-4);margin-top:var(--s-4);font-size:var(--fs-xs);color:var(--ink-2);}
 .avail-legend .lg{display:inline-flex;align-items:center;gap:8px;}
 .avail-legend .lg::before{content:"";width:12px;height:12px;border-radius:3px;border:var(--bw) solid var(--line);background:var(--surface);}
 .avail-legend .lg.open::before{background:color-mix(in srgb,var(--success) 25%,var(--surface));border-color:var(--success);}
 .avail-legend .lg.exception::before{border:var(--bw) dashed var(--warn);}
 .avail-legend .lg.booked::before{border-radius:50%;background:var(--blue);border-color:var(--blue);}
-.avail-legend .lg.more::before{display:none;}
 .avail-bookings{list-style:none;margin:var(--s-4) 0;padding:0;display:grid;gap:var(--s-2);font-size:var(--fs-sm);}
 .avail-hours,.avail-week{display:grid;gap:var(--s-4);margin-top:var(--s-4);}
 .avail-actions{display:flex;flex-wrap:wrap;gap:var(--s-2);}
+/* Day editor: one row per time frame */
+.avail-frames{border:0;margin:0;padding:0;min-width:0;display:grid;gap:var(--s-2);}
+.avail-frames legend{font-weight:600;font-size:var(--fs-sm);margin-bottom:var(--s-2);padding:0;}
+.avail-frame{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);}
+.avail-frame .input{width:auto;}
+.avail-frames [data-add-frame]{justify-self:start;}
 .avail-times,.avail-days{border:0;margin:0;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-4);align-items:center;}
 .avail-times legend,.avail-days legend{font-weight:600;font-size:var(--fs-sm);margin-bottom:var(--s-2);padding:0;width:100%;}
 .avail-times label{display:flex;align-items:center;gap:var(--s-2);font-size:var(--fs-sm);}
@@ -1039,7 +1043,7 @@ body:has(.consent) footer{padding-bottom:176px;}
 .audience-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--s-2);margin-bottom:var(--s-5);}
 .audience-tiles .tile{display:grid;gap:var(--s-2);padding:var(--s-4);}
 .audience-tiles .k{font-size:var(--fs-xs);color:var(--ink-3);}
-.audience-tiles strong{font-family:var(--font-display);font-size:var(--fs-xl);}
+.audience-tiles strong{font-family:var(--font-display);font-size:var(--fs-xl);line-height:1;line-height:round(up,calc(1 * 1em),8px);}
 .audience-tiles .s{font-size:var(--fs-xs);color:var(--ink-2);}
 .audience-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--s-5);margin:var(--s-5) 0;}
 .admin-table .num{text-align:right;font-variant-numeric:tabular-nums;}
@@ -1398,7 +1402,7 @@ section.tinted{background:var(--surface);}
 .subj-090{--subj:#C9D3DB;}
 
 /* ---------- Subject band (home): 13 tiles, the chosen one opens its question below ---------- */
-.band-section{padding-bottom:var(--s-7);}
+.band-section{padding-top:var(--s-4);padding-bottom:var(--s-7);}   /* the hero above already ends with 48 px */
 .band-section .section-head{margin-bottom:var(--s-6);}
 .band{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));}
 .band .tile{
@@ -1437,7 +1441,7 @@ header{border-bottom:0;}
 .faq details{border-bottom:0;background:var(--surface-2);margin-bottom:var(--s-2);padding:0 var(--s-5);}
 section.tinted .faq details{background:var(--bg);}
 .cta-band{border:0;background:var(--accent);color:var(--on-accent);padding:var(--s-7) var(--s-7);}
-.cta-band h2{font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:.9;line-height:round(nearest,calc(.9 * 1em),8px);color:var(--on-accent);}
+.cta-band h2{font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:.9;line-height:round(up,calc(.9 * 1em),8px);color:var(--on-accent);}
 .cta-band p{color:var(--on-accent);}
 .cta-band .btn-primary{background:var(--on-accent);color:var(--ink);}
 .cta-band .btn-primary:hover{background:#1A232E;}

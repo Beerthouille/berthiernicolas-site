@@ -21,6 +21,7 @@ final class Routes
         'account_verify' => ['en' => 'account/verify'],
         'account_profile' => ['en' => 'account/details'],
         'legal' => ['en' => 'legal-notice'],
+        'legal_fr' => ['en' => 'mentions-legales'],   // version française qui fait foi (berthiernicolas.fr/mentions-legales)
         'terms' => ['en' => 'terms'],
         'privacy' => ['en' => 'privacy'],
         'review' => ['en' => 'reviews'],
@@ -31,13 +32,13 @@ final class Routes
     public const OLD = [
         'tarifs' => 'pricing', 'reserver' => 'book', 'reserver/confirmation' => 'book_done', 'packs/confirmation' => 'pack_done',
         'espace' => 'account', 'espace/deplacer' => 'account_move', 'espace/recu' => 'account_receipt', 'espace/vol' => 'account_flight',
-        'espace/compte' => 'account_profile', 'mentions-legales' => 'legal', 'cgv' => 'terms', 'confidentialite' => 'privacy',
+        'espace/compte' => 'account_profile', 'cgv' => 'terms', 'confidentialite' => 'privacy',
         'en' => 'home', 'en/pricing' => 'pricing', 'en/book' => 'book', 'en/book/confirmation' => 'book_done', 'en/packs' => 'packs',
         'en/packs/confirmation' => 'pack_done', 'en/account' => 'account', 'en/account/move' => 'account_move',
         'en/account/receipt' => 'account_receipt', 'en/account/flight' => 'account_flight', 'en/account/details' => 'account_profile',
         'en/legal-notice' => 'legal', 'en/terms' => 'terms', 'en/privacy' => 'privacy',
         // site statique d'avant
-        'index.html' => 'home', 'index.php' => 'home', 'mentions-legales.html' => 'legal', 'legal-notice.html' => 'legal',
+        'index.html' => 'home', 'index.php' => 'home', 'mentions-legales.html' => 'legal_fr', 'legal-notice.html' => 'legal',
         'cgv.html' => 'terms', 'terms-of-sale.html' => 'terms', 'confidentialite.html' => 'privacy', 'privacy-policy.html' => 'privacy',
         'portail.html' => 'account',
         // administration en français jusqu'au 30 nov. 2026 (favoris de Nicolas)

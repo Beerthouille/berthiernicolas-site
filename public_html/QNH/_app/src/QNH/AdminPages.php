@@ -342,10 +342,14 @@ final class AdminPages
             $this->audit->log('availability', "$date " . ($open ? 'open' : 'closed'), $r->ip, $now);
             return $back($open ? 'opened' : 'closed');
         }
-        if ($action === 'hours' || $action === 'reset') {
+        if ($action === 'hours' || $action === 'reset' || $action === 'close') {
             $weekly = $this->bookings->rules()['weekly'][(new \DateTimeImmutable($date, $now->getTimezone()))->format('N')] ?? [];
             try {
-                $ranges = $action === 'reset' ? $weekly : Schedule::parseRanges((string)($r->post['ranges'] ?? ''));
+                $ranges = match ($action) {
+                    'reset' => $weekly,
+                    'close' => [],
+                    default => Schedule::parseRanges(isset($r->post['from']) ? self::frames($r->post) : (string)($r->post['ranges'] ?? '')),
+                };
             } catch (\InvalidArgumentException $e) {
                 return $this->availabilityPage($r, $now, $today, $last, ['day' => $e->getMessage()], $date);
             }
@@ -354,6 +358,22 @@ final class AdminPages
             return $back($action);
         }
         return $this->redirect('admin_availability');
+    }
+
+    /** Time frames of the day editor (from[] / to[], « 09:00 ») => « 09:00-12:00, 15:00-22:00 » for Schedule::parseRanges. Empty rows are skipped. */
+    private static function frames(array $post): string
+    {
+        $from = array_values((array)($post['from'] ?? []));
+        $to = array_values((array)($post['to'] ?? []));
+        $parts = [];
+        foreach ($from as $i => $a) {
+            $a = trim((string)$a);
+            $b = trim((string)($to[$i] ?? ''));
+            if ($a === '' && $b === '') continue;
+            if ($a === '' || $b === '') throw new \InvalidArgumentException('Each time frame needs a start and an end time.');
+            $parts[] = "$a-$b";
+        }
+        return implode(', ', $parts);
     }
 
     private function availabilityPage(Request $r, \DateTimeImmutable $now, string $today, string $last, array $errors = [], ?string $day = null, array $extra = []): array

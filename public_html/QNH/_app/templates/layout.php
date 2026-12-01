@@ -1,6 +1,6 @@
 <?php
 /** @var QNH\View $v @var string $content */
-$titles = ['home' => 'home_title', 'pricing' => 'pricing_title', 'book' => 'book_title', 'book_done' => 'book_title', 'packs' => 'packs_title', 'pack_done' => 'packs_title', 'account' => 'account_title', 'account_move' => 'account_title', 'account_receipt' => 'account_title', 'account_flight' => 'account_title', 'account_profile' => 'account_title', 'legal' => 'legal_title',
+$titles = ['home' => 'home_title', 'pricing' => 'pricing_title', 'book' => 'book_title', 'book_done' => 'book_title', 'packs' => 'packs_title', 'pack_done' => 'packs_title', 'account' => 'account_title', 'account_move' => 'account_title', 'account_receipt' => 'account_title', 'account_flight' => 'account_title', 'account_profile' => 'account_title', 'legal' => 'legal_title', 'legal_fr' => 'legal_fr_title',
     'terms' => 'terms_title', 'privacy' => 'privacy_title', 'notfound' => 'notfound_title', 'review' => 'reviews_title'];
 $title = strip_tags($v->t('meta.' . $titles[$v->page]));
 $descKey = 'meta.' . str_replace('_title', '_desc', $titles[$v->page]);   // one description per page; private pages: the home one
@@ -10,7 +10,7 @@ $indexed = !$v->noindex && !in_array($v->page, ['notfound', 'book_done', 'pack_d
 $ldFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP;
 $og = rtrim($v->config['app_url'] ?? $v->config['site_url'], '/') . '/assets/img/og-image.jpg';
 ?><!DOCTYPE html>
-<html lang="<?= $v->lang ?>">
+<html lang="<?= $v->page === 'legal_fr' ? 'fr' : $v->lang ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

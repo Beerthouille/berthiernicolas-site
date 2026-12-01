@@ -58,6 +58,22 @@
         choose(box, col, items[Math.max(0, Math.min(items.length - 1, i))]);
       }, 150);
     }, true);   // scroll events do not bubble: listen on the way down
+    // Mouse wheel: one notch = one value (the browser's own scroll jumped about 3 values per notch).
+    // Small trackpad deltas add up until they make one step.
+    var pending = 0;
+    box.addEventListener('wheel', function (e) {
+      var col = e.target.closest && e.target.closest('.wheel-col');
+      if (!col || e.ctrlKey) return;
+      e.preventDefault();
+      pending += e.deltaMode ? e.deltaY * 40 : e.deltaY;   // lines or pages → pixels
+      if (Math.abs(pending) < 40) return;
+      var on = col.querySelector('.selected');
+      var next = on && (pending > 0 ? on.nextElementSibling : on.previousElementSibling);
+      pending = 0;
+      if (!next) return;
+      choose(box, col, next);
+      centre(col, true);
+    }, { passive: false });
     // Tap a value: it is chosen and glides to the middle. Arrow keys move one value up or down.
     box.addEventListener('click', function (e) {
       var b = e.target.closest('.wheel-item');

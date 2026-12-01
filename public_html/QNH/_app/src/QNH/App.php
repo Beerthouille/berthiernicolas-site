@@ -15,6 +15,7 @@ final class App
         'packs' => 'pages/packs',
         'pack_done' => 'pages/pack_done',
         'legal' => 'pages/legal',
+        'legal_fr' => 'pages/legal',
         'terms' => 'pages/legal',
         'privacy' => 'pages/legal',
         'review' => 'pages/review',

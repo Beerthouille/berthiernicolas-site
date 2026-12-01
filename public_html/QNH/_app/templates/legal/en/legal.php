@@ -4,7 +4,7 @@ $mail = $v->e($c['contact_email']);
 ?>
 <p class="notice">
       This English version is provided for convenience only. In case of any discrepancy, the
-      <a href="https://berthiernicolas.fr/mentions-legales">French legal notice of berthiernicolas.fr</a> prevails,
+      <a href="<?= $v->url('legal_fr') ?>" hreflang="fr">French legal notice (mentions légales)</a> prevails,
       as this site and the underlying activity are governed by French law.
     </p>
 

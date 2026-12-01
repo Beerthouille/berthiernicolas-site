@@ -80,6 +80,36 @@
     new IntersectionObserver(function (en) { sticky.classList.toggle('away', en[0].isIntersecting || en[0].boundingClientRect.top > 0); }).observe(heroBtn);
   }
 
+  // ---------- Admin, hours of a day: add and remove time frames (without JavaScript, one empty row is there to fill) ----------
+  document.querySelectorAll('[data-frames]').forEach(function (set) {
+    var add = set.querySelector('[data-add-frame]'), spare = set.querySelector('[data-spare]');
+    var blank = spare.cloneNode(true);
+    spare.remove();
+    blank.removeAttribute('data-spare');
+    function renumber() {
+      set.querySelectorAll('.avail-frame').forEach(function (row, i) {
+        var n = ' ' + (i + 1), f = row.querySelectorAll('input, button');
+        f[0].setAttribute('aria-label', 'Frame' + n + ' start'); f[1].setAttribute('aria-label', 'Frame' + n + ' end'); f[2].setAttribute('aria-label', 'Remove frame' + n);
+        f[2].hidden = false;
+      });
+    }
+    add.hidden = false;
+    renumber();
+    add.addEventListener('click', function () {
+      var row = blank.cloneNode(true);
+      set.insertBefore(row, add);
+      renumber();
+      row.querySelector('input').focus();
+    });
+    set.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-remove-frame]');
+      if (!b) return;
+      b.parentNode.remove();
+      renumber();
+      add.focus();
+    });
+  });
+
   // ---------- Forms: confirmation if asked (admin: cancel a booking), then sent only once ----------
   // A second click while the server works (Firebase, Stripe, e-mail) would send a second request: a second code, a second booking…
   document.addEventListener('submit', function (e) {

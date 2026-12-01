@@ -16,13 +16,13 @@ $url = fn(array $q) => $v->url('admin_availability') . '?' . http_build_query($q
 $when = fn(string $dt) => preg_replace('/^(\S+ \d+ \S+) \d{4}/u', '$1', $v->when($dt));   // « jeudi 26 novembre à 08:00 »
 $messages = ['blocked' => $cancelledCount ? "Flight blocked: $cancelledCount session(s) cancelled, the students were emailed." : 'Flight blocked. No session was planned.',
     'unblocked' => 'Flight removed: this time is free again.',
-    'week' => 'Usual week saved.', 'opened' => 'Day opened.', 'closed' => 'Day closed.', 'hours' => 'Hours for the day saved.', 'reset' => 'The day follows the usual week again.'];
+    'week' => 'Usual week saved.', 'opened' => 'Day opened.', 'closed' => 'Day closed.', 'close' => 'Day closed.', 'hours' => 'Hours for the day saved.', 'reset' => 'The day follows the usual week again.'];
 ?>
 <div class="admin-head-row">
   <div>
     <p class="eyebrow">Administration</p>
     <h1>My availability</h1>
-    <p class="field-note">Click a day to open or close it. Paris time. Students see the changes right away.</p>
+    <p class="field-note">Click a day to set its hours: one or several time frames. Paris time. Students see the changes right away.</p>
   </div>
 </div>
 
@@ -38,19 +38,18 @@ $messages = ['blocked' => $cancelledCount ? "Flight blocked: $cancelledCount ses
         <?php if ($next): ?><a class="icon-btn" href="<?= $v->e($url(['month' => $next])) ?>" aria-label="Next month">›</a><?php else: ?><span class="icon-btn is-off" aria-hidden="true">›</span><?php endif; ?>
       </div>
     </div>
-    <form method="post" action="<?= $v->url('admin_availability') ?>" class="avail-grid">
-      <input type="hidden" name="_csrf" value="<?= $v->e($csrf) ?>">
+    <div class="avail-grid">
       <?php foreach (['M', 'T', 'W', 'T', 'F', 'S', 'S'] as $dow): ?><span class="dow" aria-hidden="true"><?= $dow ?></span><?php endforeach; ?>
       <?php for ($i = 0; $i < $lead; $i++): ?><span class="avail-day empty"></span><?php endfor; ?>
       <?php foreach ($cells as $c):
           $open = $c['ranges'] !== [];
           $custom = $open && $c['ranges'] !== $default;
           $cls = 'avail-day ' . ($open ? 'open' : 'closed') . ($c['flight'] ? ' flight' : '') . ($c['today'] ? ' today' : '') . ($c['date'] === $day ? ' selected' : '') . ($c['exception'] ? ' exception' : '');
-          $label = $dayName($c['date']) . ' : ' . ($open ? 'open ' . implode(', ', $c['ranges']) : 'closed') . ($c['flight'] ? ', flight blocked' : '') . ($c['booked'] ? ", {$c['booked']} booking(s)" : '') . ($c['editable'] ? ($open ? '. Click to close.' : '. Click to open.') : '');
+          $label = $dayName($c['date']) . ' : ' . ($open ? 'open ' . implode(', ', $c['ranges']) : 'closed') . ($c['flight'] ? ', flight blocked' : '') . ($c['booked'] ? ", {$c['booked']} booking(s)" : '') . ($c['editable'] ? '. Click to set its hours.' : '');
       ?>
       <div class="<?= $cls ?><?= $c['editable'] ? '' : ' past' ?>">
         <?php if ($c['editable']): ?>
-        <button type="submit" name="toggle" value="<?= $c['date'] ?>" class="avail-toggle" aria-label="<?= $v->e($label) ?>" title="<?= $v->e($label) ?>">
+        <a href="<?= $v->e($url(['month' => $month, 'day' => $c['date']])) ?>#day" class="avail-toggle" aria-label="<?= $v->e($label) ?>" title="<?= $v->e($label) ?>"<?= $c['date'] === $day ? ' aria-current="date"' : '' ?>>
         <?php else: ?>
         <span class="avail-toggle" title="<?= $v->e($label) ?>">
         <?php endif; ?>
@@ -58,12 +57,11 @@ $messages = ['blocked' => $cancelledCount ? "Flight blocked: $cancelledCount ses
           <span class="h"><?= $open ? ($custom ? $v->e(str_replace(':00', '', implode(' ', $c['ranges']))) : 'open') : 'closed' ?></span>
           <?php if ($c['booked']): ?><span class="b" aria-hidden="true"><?= $c['booked'] ?></span><?php endif; ?>
           <?php if ($c['flight']): ?><span class="f" aria-hidden="true">flight</span><?php endif; ?>
-        <?= $c['editable'] ? '</button>' : '</span>' ?>
-        <?php if ($c['editable']): ?><a class="avail-more" href="<?= $v->e($url(['month' => $month, 'day' => $c['date']])) ?>#day" aria-label="<?= $v->e('Hours and bookings for ' . $dayName($c['date'])) ?>" title="Hours and bookings">⋯</a><?php endif; ?>
+        <?= $c['editable'] ? '</a>' : '</span>' ?>
       </div>
       <?php endforeach; ?>
-    </form>
-    <p class="avail-legend"><span class="lg open">open</span><span class="lg closed">closed</span><span class="lg exception">changed that day</span><span class="lg booked">bookings</span><span class="lg flight">flight</span><span class="lg more">⋯ hours of a day</span></p>
+    </div>
+    <p class="avail-legend"><span class="lg open">open</span><span class="lg closed">closed</span><span class="lg exception">changed that day</span><span class="lg booked">bookings</span><span class="lg flight">flight</span></p>
   </section>
 
   <div class="avail-side">
@@ -82,14 +80,24 @@ $messages = ['blocked' => $cancelledCount ? "Flight blocked: $cancelledCount ses
       <form method="post" action="<?= $v->url('admin_availability') ?>" class="avail-hours">
         <input type="hidden" name="_csrf" value="<?= $v->e($csrf) ?>">
         <input type="hidden" name="date" value="<?= $day ?>">
-        <div class="field">
-          <label for="dayRanges">Hours that day</label>
-          <input class="input mono" id="dayRanges" name="ranges" value="<?= $v->e(implode(', ', $dayRanges)) ?>" placeholder="closed">
-          <p class="field-note">Example: <code>10:00-14:00</code> or <code>10:00-12:00, 15:00-22:00</code>. Empty = closed.</p>
-        </div>
+        <fieldset class="avail-frames" data-frames>
+          <legend>Time frames that day</legend>
+          <?php // a closed day shows the usual hours, ready to open; one empty row to add a frame without JavaScript
+          foreach (array_merge($dayRanges ?: $default, ['-']) as $i => $range): [$a, $b] = explode('-', $range); ?>
+          <div class="avail-frame"<?= $range === '-' ? ' data-spare' : '' ?>>
+            <input class="input mono" type="time" name="from[]" value="<?= $v->e($a) ?>" step="300" aria-label="Frame <?= $i + 1 ?> start">
+            <span aria-hidden="true">→</span>
+            <input class="input mono" type="time" name="to[]" value="<?= $v->e($b) ?>" step="300" aria-label="Frame <?= $i + 1 ?> end">
+            <button type="button" class="btn btn-ghost btn-sm" data-remove-frame aria-label="Remove frame <?= $i + 1 ?>" hidden>Remove</button>
+          </div>
+          <?php endforeach; ?>
+          <button type="button" class="btn btn-ghost btn-sm" data-add-frame hidden>+ Add a time frame</button>
+        </fieldset>
+        <p class="field-note">5-minute steps. Frames that touch or overlap are joined. Students can book any time inside a frame.</p>
         <div class="avail-actions">
-          <button type="submit" name="action" value="hours" class="btn btn-primary">Save this day</button>
-          <?php if ($dayException): ?><button type="submit" name="action" value="reset" class="btn btn-secondary">Back to the usual week</button><?php endif; ?>
+          <button type="submit" name="action" value="hours" class="btn btn-primary"><?= $dayRanges === [] ? 'Open this day' : 'Save this day' ?></button>
+          <?php if ($dayRanges !== []): ?><button type="submit" name="action" value="close" class="btn btn-secondary">Close this day</button><?php endif; ?>
+          <?php if ($dayException): ?><button type="submit" name="action" value="reset" class="btn btn-ghost">Back to the usual week</button><?php endif; ?>
         </div>
       </form>
     </section>
