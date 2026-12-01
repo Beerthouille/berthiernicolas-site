@@ -103,7 +103,7 @@ final class Notices
     public function messageToNicolas(string $email, string $name, string $text): void
     {
         $this->mailer->send($this->config['notify_email'], "Message from $name (student area)",
-            "$text\n\n— $name <$email>\nReply from the admin (Messages) so the answer shows in their student area: " . rtrim($this->config['app_url'] ?? $this->config['site_url'], '/') . '/admin/messages', $email);
+            "$text\n\n— $name <$email>\nReply from the admin (Messages) so the answer shows in their student area: " . rtrim($this->config['app_url'] ?? $this->config['site_url'], '/') . '/' . Routes::path('admin_messages'), $email);
     }
 
     public function messageToStudent(string $email, string $lang, string $text): void
@@ -119,7 +119,7 @@ final class Notices
         $this->mailer->send($this->config['notify_email'], "New review to approve: {$r['first']}, {$r['rating']}/5",
             $r['text'] . "\n\n— {$r['first']}" . ($r['school'] !== '' ? ", {$r['school']}" : '') . " <{$r['email']}>, "
             . ($verified ? 'verified student (had a session)' : 'not verified (no session with this email)')
-            . "\n\nPublish or refuse it in the admin: " . rtrim($this->config['app_url'] ?? $this->config['site_url'], '/') . '/admin/avis', $r['email']);
+            . "\n\nPublish or refuse it in the admin: " . rtrim($this->config['app_url'] ?? $this->config['site_url'], '/') . '/' . Routes::path('admin_reviews'), $r['email']);
     }
 
     /** Avis refusé ou retiré : son auteur reçoit la raison (obligation d'informer, Code de la consommation). */

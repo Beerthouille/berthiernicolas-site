@@ -15,5 +15,7 @@ spl_autoload_register(static function (string $class): void {
 return [
     'config' => require __DIR__ . '/config/config.php',
     'offer' => require __DIR__ . '/config/offer.php',
-    'secrets' => is_file(__DIR__ . '/config/secrets.php') ? require __DIR__ . '/config/secrets.php' : [],
+    // admin_path.php (hors git, envoyé à la main) : ['admin_path' => '…'], l'adresse secrète de l'admin
+    'secrets' => (is_file(__DIR__ . '/config/secrets.php') ? require __DIR__ . '/config/secrets.php' : [])
+        + (is_file(__DIR__ . '/config/admin_path.php') ? require __DIR__ . '/config/admin_path.php' : []),
 ];

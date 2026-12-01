@@ -34,14 +34,14 @@
 
     <h2>Who has access to this data</h2>
     <p>
-      Only Nicolas Berthier has access to all the data, through a management area protected by his personal account
-      and a code sent by email. The following providers process it to run the site:
+      Only Nicolas Berthier can see your data. His access is protected by a password and a code sent to him by email.
+      The following providers process it to run the site:
     </p>
     <ul>
       <li><strong>IONOS</strong> (IONOS SARL, France) — hosting of the site and its data, sending emails, on servers in the European Union.</li>
       <li><strong>Stripe</strong> (Stripe Payments Europe Ltd, Ireland) — card payments and refunds. Stripe receives your
       name, email and the amount; its own terms apply to the payment.</li>
-      <li><strong>Google Firebase</strong> (Google Ireland Ltd) — checks Nicolas's login to the management area. No student data is sent there.</li>
+      <li><strong>Google Firebase</strong> (Google Ireland Ltd) — checks Nicolas's password when he signs in. No student data is sent there.</li>
       <li><strong>Google Fonts</strong> (Google Ireland Ltd) — the site's fonts are loaded from Google's servers, which therefore receive your browser's IP address.</li>
     </ul>
 

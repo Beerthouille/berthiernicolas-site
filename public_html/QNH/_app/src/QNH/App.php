@@ -54,6 +54,8 @@ final class App
         ?Stripe $stripe = null,
         ?Firebase $firebase = null,
     ) {
+        $admin = (string)($secrets['admin_path'] ?? '');
+        Routes::$admin = preg_match('/^[a-z0-9-]{8,64}$/', $admin) ? $admin : 'admin';
         $this->firebase = $firebase ?? new Firebase((string)($config['firebase_api_key'] ?? ''), (string)($config['admin_uid'] ?? ''),
             preg_replace('~^(https?://[^/]+).*$~', '$1/', $config['site_url']));
         $varDir ??= "$appDir/var";
@@ -101,6 +103,8 @@ final class App
         $q = $r->query ? '?' . http_build_query($r->query) : '';
 
         $route = Routes::resolve($path, $r->query);
+        // L'admin ne répond que sous /QNH : à la racine, son adresse est une page introuvable
+        if (!$inDir && $dir !== '' && $dir !== $home && str_starts_with($route['page'] ?? '', 'admin')) $route = ['page' => 'notfound', 'lang' => 'en'];
         // Ancienne adresse /QNH/x d'une page publique : 301 vers la racine. Admin et API (webhook Stripe) restent sous /QNH.
         if ($inDir && $dir !== $home && !isset(Routes::SPECIAL[$route['page'] ?? $route['redirect'][0] ?? ''])) {
             $to = isset($route['redirect']) ? Routes::path($route['redirect'][0]) : ltrim($raw, '/');   // ltrim : jamais « //autre-site »

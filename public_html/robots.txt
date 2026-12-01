@@ -1,7 +1,5 @@
 User-agent: *
-Disallow: /admin/
-# QNH Formation : administration, API (webhook Stripe, créneaux) et espace élève
-Disallow: /QNH/admin
+# QNH Formation : API (webhook Stripe, créneaux) et espace élève. Les admins ne sont pas listées ici, exprès.
 Disallow: /QNH/api/
 Disallow: /api/
 Disallow: /account

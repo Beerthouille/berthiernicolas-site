@@ -41,10 +41,11 @@ final class Routes
         'index.html' => 'home', 'index.php' => 'home', 'mentions-legales.html' => 'legal_fr', 'legal-notice.html' => 'legal',
         'cgv.html' => 'terms', 'terms-of-sale.html' => 'terms', 'confidentialite.html' => 'privacy', 'privacy-policy.html' => 'privacy',
         'portail.html' => 'account',
-        // administration en français jusqu'au 30 nov. 2026 (favoris de Nicolas)
-        'admin/disponibilites' => 'admin_availability', 'admin/deconnexion' => 'admin_logout', 'admin/eleves' => 'admin_students',
-        'admin/deplacer' => 'admin_move', 'admin/reglages' => 'admin_settings', 'admin/avis' => 'admin_reviews',
     ];
+
+    /** Premier segment de l'adresse de l'admin. Secret en ligne (config/admin_path.php, hors git) : « /QNH/admin » est
+     *  alors une page introuvable comme une autre, pour ne pas montrer aux curieux qu'une connexion existe. */
+    public static string $admin = 'admin';
 
     /** Pages hors du site public, restées sous /QNH : administration et API */
     public const SPECIAL = [
@@ -70,6 +71,9 @@ final class Routes
     public static function resolve(string $path, array $query = []): array
     {
         $path = trim($path, '/');
+        $first = explode('/', $path)[0];
+        if (self::$admin !== 'admin' && $first === 'admin') return ['page' => 'notfound', 'lang' => 'en'];
+        if ($first === self::$admin) $path = 'admin' . substr($path, strlen(self::$admin));
         foreach (self::PAGES as $page => $paths) {
             if ($paths['en'] === $path) return ['page' => $page, 'lang' => 'en'];
         }
@@ -82,6 +86,7 @@ final class Routes
     /** La langue ne change plus l'adresse (gardée en paramètre pour les appels existants). */
     public static function path(string $page, string $lang = 'en'): string
     {
-        return self::PAGES[$page]['en'] ?? self::SPECIAL[$page] ?? '';
+        $p = self::PAGES[$page]['en'] ?? self::SPECIAL[$page] ?? '';
+        return str_starts_with($page, 'admin') ? self::$admin . substr($p, 5) : $p;
     }
 }
