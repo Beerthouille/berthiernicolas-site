@@ -187,10 +187,12 @@ final class AdminPages
 
         if (($r->query['export'] ?? '') === 'csv') {
             $out = fopen('php://temp', 'r+');
+            // une cellule remplie par un visiteur et commençant par = + - @ (ou tab/retour) deviendrait une formule dans Excel : on la neutralise
+            $safe = fn($c) => is_string($c) && $c !== '' && str_contains("=+-@\t\r", $c[0]) ? "'" . $c : $c;
             fputcsv($out, ['date', 'visitor', 'ip', 'page', 'address', 'source', 'utm_source', 'utm_medium', 'utm_campaign', 'device', 'browser'], ';', '"', '');
             foreach ($views as $v) {
                 $d = Tracker::device($v['ua'] ?? '');
-                fputcsv($out, [$v['t'], $v['vid'], $v['ip'], $v['page'], $v['path'], Tracker::source($v), $v['utm_source'] ?? '', $v['utm_medium'] ?? '', $v['utm_campaign'] ?? '', $d['kind'], $d['browser']], ';', '"', '');
+                fputcsv($out, array_map($safe, [$v['t'], $v['vid'], $v['ip'], $v['page'], $v['path'], Tracker::source($v), $v['utm_source'] ?? '', $v['utm_medium'] ?? '', $v['utm_campaign'] ?? '', $d['kind'], $d['browser']]), ';', '"', '');
             }
             rewind($out);
             $csv = "\u{FEFF}" . stream_get_contents($out);   // BOM : accents corrects dans Excel

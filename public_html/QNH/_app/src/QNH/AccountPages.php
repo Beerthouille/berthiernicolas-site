@@ -25,7 +25,7 @@ final class AccountPages
     private function safeNext(string $next): string
     {
         $base = $this->v->base . '/';
-        return str_starts_with($next, $base) && !str_contains($next, '//') && !str_contains($next, '\\') && strlen($next) <= 500 ? $next : '';
+        return str_starts_with($next, $base) && !str_contains($next, '//') && !str_contains($next, '\\') && !preg_match('/[\x00-\x1f\x7f]/', $next) && strlen($next) <= 500 ? $next : '';
     }
 
     /** Après connexion : compléter le compte si besoin, sinon revenir où l'élève allait (ou son espace). */

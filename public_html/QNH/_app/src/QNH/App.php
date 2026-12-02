@@ -164,7 +164,7 @@ final class App
     private function consent(Request $r, string $base): array
     {
         $back = (string)($r->post['back'] ?? '');
-        if ($r->method !== 'POST' || !$r->sameOrigin() || !str_starts_with($back, "$base/") || str_contains($back, '//')) $back = "$base/";
+        if ($r->method !== 'POST' || !$r->sameOrigin() || !str_starts_with($back, "$base/") || str_contains($back, '//') || preg_match('/[\x00-\x1f\x7f]/', $back)) $back = "$base/";
         $choice = (string)($r->post['choice'] ?? '');
         $headers = self::securityHeaders() + ['Cache-Control' => 'no-store', 'Location' => $back];
         if ($r->method === 'POST' && $r->sameOrigin() && in_array($choice, ['yes', 'no', 'reset'], true)) {
