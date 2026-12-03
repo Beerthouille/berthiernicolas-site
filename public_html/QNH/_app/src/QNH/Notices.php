@@ -46,6 +46,34 @@ final class Notices
         ]), $b['email']);
     }
 
+    /** Rappel avant une séance : « before » (on peut encore changer, jusqu'à {deadline}) ou « soon » (dans 2 h). */
+    public function reminder(array $b, string $kind): void
+    {
+        $v = ($this->viewFor)($b['lang']);
+        $start = new \DateTimeImmutable($b['start'], new \DateTimeZone($this->config['timezone']));
+        $what = $b['type'] === 'intro' ? $v->t('mail.flight_what_intro') : $v->t('mail.flight_what_lesson', ['hours' => (string)$b['hours'], 'subject' => (string)($b['subject_label'] ?? '')]);
+        $vars = [
+            'first' => $b['first'], 'when' => $v->when($b['start']), 'short' => preg_replace('/ \d{4} at /', ' at ', $v->when($b['start'])), 'time' => $start->format('H:i'), 'what' => str_replace(' ()', '', $what),
+            'deadline' => $v->when($start->modify('-' . $v->offer->cancelHours() . ' hours')->format('Y-m-d\TH:i')),
+            'ics' => $this->absolute('/api/agenda?ref=' . $b['id']),
+            'account' => $this->absolute('/' . Routes::path('account', $b['lang'])),
+        ];
+        $this->mailer->send($b['email'], self::plain($v->t("mail.remind_{$kind}_subject", $vars)), self::plain($v->t("mail.remind_{$kind}_body", $vars)), $this->config['contact_email']);
+    }
+
+    /**
+     * Newsletter à un abonné (ou essai à Nicolas : $token null). Lien de désabonnement en bas et en-têtes List-Unsubscribe
+     * (bouton « se désabonner » de Gmail, Apple Mail…, désabonnement en un clic RFC 8058).
+     */
+    public function newsletter(string $email, string $subject, string $body, ?string $token): bool
+    {
+        $v = ($this->viewFor)('en');
+        $link = $this->absolute('/' . Routes::path('news_unsubscribe') . '?t=' . ($token ?? 'test'));
+        $text = rtrim($body) . "\n\n" . $v->t('mail.news_footer', ['link' => $link]);
+        $headers = $token === null ? [] : ['List-Unsubscribe' => "<$link>", 'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click'];
+        return $this->mailer->send($email, $token === null ? "[Test] $subject" : $subject, $text, $this->config['contact_email'], $headers);
+    }
+
     public function packPaid(array $order, int $balance): void
     {
         $v = ($this->viewFor)($order['lang']);
@@ -106,11 +134,12 @@ final class Notices
             "$text\n\n— $name <$email>\nReply from the admin (Messages) so the answer shows in their student area: " . rtrim($this->config['app_url'] ?? $this->config['site_url'], '/') . '/' . Routes::path('admin_messages'), $email);
     }
 
-    public function messageToStudent(string $email, string $lang, string $text): void
+    /** $session : message d'après-séance (« After our setup call of … »), avec son propre objet et sa mise en page */
+    public function messageToStudent(string $email, string $lang, string $text, ?string $session = null): void
     {
         $v = ($this->viewFor)($lang);
-        $vars = ['text' => $text, 'link' => $this->absolute('/' . Routes::path('account', $lang))];
-        $this->mailer->send($email, self::plain($v->t('mail.message_subject')), self::plain($v->t('mail.message_body', $vars)), $this->config['contact_email']);
+        $vars = ['text' => $text, 'session' => (string)$session, 'link' => $this->absolute('/' . Routes::path('account', $lang))];
+        $this->mailer->send($email, self::plain($v->t($session !== null ? 'mail.recap_subject' : 'mail.message_subject')), self::plain($v->t($session !== null ? 'mail.recap_body' : 'mail.message_body', $vars)), $this->config['contact_email']);
     }
 
     /** Nouvel avis à valider. */

@@ -1066,6 +1066,27 @@ a.cal-flight:hover,a.cal-flight:focus-visible,.cal-flight.is-selected{color:var(
 .avail-day.flight{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--danger) 14%,transparent) 6px 8px);}
 .avail-day .f{position:absolute;bottom:5px;right:6px;font-family:var(--font-mono);font-size:9px;font-weight:700;color:var(--danger);pointer-events:none;}
 .avail-legend .lg.flight::before{background:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,var(--danger) 45%,transparent) 3px 5px);}
+/* Day pop-up (admin availability), saved message over the page, and the tile that just changed */
+.day-dialog{width:min(540px,calc(100% - 32px));}
+.day-body h2{margin:0 var(--s-7) var(--s-2) 0;}
+.avail-toast{position:fixed;z-index:60;left:50%;bottom:var(--s-5);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;box-shadow:0 20px 50px -20px #000;animation:toast 4.5s var(--ease) both;pointer-events:none;}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,16px);}8%,85%{opacity:1;transform:translate(-50%,0);}100%{opacity:0;visibility:hidden;}}
+.avail-day.changed{box-shadow:0 0 0 2px var(--success);animation:day-flash 1.6s ease-out both;}
+/* Bookings calendar: after the session (message to the student, no-show) */
+.cal-ev.is-noshow{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--danger) 22%,transparent) 6px 8px);}
+.cal-ev.is-noshow .cal-name{text-decoration:line-through;}
+.cal-after{display:grid;gap:12px;margin-top:var(--s-5);padding-top:var(--s-4);border-top:var(--bw) solid var(--line);}
+.cal-after h4{margin:0;font-size:var(--fs-sm);}
+.cal-recap{display:grid;gap:var(--s-2);}
+.cal-recap label{font-size:var(--fs-sm);font-weight:600;}
+.cal-recap textarea{resize:vertical;min-height:120px;}
+.cal-recap .btn{justify-self:start;}
+.to-write{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2);}
+.to-write a{display:block;font-size:var(--fs-sm);padding:12px var(--s-4);border:var(--bw) dashed var(--warn);border-radius:var(--r);color:var(--ink);text-decoration:none;}
+.to-write a:hover{border-style:solid;}
+.to-write .mono{color:var(--ink-3);margin-right:var(--s-2);}
+@keyframes day-flash{0%,30%{box-shadow:0 0 0 4px var(--success);}}
+@media (prefers-reduced-motion:reduce){ .avail-toast{animation:none;} .avail-day.changed{animation:none;} }
 .flight-form{display:grid;gap:var(--s-4);margin-top:var(--s-4);}
 .flight-preview{display:grid;gap:var(--s-2);padding:var(--s-4);border-radius:var(--r);border:0;outline:0;outline:var(--bw) solid var(--line-strong);outline-offset:calc(-1 * var(--bw));background:var(--surface-2);font-size:var(--fs-sm);}
 .flight-preview p{margin:0;}
@@ -1802,3 +1823,4 @@ textarea.input{padding-block:calc(var(--s-2) - var(--bw));}   /* rows × 24 + 16
     font-size:var(--fs-base);font-weight:500;color:var(--ink-2);text-align:left;box-shadow:inset 0 calc(-1 * var(--bw)) 0 var(--line);}
   .head-menu nav .theme-item svg{width:16px;height:16px;}
 }
+.unsubscribe{display:grid;gap:var(--s-4);justify-items:start;}

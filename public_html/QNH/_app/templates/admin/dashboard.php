@@ -5,7 +5,8 @@
  * @var QNH\View $v @var string $week lundi @var list<array> $days @var int $from @var int $to minutes affichées
  * @var string $focus jour montré sur téléphone @var string $prev @var ?string $next @var bool $thisWeek @var ?int $nowMinute
  * @var ?array $flight vol choisi (proposé par SIEPA ou bloqué) @var ?array $siepa état de la lecture SIEPA (null : pas de lien)
- * @var string $nowIso @var ?array $selected @var list<array> $cancelled @var array $conflicts @var int $unread @var ?string $done @var string $csrf
+ * @var string $nowIso @var ?array $selected @var list<array> $cancelled @var array $conflicts @var list<array> $toWrite séances passées sans message
+ * @var int $unread @var ?string $done @var string $csrf
  */
 use QNH\AdminPages;
 
@@ -45,7 +46,23 @@ $legend = [];
 <?php if ($done === 'flight_gone'): ?><p class="result-box show error">This flight is no longer on the schedule (SIEPA changed it). Nothing was sent.</p><?php endif; ?>
 <?php if ($done === 'siepa_checked'): ?><p class="result-box show success" role="status">SIEPA schedule checked.</p><?php endif; ?>
 <?php if ($siepa && $siepa['error']): ?><p class="result-box show error"><?= $v->e($siepa['error']) ?></p><?php endif; ?>
+<?php $after = ['noshow' => ['success', 'Marked as a no-show. The session stays used.'], 'noshow_undo' => ['success', 'No-show removed.'],
+    'noshow_no' => ['error', 'Only a confirmed session that has started can be marked as a no-show.'],
+    'recap_sent' => ['success', 'Message sent: the student got it by email and in their student area.'],
+    'recap_empty' => ['error', 'Write a message first (up to 2,000 characters).'], 'recap_no' => ['error', 'This session cannot get a message (not finished, no-show, or already sent).']];
+if (isset($after[$done])): ?><p class="result-box show <?= $after[$done][0] ?>" role="status"><?= $after[$done][1] ?></p><?php endif; ?>
 <?php if ($done === 'missing'): ?><p class="result-box show error">This booking no longer exists or was already cancelled.</p><?php endif; ?>
+
+<?php if ($toWrite): ?>
+<section class="admin-day">
+  <h2 class="admin-day-title">To write: your message after the session</h2>
+  <ul class="to-write">
+    <?php foreach ($toWrite as $b): ?>
+    <li><a href="<?= $v->e($url(['week' => substr($b['start'], 0, 10), 'day' => substr($b['start'], 0, 10), 'b' => $b['id']])) ?>#detail"><span class="mono"><?= $v->e((new DateTimeImmutable($b['start']))->format('D j M · H:i')) ?></span> <?= $v->e($b['first'] . ' ' . $b['last']) ?> · <?= $v->e($code($b)) ?></a></li>
+    <?php endforeach; ?>
+  </ul>
+</section>
+<?php endif; ?>
 
 <?php if ($conflicts): ?>
 <section class="admin-day">
@@ -104,14 +121,14 @@ $legend = [];
         <?php foreach ($day['bookings'] as $b): if ($b['status'] === 'cancelled') continue;
             $colour = AdminPages::subjectColour((string)($b['subject'] ?? ''));
             if ($colour) $legend[$b['subject']] = [$colour, $b['subject_label'] ?? $code($b)];
-            $cls = 'cal-ev s-' . $b['status'] . ($colour ? ' subj-' . $colour[0] . ($colour[1] ? ' is-ppl' : '') : ' is-intro') . ($isPast($b) ? ' is-past' : '') . ($b['lane'] ? ' lane-' . $b['lane'] : '') . ($selected && $selected['id'] === $b['id'] ? ' is-selected' : '');
+            $cls = 'cal-ev s-' . $b['status'] . ($colour ? ' subj-' . $colour[0] . ($colour[1] ? ' is-ppl' : '') : ' is-intro') . ($isPast($b) ? ' is-past' : '') . (isset($b['noshow']) ? ' is-noshow' : '') . ($b['lane'] ? ' lane-' . $b['lane'] : '') . ($selected && $selected['id'] === $b['id'] ? ' is-selected' : '');
             $s = $min($b['start']);
         ?>
         <a class="<?= $cls ?>" data-start="<?= $s - $from ?>" data-min="<?= (int)$b['minutes'] ?>" href="<?= $v->e($url(['week' => $week, 'day' => $day['date'], 'b' => $b['id']])) ?>#detail"
            title="<?= $v->e(substr($b['start'], 11, 5) . '–' . $end($b) . ' · ' . $b['first'] . ' ' . $b['last'] . ' · ' . $code($b) . ' · ' . $status[$b['status']][0]) ?>"<?= $selected && $selected['id'] === $b['id'] ? ' aria-current="true"' : '' ?>>
           <b><?= $b['status'] === 'conflict' ? '⚠ ' : '' ?><?= $v->e(substr($b['start'], 11, 5)) ?><?php if ($colour && $colour[1]): ?> <i class="cal-tag">PPL</i><?php endif; ?></b>
           <span class="cal-name"><?= $v->e($b['first'] . ' ' . $b['last']) ?></span>
-          <span class="cal-sub"><?= $v->e($code($b)) ?><?= $b['status'] === 'held' ? ' · awaiting payment' : '' ?></span>
+          <span class="cal-sub"><?= $v->e($code($b)) ?><?= $b['status'] === 'held' ? ' · awaiting payment' : '' ?><?= isset($b['noshow']) ? ' · no-show' : (isset($b['recap']) ? ' · ✓ message' : '') ?></span>
         </a>
         <?php endforeach; ?>
         <?php if ($day['today'] && $nowMinute !== null && $nowMinute >= $from && $nowMinute <= $to): ?><span class="cal-now" data-start="<?= $nowMinute - $from ?>" aria-hidden="true"></span><?php endif; ?>
@@ -185,7 +202,7 @@ $legend = [];
     <?php elseif (!$selected): ?>
     <p class="field-note">Click a session or a flight to see its details here.</p>
     <?php else: $b = $selected; [$label, $badge] = $status[$b['status']] ?? [$b['status'], '']; $past = $isPast($b); $colour = AdminPages::subjectColour((string)($b['subject'] ?? '')); ?>
-    <span class="badge <?= $badge ?>"><?= $v->e($label) ?><?= $past && $b['status'] !== 'cancelled' ? ' · past' : '' ?></span>
+    <span class="badge <?= isset($b['noshow']) ? 'danger' : $badge ?>"><?= $v->e(isset($b['noshow']) ? 'No-show' : $label) ?><?= $past && $b['status'] !== 'cancelled' ? ' · past' : '' ?></span>
     <h3 class="cal-detail-name"><?= $v->e($b['first'] . ' ' . $b['last']) ?></h3>
     <p class="cal-detail-when"><?= $v->e((new DateTimeImmutable($b['start']))->format('l j F Y')) ?> · <?= $v->e(substr($b['start'], 11, 5)) ?>–<?= $end($b) ?></p>
     <dl class="cal-detail-list">
@@ -205,6 +222,38 @@ $legend = [];
         <input type="hidden" name="week" value="<?= $v->e($week) ?>">
         <button type="submit" class="btn btn-danger btn-sm"><?= $b['status'] === 'conflict' ? 'Remove' : 'Cancel' ?></button>
       </form>
+    </div>
+    <?php endif; ?>
+    <?php $started = substr($b['start'], 0, 16) <= $nowIso;
+    if ($b['status'] === 'confirmed' && $started): // Après la séance : message à l'élève, ou absence ?>
+    <div class="cal-after">
+      <h4>After the session</h4>
+      <?php if (isset($b['noshow'])): ?>
+      <p class="field-note"><?= $v->e($b['first']) ?> did not come (marked <?= $v->e((new DateTimeImmutable($b['noshow']))->format('j M')) ?>). The session stays used.</p>
+      <form method="post" action="<?= $v->url('admin') ?>">
+        <input type="hidden" name="_csrf" value="<?= $v->e($csrf) ?>"><input type="hidden" name="action" value="noshow_undo">
+        <input type="hidden" name="id" value="<?= $v->e($b['id']) ?>"><input type="hidden" name="week" value="<?= $v->e($week) ?>">
+        <button type="submit" class="btn btn-ghost btn-sm">Undo no-show</button>
+      </form>
+      <?php else: ?>
+      <?php if (isset($b['recap'])): ?>
+      <p class="field-note">✓ Message sent on <?= $v->e((new DateTimeImmutable($b['recap']))->format('j M, H:i')) ?>. It is in <a href="<?= $v->url('admin_messages') ?>?email=<?= rawurlencode($b['email']) ?>">your messages with <?= $v->e($b['first']) ?></a>.</p>
+      <?php elseif ($past): ?>
+      <form method="post" action="<?= $v->url('admin') ?>" class="cal-recap">
+        <input type="hidden" name="_csrf" value="<?= $v->e($csrf) ?>"><input type="hidden" name="action" value="recap">
+        <input type="hidden" name="id" value="<?= $v->e($b['id']) ?>"><input type="hidden" name="week" value="<?= $v->e($week) ?>">
+        <label for="recapText">Message to <?= $v->e($b['first']) ?>: what you covered, homework, what to revise</label>
+        <textarea class="input" id="recapText" name="text" rows="6" maxlength="1800" required placeholder="Today we covered… For next time, please…"></textarea>
+        <p class="field-note">Sent by email and shown in <?= $v->e($b['first']) ?>’s student area. It starts with “After our session of …”.</p>
+        <button type="submit" class="btn btn-primary btn-sm">Send to <?= $v->e($b['first']) ?></button>
+      </form>
+      <?php endif; ?>
+      <form method="post" action="<?= $v->url('admin') ?>" data-confirm="Mark <?= $v->e($b['first']) ?> as a no-show? The session stays used (nothing is refunded).">
+        <input type="hidden" name="_csrf" value="<?= $v->e($csrf) ?>"><input type="hidden" name="action" value="noshow">
+        <input type="hidden" name="id" value="<?= $v->e($b['id']) ?>"><input type="hidden" name="week" value="<?= $v->e($week) ?>">
+        <button type="submit" class="btn btn-ghost btn-sm"><?= $v->e($b['first']) ?> didn’t come (no-show)</button>
+      </form>
+      <?php endif; ?>
     </div>
     <?php endif; ?>
     <a class="cal-detail-close" href="<?= $v->e($url(['week' => $week, 'day' => $focus])) ?>">Close</a>

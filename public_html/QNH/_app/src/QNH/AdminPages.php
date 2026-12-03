@@ -27,6 +27,7 @@ final class AdminPages
         private readonly Tracker $tracker,
         private readonly Reviews $reviews,
         private readonly Siepa $siepa,
+        private readonly Newsletters $newsletters,
     ) {
     }
 
@@ -78,6 +79,7 @@ final class AdminPages
             'admin_move' => $this->moveBooking($r, $now),
             'admin_settings' => $this->settingsPage($r, $now),
             'admin_audience' => $this->audience($r, $now),
+            'admin_newsletter' => $this->newsletterPage($r, $now),
             'admin_reviews' => $this->reviewsPage($r, $now),
             default => $this->dashboard($r, $now),
         };
@@ -110,6 +112,34 @@ final class AdminPages
             $ok = $this->bookings->removeBlock((string)($r->post['id'] ?? ''), $now);
             if ($ok) $this->audit->log('flight', 'Flight removed from the calendar: the time is free again', $r->ip, $now);
             return $this->redirect('admin', "?{$back}done=" . ($ok ? 'flight_freed' : 'flight_gone'));
+        }
+        // Après la séance : élève absent (et retour en arrière), ou message de Nicolas (fil de messages + e-mail)
+        $act = $r->method === 'POST' ? (string)($r->post['action'] ?? '') : '';
+        if ($act === 'noshow' || $act === 'noshow_undo' || $act === 'recap') {
+            $b = $this->bookings->find((string)($r->post['id'] ?? ''));
+            if ($b === null) return $this->redirect('admin', "?{$back}done=missing");
+            $there = "?{$back}b={$b['id']}&done=";
+            if ($act === 'recap') {
+                $text = trim(str_replace("\r", '', (string)($r->post['text'] ?? '')));
+                $ended = (new \DateTimeImmutable($b['start'], $now->getTimezone()))->modify("+{$b['minutes']} minutes") <= $now;
+                if ($b['status'] !== 'confirmed' || !$ended || isset($b['noshow']) || isset($b['recap'])) return $this->redirect('admin', $there . 'recap_no#detail');
+                if ($text === '') return $this->redirect('admin', $there . 'recap_empty#detail');
+                $what = $b['type'] === 'intro' ? 'setup call' : (int)$b['hours'] . ' h session' . (($b['subject_label'] ?? '') !== '' ? " ({$b['subject_label']})" : '');
+                $session = 'After our ' . $what . ' of ' . preg_replace('/ \d{4} at .*$/', '', $this->v->when($b['start']));
+                $full = "$session:\n\n$text";   // dans le fil de messages de l'élève
+                try {
+                    $this->messages->post($b['email'], 'nicolas', $full, $now);
+                } catch (\InvalidArgumentException) {
+                    return $this->redirect('admin', $there . 'recap_empty#detail');
+                }
+                $this->bookings->note($b['id'], ['recap' => $now->format(DATE_ATOM)]);
+                $this->notices->messageToStudent($b['email'], $b['lang'], $text, $session);
+                $this->audit->log('recap', "{$b['id']} {$b['email']} {$b['start']}", $r->ip, $now);
+                return $this->redirect('admin', $there . 'recap_sent#detail');
+            }
+            $ok = $this->bookings->noShow($b['id'], $act === 'noshow', $now);
+            if ($ok) $this->audit->log('noshow', ($act === 'noshow' ? 'marked' : 'removed') . " {$b['id']} {$b['email']} {$b['start']}", $r->ip, $now);
+            return $this->redirect('admin', $there . ($ok ? $act : 'noshow_no') . '#detail');
         }
         if ($r->method === 'POST' && ($r->post['action'] ?? '') === 'siepa_refresh') {
             $this->siepa->refresh($now, true);
@@ -203,6 +233,7 @@ final class AdminPages
             'nowIso' => $nowMin, 'selected' => $selected, 'flight' => $flight, 'siepa' => $this->siepa->enabled() ? $this->siepa->status() : null,
             'cancelled' => array_values(array_filter($all, fn($b) => $b['status'] === 'cancelled')),
             'conflicts' => $this->bookings->conflicts(),
+            'toWrite' => $this->bookings->recapsToWrite($now),
             'unread' => array_sum(array_column($this->messages->threads(), 'unread')),
             'done' => $r->query['done'] ?? null,
         ]);
@@ -467,7 +498,8 @@ final class AdminPages
         if (!Schedule::validDate($date) || $date < $today || $date > $last) {
             return $this->availabilityPage($r, $now, $today, $last, ['day' => 'This day cannot be changed (past, or beyond the bookable period).']);
         }
-        $back = fn(string $done) => $this->redirect('admin_availability', '?' . http_build_query(['day' => $date, 'done' => $done]));
+        // Back to the same month, the pop-up closed; the day's tile flashes (changed)
+        $back = fn(string $done) => $this->redirect('admin_availability', '?' . http_build_query(['month' => substr($date, 0, 7), 'done' => $done, 'changed' => $date]));
         if ($action === 'toggle') {
             $open = $this->bookings->toggleDay($date);
             $this->audit->log('availability', "$date " . ($open ? 'open' : 'closed'), $r->ip, $now);
@@ -540,6 +572,8 @@ final class AdminPages
             'prev' => $prev >= substr($today, 0, 7) ? $prev : null, 'next' => $next <= substr($last, 0, 7) ? $next : null,
             'day' => $day, 'dayRanges' => $day ? $rangesOn($day) : [], 'dayException' => $day !== null && array_key_exists($day, $rules['exceptions']),
             'dayBookings' => $day ? ($booked[$day] ?? []) : [],
+            'changed' => $changed = Schedule::validDate((string)($r->query['changed'] ?? '')) ? (string)$r->query['changed'] : null,
+            'changedBooked' => $changed ? count($booked[$changed] ?? []) : 0,
             'dayFlights' => $day ? $flightOn($day) : [],
             'blocks' => array_filter($blocks, fn($k) => $k['end'] > $now->format('Y-m-d\TH:i')),
             'blockForm' => ['from_date' => $today, 'from_time' => '', 'to_date' => $today, 'to_time' => '', 'note' => ''],
@@ -596,6 +630,50 @@ final class AdminPages
         $all = array_map(fn($x) => $x + ['verified' => $this->bookings->hadSession($x['email'], $now)], $this->reviews->all());
         return $this->render('reviews', ['pending' => array_values(array_filter($all, fn($x) => $x['status'] === 'pending')),
             'published' => array_values(array_filter($all, fn($x) => $x['status'] === 'published')), 'done' => $r->query['done'] ?? null]);
+    }
+
+    /** Newsletter : écrire, s'envoyer un essai, envoyer aux abonnés (ceux qui ont coché la case dans leur compte). */
+    private function newsletterPage(Request $r, \DateTimeImmutable $now): array
+    {
+        $subs = $this->accounts->subscribers();
+        $form = ['subject' => (string)($r->post['subject'] ?? ''), 'body' => (string)($r->post['body'] ?? '')];
+        $page = fn(array $extra = [], int $status = 200) => $this->render('newsletter', $extra + ['subscribers' => $subs, 'sent' => $this->newsletters->all(),
+            'form' => $form, 'note' => null, 'done' => $r->query['done'] ?? null, 'n' => (int)($r->query['n'] ?? 0)], $status);
+        $action = $r->method === 'POST' ? (string)($r->post['action'] ?? '') : '';
+        if ($action === '') return $page();
+        if ($action === 'resume') {
+            $id = (string)($r->post['id'] ?? '');
+            $n = $this->newsletters->find($id);
+            if ($n === null || $n['done'] !== null) return $this->redirect('admin_newsletter');
+            return $this->redirect('admin_newsletter', '?done=sent&n=' . $this->sendNewsletter($id, $n, $subs, $now, $r));
+        }
+        try {
+            [$subject, $body] = Newsletters::check($form['subject'], $form['body']);
+        } catch (\InvalidArgumentException $e) {
+            return $page(['note' => ['error', $e->getMessage() === 'subject' ? 'Write a subject (up to ' . Newsletters::SUBJECT_MAX . ' characters).' : 'Write the message.']], 422);
+        }
+        if ($action === 'test') {
+            $ok = $this->notices->newsletter($this->v->config['notify_email'], $subject, $body, null);
+            return $page(['note' => $ok ? ['success', 'Test sent to your own address. Check it, then send it to your subscribers.'] : ['error', 'The test could not be sent.']]);
+        }
+        if ($action !== 'send') return $page();
+        if ($subs === []) return $page(['note' => ['error', 'Nobody has subscribed yet: nothing was sent.']], 422);
+        $id = $this->newsletters->create($subject, $body, $now);
+        return $this->redirect('admin_newsletter', '?done=sent&n=' . $this->sendNewsletter($id, $this->newsletters->find($id), $subs, $now, $r));
+    }
+
+    /** Envoie à chaque abonné pas encore servi par cet envoi (réservé sous verrou d'abord). Renvoie le nombre d'e-mails partis. */
+    private function sendNewsletter(string $id, array $n, array $subs, \DateTimeImmutable $now, Request $r): int
+    {
+        if (function_exists('set_time_limit')) @set_time_limit(300);
+        $count = 0;
+        foreach ($subs as $email => $a) {
+            if (!$this->newsletters->claim($id, (string)$email, $now)) continue;
+            if ($this->notices->newsletter((string)$email, $n['subject'], $n['body'], (string)$a['news_token'])) $count++;
+        }
+        $this->newsletters->finish($id, $now);
+        $this->audit->log('newsletter', "« {$n['subject']} » sent to $count subscriber(s)", $r->ip, $now);
+        return $count;
     }
 
     private function render(string $template, array $data, int $status = 200): array

@@ -16,9 +16,9 @@ $boot = require __DIR__ . '/_app/bootstrap.php';
 try {
     $app = new QNH\App($boot['config'], $boot['offer'], __DIR__ . '/_app', secrets: $boot['secrets']);
     $app->handle(QNH\Request::fromGlobals());
-    // Réponse envoyée : le visiteur n'attend pas la lecture des vols SIEPA qui suit
+    // Réponse envoyée : le visiteur n'attend pas les tâches de fond qui suivent (rappels, vols SIEPA)
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
-    try { $app->afterResponse(); } catch (Throwable $e) { error_log('QNH SIEPA : ' . $e->getMessage()); }
+    $app->afterResponse();
 } catch (Throwable $e) {
     // Erreur imprévue : journal côté serveur, page neutre côté visiteur (aucun détail technique)
     error_log('QNH : ' . $e::class . ' ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());

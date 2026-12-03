@@ -19,6 +19,7 @@ final class App
         'terms' => 'pages/legal',
         'privacy' => 'pages/legal',
         'review' => 'pages/review',
+        'news_unsubscribe' => 'pages/unsubscribe',
         'notfound' => 'pages/notfound',
     ];
 
@@ -88,10 +89,23 @@ final class App
     public function flights(): Flights { return $this->flights; }
     public function siepa(): Siepa { return $this->siepa; }
 
-    /** Après la réponse (le visiteur n'attend pas) : relit les vols SIEPA s'ils datent de plus de 20 min. */
+    /**
+     * Tâches de fond, après la réponse (le visiteur n'attend pas) et par tools/cron.php : rappels de séance d'abord,
+     * puis vols SIEPA (lus au plus toutes les 20 min, jusqu'à 90 s d'attente). Une tâche en échec n'empêche pas l'autre.
+     */
     public function afterResponse(): void
     {
-        $this->siepa->refresh(($this->clock)());
+        $now = ($this->clock)();
+        try {
+            foreach ($this->bookings->claimReminders($now) as $r) $this->notices->reminder($r['booking'], $r['kind']);
+        } catch (\Throwable $e) {
+            error_log('QNH rappels : ' . $e->getMessage());
+        }
+        try {
+            $this->siepa->refresh($now);
+        } catch (\Throwable $e) {
+            error_log('QNH SIEPA : ' . $e->getMessage());
+        }
     }
     public function accounts(): Accounts { return $this->accounts; }
     public function tracker(): Tracker { return $this->tracker; }
@@ -144,7 +158,7 @@ final class App
             $page === 'stripe' => $this->webhook($r),
             str_starts_with($page, 'admin') => (new AdminPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
                 new AdminAuth($this->session ??= new PhpSession("$base/", $r->https, 'qnh_admin', 'Strict', $this->sessionDir), $this->limit, $this->firebase, new EmailCodes($this->store), fn(string $code) => $this->notices->adminCode($code)),
-                new Audit($this->store), new Settings($this->store), $this->offer, $this->clock, $this->flights, $this->accounts, $this->tracker, $this->reviews, $this->siepa))->handle($page, $r),
+                new Audit($this->store), new Settings($this->store), $this->offer, $this->clock, $this->flights, $this->accounts, $this->tracker, $this->reviews, $this->siepa, new Newsletters($this->store)))->handle($page, $r),
             str_starts_with($page, 'account') => (new AccountPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
                 $this->studentAuth($base, $r), $this->clock, fn(View $v, string $tpl, array $data, int $status, array $headers) => $this->page($v, $data, $status, $headers, $tpl), $this->flights, $this->accounts))->handle($page, $r),
             $page === 'book' && $r->method === 'POST' => $this->bookPost($r, $view, $origin),
@@ -152,6 +166,7 @@ final class App
             $page === 'book_done' => $this->bookDone($r, $view, $base),
             $page === 'home' => $this->page($view, ['reviews' => $this->shownReviews()]),
             $page === 'review' => $this->reviewPage($r, $view, $base),
+            $page === 'news_unsubscribe' => $this->unsubscribe($r, $view),
             $page === 'packs' => $this->packs($r, $view, $origin),
             $page === 'pack_done' => $this->packDone($r, $view, $base),
             default => $this->page($view, [], $page === 'notfound' ? 404 : 200),
@@ -315,6 +330,25 @@ final class App
         $this->reviews->add($f, $now);
         $this->notices->reviewPending($f, $this->bookings->hadSession($f['email'], $now));
         return [303, self::securityHeaders() + ['Location' => $view->url('review') . '?done=sent#add'], ''];
+    }
+
+    /**
+     * Lien « se désabonner » des newsletters : une simple visite ne fait que demander (les antivirus des messageries ouvrent
+     * les liens à l'avance) ; le désabonnement est un POST, autorisé par le seul jeton (aussi le « un clic » de Gmail, RFC 8058).
+     */
+    private function unsubscribe(Request $r, View $view): array
+    {
+        $view->noindex = true;
+        $token = (string)($r->post['t'] ?? $r->query['t'] ?? '');
+        $email = $this->accounts->byNewsToken($token);
+        $state = match (true) {
+            $email === null => 'invalid',
+            $r->method === 'POST' => 'done',
+            !$this->accounts->newsOn($email) => 'already',
+            default => 'ask',
+        };
+        if ($state === 'done') $this->accounts->setNews($email, false, ($this->clock)(), 'unsubscribe link');
+        return $this->page($view, ['state' => $state, 'email' => $email ?? '', 'token' => $token], 200, self::privateHeaders());
     }
 
     /** Fichier d'agenda d'une réservation confirmée. */

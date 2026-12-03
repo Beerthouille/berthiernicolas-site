@@ -94,7 +94,9 @@
   }
 
   // ---------- Admin, hours of a day: add and remove time frames (without JavaScript, one empty row is there to fill) ----------
-  document.querySelectorAll('[data-frames]').forEach(function (set) {
+  // A function: the day pop-up brings in a new form after the page has loaded
+  function initFrames(root) { root.querySelectorAll('[data-frames]:not([data-ready])').forEach(function (set) {
+    set.setAttribute('data-ready', '');
     var add = set.querySelector('[data-add-frame]'), spare = set.querySelector('[data-spare]');
     var blank = spare.cloneNode(true);
     spare.remove();
@@ -121,7 +123,53 @@
       renumber();
       add.focus();
     });
-  });
+  }); }
+  initFrames(document);
+
+  // ---------- Admin availability: a day's hours open in a pop-up over the calendar (the page no longer reloads or jumps) ----------
+  // The form is the server's own (?day=…), fetched in the background; saving still posts the normal form and comes back to the month.
+  var dayDlg = document.getElementById('day');
+  if (dayDlg && dayDlg.showModal) {
+    var dayBody = dayDlg.querySelector('.day-body'), dayOpener = null;
+    var dayOpen = function () {
+      if (!dayDlg.open) dayDlg.showModal();
+      html.classList.add('modal-open');
+      if (lenis) lenis.stop();
+      initFrames(dayBody);
+      var first = dayBody.querySelector('input[type="time"]');
+      if (first) first.focus();
+    };
+    var dayClose = function () {
+      if (!dayDlg.open) return;
+      if (reduced) { dayDlg.close(); return; }
+      dayDlg.classList.add('closing');
+      setTimeout(function () { dayDlg.classList.remove('closing'); dayDlg.close(); }, 180);
+    };
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('.avail-grid a.avail-toggle');
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      dayOpener = a;
+      fetch(a.href, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+        .then(function (r) { return r.text(); })
+        .then(function (t) {
+          var got = new DOMParser().parseFromString(t, 'text/html').querySelector('#day .day-body');
+          if (!got || !got.children.length) { location.href = a.href; return; }
+          // a copy of the list first: adopting a node takes it out of the live childNodes list
+          dayBody.replaceChildren.apply(dayBody, Array.prototype.slice.call(got.childNodes).map(function (n) { return document.adoptNode(n); }));
+          dayOpen();
+        })
+        .catch(function () { location.href = a.href; });
+    });
+    dayDlg.addEventListener('click', function (e) { if (e.target === dayDlg || e.target.closest('.auth-close')) dayClose(); });   // backdrop or ✕
+    dayDlg.addEventListener('cancel', function (e) { e.preventDefault(); dayClose(); });   // Escape: same closing animation
+    dayDlg.addEventListener('close', function () {
+      html.classList.remove('modal-open');
+      if (lenis) lenis.start();
+      if (dayOpener) dayOpener.focus();
+    });
+    if (dayDlg.hasAttribute('data-open')) setTimeout(dayOpen);   // day named in the address, or form sent back with an error (after Lenis starts)
+  }
 
   // ---------- Admin bookings: place the timetable blocks (48 px per hour; the CSP forbids style="" in the HTML) ----------
   var cal = document.querySelector('.cal-grid');
@@ -141,7 +189,8 @@
     var f = e.target;
     if (e.defaultPrevented) return;                          // another script stopped it (invalid form)
     if (f.hasAttribute('data-sending')) { e.preventDefault(); return; }
-    if (f.hasAttribute('data-confirm') && !window.confirm(f.getAttribute('data-confirm'))) { e.preventDefault(); return; }
+    var ask = (e.submitter && e.submitter.getAttribute('data-confirm')) || f.getAttribute('data-confirm');   // on the form, or on one of its buttons
+    if (ask && !window.confirm(ask)) { e.preventDefault(); return; }
     f.setAttribute('data-sending', '');
     f.setAttribute('aria-busy', 'true');
     slowSpinner(f, e.submitter);

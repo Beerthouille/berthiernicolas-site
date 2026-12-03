@@ -23,6 +23,7 @@ $reason = ['pack' => 'Pack purchase', 'booking' => 'Session', 'refund' => 'Given
   <div class="account-main">
     <section class="account-block">
       <h2 class="account-h">Bookings</h2>
+      <?php $noshows = count(array_filter($bookings, fn($b) => isset($b['noshow']))); if ($noshows): ?><p class="result-box show error">No-show<?= $noshows > 1 ? 's' : '' ?>: <?= $noshows ?> session<?= $noshows > 1 ? 's' : '' ?> missed without notice.</p><?php endif; ?>
       <?php if ($bookings === []): ?><p class="lesson-empty">No bookings.</p><?php else: ?>
       <ul class="booking-list">
         <?php foreach ($bookings as $b): ?>
@@ -32,6 +33,7 @@ $reason = ['pack' => 'Pack purchase', 'booking' => 'Session', 'refund' => 'Given
             <strong><?= $v->e(preg_replace('/ at \d\d:\d\d$/', '', $v->when($b['start']))) ?></strong>
             <span class="booking-meta"><?= $b['type'] === 'intro' ? 'Setup call' : (int)$b['hours'] . ' h session' ?> · <?= $v->e($b['subject_label'] ?? 'no subject') ?></span>
             <?php if (!empty($b['moves'])): ?><span class="booking-meta">Moved <?= count($b['moves']) ?> time(s)</span><?php endif; ?>
+            <?php if (isset($b['noshow'])): ?><span class="booking-meta">No-show</span><?php elseif (isset($b['recap'])): ?><span class="booking-meta">✓ Message after the session sent</span><?php endif; ?>
             <?php if (isset($b['refund'])): ?><span class="booking-meta">Refunded <?= $v->money($b['refund']['amount'] / 100) ?></span><?php endif; ?>
           </div>
           <span class="badge<?= $b['status'] === 'confirmed' ? ' paid' : '' ?>"><?= $v->e($status[$b['status']] ?? $b['status']) ?></span>

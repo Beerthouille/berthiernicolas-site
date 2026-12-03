@@ -24,6 +24,7 @@ return [
         'privacy_title' => 'Privacy Policy: Your Data and Cookies | QNH Formation',
         'privacy_desc' => 'What personal data QNH Formation collects for bookings, student accounts and audience measurement, why, for how long, and how to use your rights.',
         'account_title' => 'Student area — QNH Formation',
+        'unsubscribe_title' => 'Unsubscribe from QNH news — QNH Formation',
         'notfound_title' => 'Page not found — QNH Formation',
     ],
     'nav' => [
@@ -333,8 +334,26 @@ QNH Formation",
         'moved_subject' => 'Session moved: {when}',
         'moved_body' => "Hello {first},\n\nYour session on {from} has been moved to:\n{when} (Paris time).\n\nAdd to your calendar: {ics}\n\nSee you soon,\nNicolas — QNH Formation",
         'message_subject' => 'New message from Nicolas (QNH Formation)',
+        'recap_subject' => 'After our session: your notes from Nicolas',
+        'recap_body' => "## {session}
+
+# Your session notes
+
+{text}
+
+-> Reply or ask a question: {link}
+
+See you soon,
+Nicolas Berthier
+QNH Formation · ATPL and PPL theory, one-on-one",
         'message_body' => "{text}\n\n— Nicolas\n\nReply from your student area: {link}",
         'intro_subject' => 'Your QNH setup call is confirmed: {when}',
+        // Rappels avant la séance (Bookings::claimReminders) : repères de mise en page du Mailer (« # », « > », « -> »)
+        'news_footer' => "You receive this email because you asked for QNH news in your student account.\n-> Unsubscribe in one click: {link}",
+        'remind_before_subject' => 'Reminder: our session on {short}',
+        'remind_before_body' => "# See you soon, {first}\n\nA quick reminder of our {what}. I'm looking forward to it.\n\n> Session: {what}\n> When: {when} (Paris time)\n> Free changes until: {deadline}\n\nI'll send you the video link before we start. If you can no longer make it, you can still move or cancel the session for free until {deadline}.\n\n-> Move or cancel: {account}\n-> Add to my calendar: {ics}\n\nSee you soon,\nNicolas Berthier\nQNH Formation · ATPL and PPL theory, one-on-one",
+        'remind_soon_subject' => 'Today at {time}: our {what}',
+        'remind_soon_body' => "# See you at {time}, {first}\n\nOur {what} starts in about 2 hours, at {time} (Paris time). I'll send you the video link before we start.\n\nHave your notes and questions ready: we'll make the most of the time. If something comes up, simply reply to this email.\n\nSee you soon,\nNicolas Berthier\nQNH Formation · ATPL and PPL theory, one-on-one",
         'lesson_subject' => 'Your QNH session is confirmed: {when}',
         'lesson_body' => "Hello {first},\n\nYour {hours}-hour session is confirmed:\n{when} (Paris time)\nSubject: {subject}\n\nAdd to your calendar: {ics}\n\nI will send you the video link before the session. You can cancel or reschedule for free up to {cancel} hours before: just reply to this email.\n\nSee you soon,\nNicolas — QNH Formation",
         'pack_subject' => 'Your {hours} QNH hours are on your account',
@@ -464,6 +483,9 @@ QNH Formation",
             'password' => 'New password',
             'password_keep' => '(leave empty to keep it)',
             'password_note' => 'At least {min} characters. An easy-to-remember sentence works great.',
+            'news_legend' => 'News',
+            'news' => 'Send me news and offers from QNH Formation by email (a few a year). I can unsubscribe at any time.',
+            'news_note' => 'Optional, and not needed to book. Your email is never shared or sold.',
         ],
         'perr' => [
             'summary' => 'Please check the highlighted fields.',
@@ -589,6 +611,16 @@ QNH Formation",
             'If your review is not published, or is removed later, you are told why by email. To change or remove your own review, write to {email}.',
             'Your email address is never shown: it is only used for the checks above. A review stays on the site until its author asks for it to be removed or it no longer meets these conditions.',
         ],
+    ],
+    'unsubscribe' => [
+        'title' => 'QNH news',
+        'ask' => 'Stop receiving news and offers from QNH Formation at {email}?',
+        'button' => 'Unsubscribe',
+        'done' => 'Done: you will no longer receive QNH news. Emails about your sessions (confirmations, reminders) still arrive as usual.',
+        'already' => 'You are not subscribed to QNH news, so there is nothing to do.',
+        'again' => 'Changed your mind? Tick the box in your account details.',
+        'invalid' => 'This unsubscribe link is not valid. You can also untick the box in your account details, or simply reply to any QNH email.',
+        'back' => 'Back to home',
     ],
     'notfound' => [
         'eyebrow' => 'Error 404',

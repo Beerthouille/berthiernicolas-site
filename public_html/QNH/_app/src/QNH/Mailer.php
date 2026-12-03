@@ -22,16 +22,17 @@ final class Mailer
     {
     }
 
-    public function send(string $to, string $subject, string $text, ?string $replyTo = null): bool
+    /** @param array<string, string> $extra en-têtes en plus (newsletter : List-Unsubscribe) */
+    public function send(string $to, string $subject, string $text, ?string $replyTo = null, array $extra = []): bool
     {
         // Pas de saut de ligne dans les en-têtes : empêche l'injection d'en-têtes par un champ du formulaire
-        if (!filter_var($to, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $to . $subject . ($replyTo ?? ''))) return false;
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $to . $subject . ($replyTo ?? '') . implode('', $extra))) return false;
         if ($replyTo !== null && !filter_var($replyTo, FILTER_VALIDATE_EMAIL)) $replyTo = null;
         $headers = [
             'From' => "{$this->fromName} <{$this->from}>",
             'Reply-To' => $replyTo ?? $this->from,
             'MIME-Version' => '1.0',
-        ];
+        ] + $extra;
         if ($this->outbox !== null) {
             if (!is_dir($this->outbox)) mkdir($this->outbox, 0700, true);
             // hrtime : les fichiers se trient dans l'ordre d'envoi, même dans la même seconde

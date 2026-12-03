@@ -321,7 +321,7 @@ final class Bookings
     {
         $at = $now->setTimezone($this->tz)->format('Y-m-d\TH:i');
         foreach ($this->forEmail($email) as $b) {
-            if ($b['status'] === 'confirmed' && $b['start'] <= $at) return true;
+            if ($b['status'] === 'confirmed' && $b['start'] <= $at && !isset($b['noshow'])) return true;   // absent : pas « vérifié »
         }
         return false;
     }
@@ -359,6 +359,75 @@ final class Bookings
             $all[$id]['moves'][] = ['from' => $b['start'], 'to' => "{$date}T{$time}", 'at' => $now->format(DATE_ATOM)];
             $all[$id]['start'] = "{$date}T{$time}";
             return 'moved';
+        });
+    }
+
+    /**
+     * Élève absent (« no-show ») : marqué ou retiré par Nicolas, seulement sur une séance confirmée déjà commencée.
+     * La séance reste due (payée, heures utilisées) ; elle sert à repérer les absences répétées.
+     */
+    public function noShow(string $id, bool $on, \DateTimeImmutable $now): bool
+    {
+        $at = $now->setTimezone($this->tz)->format('Y-m-d\TH:i');
+        return $this->store->update('bookings', function (array &$all) use ($id, $on, $now, $at) {
+            if (($all[$id]['status'] ?? null) !== 'confirmed' || $all[$id]['start'] > $at) return false;
+            if ($on) $all[$id]['noshow'] = $now->format(DATE_ATOM);
+            else unset($all[$id]['noshow']);
+            return true;
+        });
+    }
+
+    /** Séances confirmées terminées depuis moins de $days jours, élève venu, sans message d'après-séance (admin : « à écrire »). */
+    public function recapsToWrite(\DateTimeImmutable $now, int $days = 7): array
+    {
+        $now = $now->setTimezone($this->tz);
+        $since = $now->modify("-$days days")->format('Y-m-d\TH:i');
+        $out = [];
+        foreach ($this->store->read('bookings') as $id => $b) {
+            if ($b['status'] !== 'confirmed' || isset($b['noshow']) || isset($b['recap']) || $b['start'] < $since) continue;
+            if ((new \DateTimeImmutable($b['start'], $this->tz))->modify("+{$b['minutes']} minutes") > $now) continue;
+            $out[] = ['id' => $id] + $b;
+        }
+        usort($out, fn($x, $y) => strcmp($x['start'], $y['start']));
+        return $out;
+    }
+
+    /**
+     * Rappels à envoyer maintenant, réservés sous verrou (deux visites en même temps n'envoient jamais deux fois).
+     * « before » : 12 h avant la fin du report gratuit (cancel_hours), pour que l'élève puisse encore changer ; pas si la
+     * réservation est plus récente que ce moment, ni une fois ce délai passé. « soon » : dans les 2 h avant le début, jamais après.
+     * Le rappel est noté avec l'heure de la séance : une séance déplacée a de nouveau ses rappels.
+     * Pas de rappel pour une séance dans un vol SIEPA pas encore confirmé (elle va sans doute être annulée).
+     * @return list<array{kind: string, booking: array}>
+     */
+    public function claimReminders(\DateTimeImmutable $now): array
+    {
+        $cancelH = (int)$this->offer['cancel_hours'];
+        $due = function (array $b) use ($now, $cancelH): ?string {
+            if ($b['status'] !== 'confirmed') return null;
+            $start = new \DateTimeImmutable($b['start'], $this->tz);
+            if ($now >= $start) return null;
+            $created = new \DateTimeImmutable($b['created']);
+            $soon = $start->modify('-2 hours');
+            if ($now >= $soon) return ($b['reminded']['soon'] ?? null) !== $b['start'] && $created < $soon ? 'soon' : null;
+            $before = $start->modify('-' . ($cancelH + 12) . ' hours');
+            $deadline = $start->modify("-$cancelH hours");
+            return $now >= $before && $now < $deadline && $created < $before && ($b['reminded']['before'] ?? null) !== $b['start'] ? 'before' : null;
+        };
+        $all = $this->store->read('bookings');
+        if (array_filter($all, fn($b) => $due($b) !== null) === []) return [];   // rien à faire : pas d'écriture à chaque visite
+        $windows = Siepa::windowsFrom($this->store->read('siepa')['events'] ?? [], $this->flightMargins(), $now, $this->tz);
+        return $this->store->update('bookings', function (array &$all) use ($due, $windows) {
+            $out = [];
+            foreach ($all as $id => $b) {
+                $kind = $due($b);
+                if ($kind === null) continue;
+                $end = (new \DateTimeImmutable($b['start'], $this->tz))->modify("+{$b['minutes']} minutes")->format('Y-m-d\TH:i');
+                if (array_filter($windows, fn($w) => $w['start'] < $end && $b['start'] < $w['end']) !== []) continue;
+                $all[$id]['reminded'][$kind] = $b['start'];
+                $out[] = ['kind' => $kind, 'booking' => ['id' => $id] + $all[$id]];
+            }
+            return $out;
         });
     }
 

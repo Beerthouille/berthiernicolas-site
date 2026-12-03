@@ -1,4 +1,4 @@
-<?php /* Privacy policy — updated 24 Nov 2026: reviews added (23 Nov: student accounts, audience measurement with consent). DRAFT to be approved by Nicolas. */ ?>
+<?php /* Privacy policy — updated 3 Dec 2026: session reminders, messages after sessions, newsletter (24 Nov: reviews (23 Nov: student accounts, audience measurement with consent). DRAFT to be approved by Nicolas. */ ?>
 <p class="notice">
       The data controller is <?= $v->e($v->config['company']) ?><?= $v->config['address'] ? ' (' . $v->e($v->config['address']) . ')' : '' ?>, represented by
       Nicolas Berthier. See the <a href="legal-notice">legal notice</a>.
@@ -11,7 +11,11 @@
       <li>When you book: the format, the subject, the slot, and the free text you write about your level and goal (optional).</li>
       <li>When you pay: the amount, the date and the payment references sent by Stripe. Your card details are
       entered at Stripe and are never received or stored by this site.</li>
-      <li>In your student area: your sessions, your purchased hours, your receipts and your messages with Nicolas.</li>
+      <li>In your student area: your sessions, your purchased hours, your receipts and your messages with Nicolas,
+      including the message he may write to you after a session (what you covered, what to revise), and whether you
+      attended a session.</li>
+      <li>Only if you tick the box in your account details: that you want QNH news and offers by email, with the date
+      and the exact wording you agreed to, and the date you unsubscribe.</li>
       <li>If you leave a review: your first name, your school or course (optional), your rating, your text and your
       email address. Only the first name, school, rating, text and month are shown; the email address never is.</li>
       <li>For security: a fingerprint of your IP address (not the address itself), kept for at most one hour to
@@ -24,6 +28,10 @@
     <ul>
       <li>To organise the sessions you book (confirm the slot, tell you about changes, follow your progress), to take
       and refund payments, to issue your receipts and give you access to your area: this is necessary for our contract.</li>
+      <li>To send you reminders before your sessions (one while you can still move or cancel for free, and one about 2 hours before): part of organising
+      the sessions you booked.</li>
+      <li>To send you QNH news and offers (a few emails a year): only if you ticked the box, which is never ticked for
+      you. Every such email has a one-click unsubscribe link; you can also untick the box in your account details.</li>
       <li>To publish your review, check whether you had a session (“Verified student”) and tell you if it is not
       published: with your agreement, given when you send it.</li>
       <li>To protect the site against abuse: Nicolas's legitimate interest.</li>
@@ -51,6 +59,8 @@
       <li>Payments and receipts: 10 years, as required by accounting rules.</li>
       <li>Reviews: while they are published; a review that is refused or removed is deleted at once.</li>
       <li>Audience measurement: at most 13 months, then deleted automatically.</li>
+      <li>Newsletter: your address is used for it until you unsubscribe; the proof of your agreement and of your
+      unsubscription is kept 3 years, to be able to show it.</li>
       <li>Sign-in codes: 15 minutes.</li>
     </ul>
 

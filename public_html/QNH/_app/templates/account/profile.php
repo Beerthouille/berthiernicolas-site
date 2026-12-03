@@ -61,6 +61,12 @@ $field = function (string $k, string $auto, int $max, bool $required = true, str
           <?= $err('password') ?>
         </div>
       </fieldset>
+      <fieldset>
+        <legend><?= $v->t('account.f.news_legend') ?></legend>
+        <?php // Case jamais cochée d'office (accord préalable, CNIL) : seulement si l'élève l'a cochée lui-même ?>
+        <label class="check"><input type="checkbox" name="news" value="1"<?= !empty($form['news_on']) ? ' checked' : '' ?>> <span><?= $v->t('account.f.news') ?></span></label>
+        <p class="field-note"><?= $v->t('account.f.news_note') ?></p>
+      </fieldset>
       <div class="move-actions">
         <button type="submit" class="btn btn-primary btn-lg"><?= $v->t($first ? 'account.create_submit' : 'account.profile_submit') ?></button>
         <?php if (!$first): ?><a class="link-arrow" href="<?= $v->url('account') ?>"><?= $v->t('account.back') ?></a><?php endif; ?>

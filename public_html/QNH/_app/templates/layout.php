@@ -1,7 +1,7 @@
 <?php
 /** @var QNH\View $v @var string $content */
 $titles = ['home' => 'home_title', 'pricing' => 'pricing_title', 'book' => 'book_title', 'book_done' => 'book_title', 'packs' => 'packs_title', 'pack_done' => 'packs_title', 'account' => 'account_title', 'account_move' => 'account_title', 'account_receipt' => 'account_title', 'account_flight' => 'account_title', 'account_profile' => 'account_title', 'legal' => 'legal_title', 'legal_fr' => 'legal_fr_title',
-    'terms' => 'terms_title', 'privacy' => 'privacy_title', 'notfound' => 'notfound_title', 'review' => 'reviews_title'];
+    'terms' => 'terms_title', 'privacy' => 'privacy_title', 'notfound' => 'notfound_title', 'review' => 'reviews_title', 'news_unsubscribe' => 'unsubscribe_title'];
 $title = strip_tags($v->t('meta.' . $titles[$v->page]));
 $descKey = 'meta.' . str_replace('_title', '_desc', $titles[$v->page]);   // one description per page; private pages: the home one
 $desc = strip_tags($v->t($v->t($descKey) === $descKey ? 'meta.home_desc' : $descKey));

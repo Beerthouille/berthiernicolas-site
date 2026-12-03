@@ -63,7 +63,7 @@ final class AccountPages
         $account = $this->accounts->find($email);
         $first = $account === null || !is_string($account['password_hash'] ?? null);
         $known = $this->bookings->forEmail($email)[0] ?? $this->payments->ordersFor($email)[0] ?? null;   // élève d'avant les comptes
-        $form = ($account ?? []) + ['first' => $known['first'] ?? '', 'last' => $known['last'] ?? '', 'line1' => '', 'line2' => '', 'postcode' => '', 'city' => '', 'country' => ''];
+        $form = ['news_on' => isset($account['news'])] + ($account ?? []) + ['first' => $known['first'] ?? '', 'last' => $known['last'] ?? '', 'line1' => '', 'line2' => '', 'postcode' => '', 'city' => '', 'country' => ''];
         $data = ['email' => $email, 'first' => $first, 'form' => $form, 'errors' => [], 'next' => $next, 'needCurrent' => !$first && $this->auth->via() === 'password',
             'done' => (string)($r->query['done'] ?? ''), 'csrf' => $this->auth->csrf()];
         if ($r->method !== 'POST' || ($r->post['action'] ?? '') !== 'profile') return $this->page('account/profile', $data);
@@ -71,8 +71,10 @@ final class AccountPages
         $newPassword = (string)($r->post['password'] ?? '');
         [$clean, $errors] = Accounts::validate($r->post, $first || $newPassword !== '');
         if (!$first && $newPassword !== '' && $data['needCurrent'] && !$this->accounts->verify($email, (string)($r->post['current'] ?? ''))) $errors['current'] = 'current';
-        if ($errors) return $this->page('account/profile', ['form' => $clean + $form, 'errors' => $errors] + $data, 422);
+        if ($errors) return $this->page('account/profile', ['form' => ['news_on' => isset($r->post['news'])] + $clean + $form, 'errors' => $errors] + $data, 422);
         $this->accounts->save($email, $clean, $now, Tracker::vid($r));
+        // Actualités : la preuve de l'accord est le texte exact de la case cochée
+        $this->accounts->setNews($email, isset($r->post['news']), $now, isset($r->post['news']) ? strip_tags($this->v->t('account.f.news')) : 'account details');
         if ($next !== '') return [303, App::securityHeaders() + ['Cache-Control' => 'no-store', 'Location' => $next], ''];
         return $this->redirect($first ? 'account' : 'account_profile', '?done=' . ($first ? 'welcome' : 'profile'));
     }

@@ -139,6 +139,50 @@ final class Accounts
         return strlen($password) <= 200 && password_verify($password, $hash);
     }
 
+    // ---------- Newsletter : seulement avec l'accord de l'élève (case non cochée d'office), preuve gardée ----------
+
+    /** Abonné aux actualités ? */
+    public function newsOn(string $email): bool
+    {
+        return isset($this->find($email)['news']);
+    }
+
+    /**
+     * Abonnement ou désabonnement. Preuve de l'accord : date et texte exact de la case cochée ($how), ou d'où vient le
+     * désabonnement. Le jeton du lien « se désabonner » (sans l'adresse dans l'URL) est créé une fois et gardé.
+     */
+    public function setNews(string $email, bool $on, \DateTimeImmutable $now, string $how): void
+    {
+        $key = self::key($email);
+        $this->store->update('accounts', function (array &$all) use ($key, $on, $now, $how) {
+            if (!isset($all[$key]) || isset($all[$key]['news']) === $on) return;
+            if ($on) {
+                $all[$key]['news'] = ['at' => $now->format(DATE_ATOM), 'consent' => $how];
+                $all[$key]['news_token'] ??= bin2hex(random_bytes(16));
+                unset($all[$key]['news_off']);
+            } else {
+                unset($all[$key]['news']);
+                $all[$key]['news_off'] = ['at' => $now->format(DATE_ATOM), 'how' => $how];
+            }
+        });
+    }
+
+    /** @return array<string, array> abonnés (adresse => compte) */
+    public function subscribers(): array
+    {
+        return array_filter($this->store->read('accounts'), fn($a) => isset($a['news']));
+    }
+
+    /** Adresse liée au jeton d'un lien « se désabonner », ou null. */
+    public function byNewsToken(string $token): ?string
+    {
+        if (!preg_match('/^[a-f0-9]{32}$/', $token)) return null;
+        foreach ($this->store->read('accounts') as $email => $a) {
+            if (is_string($a['news_token'] ?? null) && hash_equals($a['news_token'], $token)) return (string)$email;
+        }
+        return null;
+    }
+
     /** Adresse sur une ligne (reçus, admin). */
     public static function address(?array $a): string
     {

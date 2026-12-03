@@ -5,7 +5,7 @@
  * @var list<array> $cells @var int $lead @var ?string $prev @var ?string $next @var ?string $day @var array $dayRanges
  * @var bool $dayException @var list<array> $dayBookings @var list<array> $dayFlights @var array $blocks vols à venir (id => vol)
  * @var array $blockForm @var ?list<array> $preview séances touchées (aperçu) @var int $cancelledCount
- * @var array $errors @var ?string $done @var string $csrf
+ * @var array $errors @var ?string $done @var string $csrf @var ?string $changed jour qui vient d'être modifié @var int $changedBooked ses réservations
  */
 use QNH\AdminPages;
 
@@ -26,8 +26,10 @@ $messages = ['blocked' => $cancelledCount ? "Flight blocked: $cancelledCount ses
   </div>
 </div>
 
-<?php if (isset($messages[$done])): ?><p class="result-box show success" role="status"><?= $messages[$done] ?><?php if ($done === 'closed' && $dayBookings): ?> Note: <?= count($dayBookings) ?> booking(s) are still planned that day (see below).<?php endif; ?></p><?php endif; ?>
-<?php if ($errors): ?><p class="result-box show error" role="alert"><?= $v->e(implode(' ', $errors)) ?></p><?php endif; ?>
+<?php // Saved: a short message over the page (fades away), so the calendar does not move ?>
+<?php if (isset($messages[$done])): ?><p class="result-box show success avail-toast" role="status"><?= $messages[$done] ?><?php if (in_array($done, ['closed', 'close'], true) && $changedBooked): ?> Note: <?= $changedBooked ?> booking(s) are still planned that day.<?php endif; ?></p><?php endif; ?>
+<?php $topErrors = $day !== null ? array_diff_key($errors, ['day' => 1]) : $errors;   // a day's error shows in its pop-up ?>
+<?php if ($topErrors): ?><p class="result-box show error" role="alert"><?= $v->e(implode(' ', $topErrors)) ?></p><?php endif; ?>
 
 <div class="avail-layout">
   <section class="panel avail-cal" aria-labelledby="calTitle">
@@ -44,7 +46,7 @@ $messages = ['blocked' => $cancelledCount ? "Flight blocked: $cancelledCount ses
       <?php foreach ($cells as $c):
           $open = $c['ranges'] !== [];
           $custom = $open && $c['ranges'] !== $default;
-          $cls = 'avail-day ' . ($open ? 'open' : 'closed') . ($c['flight'] ? ' flight' : '') . ($c['today'] ? ' today' : '') . ($c['date'] === $day ? ' selected' : '') . ($c['exception'] ? ' exception' : '');
+          $cls = 'avail-day ' . ($open ? 'open' : 'closed') . ($c['flight'] ? ' flight' : '') . ($c['today'] ? ' today' : '') . ($c['date'] === $day ? ' selected' : '') . ($c['exception'] ? ' exception' : '') . ($c['date'] === $changed ? ' changed' : '');
           $label = $dayName($c['date']) . ' : ' . ($open ? 'open ' . implode(', ', $c['ranges']) : 'closed') . ($c['flight'] ? ', flight blocked' : '') . ($c['booked'] ? ", {$c['booked']} booking(s)" : '') . ($c['editable'] ? '. Click to set its hours.' : '');
       ?>
       <div class="<?= $cls ?><?= $c['editable'] ? '' : ' past' ?>">
@@ -65,44 +67,6 @@ $messages = ['blocked' => $cancelledCount ? "Flight blocked: $cancelledCount ses
   </section>
 
   <div class="avail-side">
-    <?php if ($day !== null): ?>
-    <section class="panel" id="day" aria-labelledby="dayTitle">
-      <h2 id="dayTitle"><?= $v->e(mb_convert_case(mb_substr($dayName($day), 0, 1), MB_CASE_UPPER) . mb_substr($dayName($day), 1)) ?></h2>
-      <p class="field-note"><?= $dayRanges === [] ? 'Closed' : 'Open: ' . $v->e(implode(', ', $dayRanges)) ?><?= $dayException ? ' (changed for this day)' : ' (usual week)' ?></p>
-      <?php foreach ($dayFlights as $k): ?><p class="flight-chip">Flight: <?= $v->e($when($k['start'])) ?> → <?= $v->e($when($k['end'])) ?><?= $k['note'] !== '' ? ' · ' . $v->e($k['note']) : '' ?></p><?php endforeach; ?>
-      <?php if ($dayBookings): ?>
-      <ul class="avail-bookings">
-        <?php foreach ($dayBookings as $b): ?>
-        <li><span class="mono"><?= substr($b['start'], 11, 5) ?></span> <?= (int)$b['minutes'] ?> min · <?= $v->e($b['first'] . ' ' . $b['last']) ?></li>
-        <?php endforeach; ?>
-      </ul>
-      <?php else: ?><p class="field-note">No booking that day.</p><?php endif; ?>
-      <form method="post" action="<?= $v->url('admin_availability') ?>" class="avail-hours">
-        <input type="hidden" name="_csrf" value="<?= $v->e($csrf) ?>">
-        <input type="hidden" name="date" value="<?= $day ?>">
-        <fieldset class="avail-frames" data-frames>
-          <legend>Time frames that day</legend>
-          <?php // a closed day shows the usual hours, ready to open; one empty row to add a frame without JavaScript
-          foreach (array_merge($dayRanges ?: $default, ['-']) as $i => $range): [$a, $b] = explode('-', $range); ?>
-          <div class="avail-frame"<?= $range === '-' ? ' data-spare' : '' ?>>
-            <input class="input mono" type="time" name="from[]" value="<?= $v->e($a) ?>" step="300" aria-label="Frame <?= $i + 1 ?> start">
-            <span aria-hidden="true">→</span>
-            <input class="input mono" type="time" name="to[]" value="<?= $v->e($b) ?>" step="300" aria-label="Frame <?= $i + 1 ?> end">
-            <button type="button" class="btn btn-ghost btn-sm" data-remove-frame aria-label="Remove frame <?= $i + 1 ?>" hidden>Remove</button>
-          </div>
-          <?php endforeach; ?>
-          <button type="button" class="btn btn-ghost btn-sm" data-add-frame hidden>+ Add a time frame</button>
-        </fieldset>
-        <p class="field-note">5-minute steps. Frames that touch or overlap are joined. Students can book any time inside a frame.</p>
-        <div class="avail-actions">
-          <button type="submit" name="action" value="hours" class="btn btn-primary"><?= $dayRanges === [] ? 'Open this day' : 'Save this day' ?></button>
-          <?php if ($dayRanges !== []): ?><button type="submit" name="action" value="close" class="btn btn-secondary">Close this day</button><?php endif; ?>
-          <?php if ($dayException): ?><button type="submit" name="action" value="reset" class="btn btn-ghost">Back to the usual week</button><?php endif; ?>
-        </div>
-      </form>
-    </section>
-    <?php endif; ?>
-
     <section class="panel" id="flight" aria-labelledby="flightTitle">
       <h2 id="flightTitle">Flight / unavailable</h2>
       <p class="field-note">Block the time of your flight. Sessions planned in it are cancelled; each student keeps what they paid as credit and gets 3 nearby slots they can book in one click (or a refund if they paid by card).</p>
@@ -183,3 +147,47 @@ $messages = ['blocked' => $cancelledCount ? "Flight blocked: $cancelledCount ses
     </section>
   </div>
 </div>
+
+<?php // Day editor: opens over the calendar (site.js fetches ?day=… and shows its form here). Shown open on load when the
+      // address already names a day (link opened in a new tab, or the server sent the form back with an error). ?>
+<dialog class="auth-dialog day-dialog" id="day" aria-labelledby="dayTitle"<?= $day !== null ? ' data-open' : '' ?>>
+  <button type="button" class="icon-btn auth-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="auth-body day-body">
+    <?php if ($day !== null): ?>
+      <h2 id="dayTitle"><?= $v->e(mb_convert_case(mb_substr($dayName($day), 0, 1), MB_CASE_UPPER) . mb_substr($dayName($day), 1)) ?></h2>
+      <?php if (isset($errors['day'])): ?><p class="result-box show error" role="alert"><?= $v->e($errors['day']) ?></p><?php endif; ?>
+      <p class="field-note"><?= $dayRanges === [] ? 'Closed' : 'Open: ' . $v->e(implode(', ', $dayRanges)) ?><?= $dayException ? ' (changed for this day)' : ' (usual week)' ?></p>
+      <?php foreach ($dayFlights as $k): ?><p class="flight-chip">Flight: <?= $v->e($when($k['start'])) ?> → <?= $v->e($when($k['end'])) ?><?= $k['note'] !== '' ? ' · ' . $v->e($k['note']) : '' ?></p><?php endforeach; ?>
+      <?php if ($dayBookings): ?>
+      <ul class="avail-bookings">
+        <?php foreach ($dayBookings as $b): ?>
+        <li><span class="mono"><?= substr($b['start'], 11, 5) ?></span> <?= (int)$b['minutes'] ?> min · <?= $v->e($b['first'] . ' ' . $b['last']) ?></li>
+        <?php endforeach; ?>
+      </ul>
+      <?php else: ?><p class="field-note">No booking that day.</p><?php endif; ?>
+      <form method="post" action="<?= $v->url('admin_availability') ?>" class="avail-hours">
+        <input type="hidden" name="_csrf" value="<?= $v->e($csrf) ?>">
+        <input type="hidden" name="date" value="<?= $day ?>">
+        <fieldset class="avail-frames" data-frames>
+          <legend>Time frames that day</legend>
+          <?php // a closed day shows the usual hours, ready to open; one empty row to add a frame without JavaScript
+          foreach (array_merge($dayRanges ?: $default, ['-']) as $i => $range): [$a, $b] = explode('-', $range); ?>
+          <div class="avail-frame"<?= $range === '-' ? ' data-spare' : '' ?>>
+            <input class="input mono" type="time" name="from[]" value="<?= $v->e($a) ?>" step="300" aria-label="Frame <?= $i + 1 ?> start">
+            <span aria-hidden="true">→</span>
+            <input class="input mono" type="time" name="to[]" value="<?= $v->e($b) ?>" step="300" aria-label="Frame <?= $i + 1 ?> end">
+            <button type="button" class="btn btn-ghost btn-sm" data-remove-frame aria-label="Remove frame <?= $i + 1 ?>" hidden>Remove</button>
+          </div>
+          <?php endforeach; ?>
+          <button type="button" class="btn btn-ghost btn-sm" data-add-frame hidden>+ Add a time frame</button>
+        </fieldset>
+        <p class="field-note">5-minute steps. Frames that touch or overlap are joined. Students can book any time inside a frame.</p>
+        <div class="avail-actions">
+          <button type="submit" name="action" value="hours" class="btn btn-primary"><?= $dayRanges === [] ? 'Open this day' : 'Save this day' ?></button>
+          <?php if ($dayRanges !== []): ?><button type="submit" name="action" value="close" class="btn btn-secondary">Close this day</button><?php endif; ?>
+          <?php if ($dayException): ?><button type="submit" name="action" value="reset" class="btn btn-ghost">Back to the usual week</button><?php endif; ?>
+        </div>
+      </form>
+    <?php endif; ?>
+  </div>
+</dialog>

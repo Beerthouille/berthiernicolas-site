@@ -25,6 +25,7 @@ final class Routes
         'terms' => ['en' => 'terms'],
         'privacy' => ['en' => 'privacy'],
         'review' => ['en' => 'reviews'],
+        'news_unsubscribe' => ['en' => 'newsletter/unsubscribe'],
     ];
 
     /** Anciennes adresses (version française, puis anglaise sous « en/ ») => page : redirigées, paramètres gardés
@@ -58,6 +59,7 @@ final class Routes
         'admin_settings' => 'admin/settings',
         'admin_audience' => 'admin/audience',
         'admin_reviews' => 'admin/reviews',
+        'admin_newsletter' => 'admin/newsletter',
         'slots' => 'api/creneaux',
         'agenda' => 'api/agenda',
         'stripe' => 'api/stripe',
