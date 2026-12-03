@@ -96,12 +96,13 @@ final class AccountPages
         if ($email === null) {
             if ($page !== 'account') return $this->redirect('account');
             $login = fn(string $step, ?string $error, string $mail, int $status = 200) => $this->page('account/login', ['step' => $step, 'error' => $error, 'email' => $mail, 'next' => $next,
-                'reset' => isset($r->query['reset']), 'done' => (string)($r->query['done'] ?? '')], $status);
+                'reset' => isset($r->query['reset']), 'done' => (string)($r->query['done'] ?? ''), 'news' => isset($r->post['news'])], $status);
             $mail = (string)($r->post['email'] ?? '');
             if ($post && $action === 'signup') {
                 // Inscription : compte et connexion tout de suite ; l'adresse se vérifie par lien, seulement exigé pour réserver
                 $res = $this->auth->signup($mail, (string)($r->post['password'] ?? ''), $r->ip, $now->getTimestamp(), Tracker::vid($r));
                 if ($res !== 'ok') return $login('signup', $res, $mail, $res === 'limited' ? 429 : 422);
+                if (isset($r->post['news'])) $this->accounts->setNews(mb_strtolower(trim($mail)), true, $now, strip_tags($this->v->t('account.f.news')));
                 $this->sendVerify(mb_strtolower(trim($mail)), $next, $now->getTimestamp());
                 return $this->afterSignIn($next);
             }

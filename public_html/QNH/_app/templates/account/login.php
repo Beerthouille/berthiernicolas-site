@@ -58,6 +58,11 @@ $signinUrl = $next !== '' ? $withNext([]) : $v->url('account');
           <input class="input" id="sPassword" name="password" type="password" minlength="10" maxlength="200" autocomplete="new-password" required aria-describedby="sPasswordHint">
           <p class="field-note" id="sPasswordHint"><?= $v->t('account.signup_password_hint') ?></p>
         </div>
+        <?php // Case jamais cochée d'office (accord préalable) ; modifiable ensuite dans « Account details » ?>
+        <div class="field">
+          <label class="check"><input type="checkbox" name="news" value="1"<?= !empty($news) ? ' checked' : '' ?> aria-describedby="sNewsNote"> <span><?= $v->t('account.f.news') ?></span></label>
+          <p class="field-note" id="sNewsNote"><?= $v->t('account.f.news_note') ?></p>
+        </div>
         <button type="submit" class="btn btn-primary btn-lg btn-block"><?= $v->t('account.signup_submit') ?></button>
       </form>
       <?php elseif ($step === 'email'): ?>

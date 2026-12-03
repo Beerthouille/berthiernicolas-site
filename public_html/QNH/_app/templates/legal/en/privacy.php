@@ -14,7 +14,7 @@
       <li>In your student area: your sessions, your purchased hours, your receipts and your messages with Nicolas,
       including the message he may write to you after a session (what you covered, what to revise), and whether you
       attended a session.</li>
-      <li>Only if you tick the box in your account details: that you want QNH news and offers by email, with the date
+      <li>Only if you tick the box when you create your account or in your account details: that you want QNH news and offers by email, with the date
       and the exact wording you agreed to, and the date you unsubscribe.</li>
       <li>If you leave a review: your first name, your school or course (optional), your rating, your text and your
       email address. Only the first name, school, rating, text and month are shown; the email address never is.</li>

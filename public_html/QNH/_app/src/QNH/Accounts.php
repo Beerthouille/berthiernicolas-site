@@ -170,7 +170,7 @@ final class Accounts
     /** @return array<string, array> abonnés (adresse => compte) */
     public function subscribers(): array
     {
-        return array_filter($this->store->read('accounts'), fn($a) => isset($a['news']));
+        return array_filter($this->store->read('accounts'), fn($a) => isset($a['news']) && empty($a['unverified']));   // adresse confirmée seulement : jamais d'envoi à une adresse mal tapée
     }
 
     /** Adresse liée au jeton d'un lien « se désabonner », ou null. */

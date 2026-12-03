@@ -12,7 +12,7 @@ $count = count($subscribers);
   <div>
     <p class="eyebrow">Administration</p>
     <h1>Newsletter</h1>
-    <p class="field-note">Sent only to students who ticked “Send me news and offers” in their account details (<?= $count ?> today). Each email ends with a one-click unsubscribe link.</p>
+    <p class="field-note">Sent only to students who ticked “Send me news and offers” (at sign-up or in their account details) and confirmed their email address (<?= $count ?> today). Each email ends with a one-click unsubscribe link.</p>
   </div>
 </div>
 
@@ -43,7 +43,7 @@ $count = count($subscribers);
   <div class="avail-side">
     <section class="panel" aria-labelledby="nlSubs">
       <h2 id="nlSubs">Subscribers</h2>
-      <?php if (!$subscribers): ?><p class="field-note">Nobody yet. Students subscribe by ticking the box in their account details.</p><?php else: ?>
+      <?php if (!$subscribers): ?><p class="field-note">Nobody yet. Students subscribe by ticking the box when they sign up or in their account details.</p><?php else: ?>
       <ul class="avail-bookings">
         <?php foreach ($subscribers as $email => $a): ?>
         <li><a href="<?= $v->url('admin_students') ?>?email=<?= rawurlencode((string)$email) ?>"><?= $v->e(trim(($a['first'] ?? '') . ' ' . ($a['last'] ?? '')) ?: (string)$email) ?></a> <span class="hint">since <?= $v->e(substr($a['news']['at'], 0, 10)) ?></span></li>
