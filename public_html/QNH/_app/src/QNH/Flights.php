@@ -48,9 +48,9 @@ final class Flights
      * Bloque la période, annule les séances dedans et prévient chaque élève.
      * @return array{id: string, cancelled: list<array>, stopped: list<array>} séances annulées, paiements en cours arrêtés
      */
-    public function block(string $start, string $end, string $note, \DateTimeImmutable $now): array
+    public function block(string $start, string $end, string $note, \DateTimeImmutable $now, ?string $siepa = null): array
     {
-        $id = $this->bookings->addBlock($start, $end, $note, $now);   // d'abord : plus personne ne peut réserver dedans
+        $id = $this->bookings->addBlock($start, $end, $note, $now, $siepa);   // d'abord : plus personne ne peut réserver dedans
         $cancelled = $stopped = [];
         foreach ($this->bookings->overlapping($start, $end, $now) as $b) {
             if ($b['status'] === 'held') {

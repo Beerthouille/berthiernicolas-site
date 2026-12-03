@@ -24,6 +24,7 @@ return [
     // les N jours de réservation à l'avance comptent à partir d'elle. null : pas de date de début.
     'lessons_from' => '2027-02-01',
     'cancel_hours' => 24,           // annulation ou report gratuit jusqu'à N heures avant
+    'siepa' => ['before' => 90, 'after' => 90],   // vols SIEPA : minutes bloquées avant et après (réglables dans l'admin)
     'booking' => [
         'step' => 5,                // heures de début possibles toutes les N minutes (5 : quasiment libre)
         'min_notice_hours' => 12,   // pas de réservation à moins de N heures

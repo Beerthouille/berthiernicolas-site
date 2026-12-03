@@ -15,6 +15,8 @@ final class Settings
         'booking.min_notice_hours' => [0, 168, 'Bookable at the earliest (hours before)'],
         'booking.horizon_days' => [7, 365, 'Bookable up to (days ahead)'],
         'booking.buffer_minutes' => [0, 60, 'Break between two sessions (minutes)'],
+        'siepa.before' => [0, 240, 'SIEPA flight: time blocked before (minutes)'],
+        'siepa.after' => [0, 240, 'SIEPA flight: time blocked after (minutes)'],
     ];
     public const STEPS = [5, 15, 30, 60];
 
@@ -49,7 +51,8 @@ final class Settings
         $errors = [];
         $new = [];
         foreach (self::NUMBERS as $key => [$min, $max, $label]) {
-            $raw = trim((string)($in['numbers'][$key] ?? ''));
+            if (!isset($in['numbers'][$key])) continue;   // champ absent du formulaire : valeur inchangée
+            $raw = trim((string)$in['numbers'][$key]);
             if (!preg_match('/^\d+$/', $raw) || (int)$raw < $min || (int)$raw > $max) {
                 $errors[$key] = "$label : nombre entre $min et $max.";
                 continue;

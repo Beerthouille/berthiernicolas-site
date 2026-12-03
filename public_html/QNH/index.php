@@ -14,7 +14,11 @@ if (PHP_SAPI === 'cli-server') {
 
 $boot = require __DIR__ . '/_app/bootstrap.php';
 try {
-    (new QNH\App($boot['config'], $boot['offer'], __DIR__ . '/_app', secrets: $boot['secrets']))->handle(QNH\Request::fromGlobals());
+    $app = new QNH\App($boot['config'], $boot['offer'], __DIR__ . '/_app', secrets: $boot['secrets']);
+    $app->handle(QNH\Request::fromGlobals());
+    // Réponse envoyée : le visiteur n'attend pas la lecture des vols SIEPA qui suit
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    try { $app->afterResponse(); } catch (Throwable $e) { error_log('QNH SIEPA : ' . $e->getMessage()); }
 } catch (Throwable $e) {
     // Erreur imprévue : journal côté serveur, page neutre côté visiteur (aucun détail technique)
     error_log('QNH : ' . $e::class . ' ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());

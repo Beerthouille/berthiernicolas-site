@@ -35,6 +35,7 @@ final class App
     private ?Session $studentSession = null;
     private readonly Firebase $firebase;
     private readonly Flights $flights;
+    private readonly Siepa $siepa;
     private readonly Accounts $accounts;
     private readonly Tracker $tracker;
     /** @var \Closure(): \DateTimeImmutable */
@@ -78,12 +79,20 @@ final class App
         $this->accounts = new Accounts($this->store);
         $this->tracker = new Tracker("$varDir/analytics");
         $this->flights = new Flights($this->bookings, $this->payments, $this->notices, $this->store, $this->tz);
+        $this->siepa = new Siepa($this->store, $this->bookings, $this->notices, (string)($secrets['siepa_feed'] ?? ''), $this->tz);
         $this->studentSession = $session;        // tests : une session en mémoire pour tout
     }
 
     public function bookings(): Bookings { return $this->bookings; }
     public function payments(): Payments { return $this->payments; }
     public function flights(): Flights { return $this->flights; }
+    public function siepa(): Siepa { return $this->siepa; }
+
+    /** Après la réponse (le visiteur n'attend pas) : relit les vols SIEPA s'ils datent de plus de 20 min. */
+    public function afterResponse(): void
+    {
+        $this->siepa->refresh(($this->clock)());
+    }
     public function accounts(): Accounts { return $this->accounts; }
     public function tracker(): Tracker { return $this->tracker; }
 
@@ -135,7 +144,7 @@ final class App
             $page === 'stripe' => $this->webhook($r),
             str_starts_with($page, 'admin') => (new AdminPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
                 new AdminAuth($this->session ??= new PhpSession("$base/", $r->https, 'qnh_admin', 'Strict', $this->sessionDir), $this->limit, $this->firebase, new EmailCodes($this->store), fn(string $code) => $this->notices->adminCode($code)),
-                new Audit($this->store), new Settings($this->store), $this->offer, $this->clock, $this->flights, $this->accounts, $this->tracker, $this->reviews))->handle($page, $r),
+                new Audit($this->store), new Settings($this->store), $this->offer, $this->clock, $this->flights, $this->accounts, $this->tracker, $this->reviews, $this->siepa))->handle($page, $r),
             str_starts_with($page, 'account') => (new AccountPages($view, $this->bookings, $this->payments, $this->messages, $this->notices,
                 $this->studentAuth($base, $r), $this->clock, fn(View $v, string $tpl, array $data, int $status, array $headers) => $this->page($v, $data, $status, $headers, $tpl), $this->flights, $this->accounts))->handle($page, $r),
             $page === 'book' && $r->method === 'POST' => $this->bookPost($r, $view, $origin),

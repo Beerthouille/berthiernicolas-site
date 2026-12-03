@@ -11,4 +11,7 @@ return [
     //   URL : https://<site>/api/stripe   événements : checkout.session.completed, checkout.session.expired
     // puis copier le « Signing secret » (« whsec_… »).
     'stripe_webhook_secret' => '',
+    // Lien « vols » de calsiepa (https://…/calsiepa/feed.php?t=…&type=flights) : les vols SIEPA ferment
+    // les créneaux tout seuls. Vide = pas d'import.
+    'siepa_feed' => '',
 ];

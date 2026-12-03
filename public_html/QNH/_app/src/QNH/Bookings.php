@@ -283,6 +283,18 @@ final class Bookings
         return array_slice($out, 0, $limit);
     }
 
+    /** Réservations qui commencent entre $from (inclus) et $to (exclu), « AAAA-MM-JJ », triées ; sans les retenues expirées (calendrier admin). */
+    public function between(string $from, string $to, \DateTimeImmutable $now): array
+    {
+        $out = [];
+        foreach ($this->store->read('bookings') as $id => $b) {
+            if ($b['start'] < $from || $b['start'] >= $to || $b['status'] === 'expired' || ($b['status'] === 'held' && !self::isActive($b, $now))) continue;
+            $out[] = ['id' => $id] + $b;
+        }
+        usort($out, fn($a, $b) => strcmp($a['start'], $b['start']));
+        return $out;
+    }
+
     /** Toutes les réservations d'une adresse (sauf retenues expirées), de la plus récente à la plus ancienne. */
     public function forEmail(string $email): array
     {
@@ -401,6 +413,10 @@ final class Bookings
             if (self::isActive($b, $now)) $busy[] = ['start' => $b['start'], 'minutes' => (int)$b['minutes']];
         }
         foreach ($this->blocks() as $k) $busy[] = ['start' => $k['start'], 'minutes' => self::span($k['start'], $k['end'], $this->tz), 'pad' => 0];
+        // Vols SIEPA pas encore confirmés : la réservation ferme dès qu'ils apparaissent
+        foreach (Siepa::windowsFrom($this->store->read('siepa')['events'] ?? [], $this->flightMargins(), $now, $this->tz) as $w) {
+            $busy[] = ['start' => $w['start'], 'minutes' => self::span($w['start'], $w['end'], $this->tz), 'pad' => 0];
+        }
         return $busy;
     }
 
@@ -419,12 +435,18 @@ final class Bookings
         return $blocks;
     }
 
-    /** Enregistre un vol (début et fin « AAAA-MM-JJTHH:MM »). Renvoie son identifiant. */
-    public function addBlock(string $start, string $end, string $note, \DateTimeImmutable $now): string
+    /** Marges autour d'un vol SIEPA, en minutes : [avant, après]. */
+    public function flightMargins(): array
+    {
+        return [(int)($this->offer['siepa']['before'] ?? 90), (int)($this->offer['siepa']['after'] ?? 90)];
+    }
+
+    /** Enregistre un vol (début et fin « AAAA-MM-JJTHH:MM »). Renvoie son identifiant. $siepa : fenêtre SIEPA confirmée. */
+    public function addBlock(string $start, string $end, string $note, \DateTimeImmutable $now, ?string $siepa = null): string
     {
         $id = bin2hex(random_bytes(8));
-        $this->store->update('availability', function (array &$d) use ($id, $start, $end, $note, $now) {
-            $d['blocks'][$id] = ['start' => $start, 'end' => $end, 'note' => $note, 'created' => $now->format(DATE_ATOM)];
+        $this->store->update('availability', function (array &$d) use ($id, $start, $end, $note, $now, $siepa) {
+            $d['blocks'][$id] = ['start' => $start, 'end' => $end, 'note' => $note, 'created' => $now->format(DATE_ATOM)] + ($siepa ? ['siepa' => $siepa] : []);
         });
         return $id;
     }

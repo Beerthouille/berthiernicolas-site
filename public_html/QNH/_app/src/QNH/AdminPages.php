@@ -26,6 +26,7 @@ final class AdminPages
         private readonly Accounts $accounts,
         private readonly Tracker $tracker,
         private readonly Reviews $reviews,
+        private readonly Siepa $siepa,
     ) {
     }
 
@@ -90,16 +91,144 @@ final class AdminPages
             $refund = $this->payments->afterCancel($before, $now);
             $this->notices->cancelled($before, $refund, true);   // l'élève est prévenu, Nicolas garde une trace
             $this->audit->log('cancel', "{$before['id']} {$before['email']} {$before['start']} → $refund", $r->ip, $now);
-            return $this->redirect('admin', '?done=' . ['credits_refunded' => 'cancelled_credits', 'card_refunded' => 'cancelled_card_refunded', 'card_refund_needed' => 'cancelled_card', 'none' => 'cancelled'][$refund]);
+            $week = (string)($r->post['week'] ?? '');
+            return $this->redirect('admin', '?' . (Schedule::validDate($week) ? "week=$week&" : '') . 'done=' . ['credits_refunded' => 'cancelled_credits', 'card_refunded' => 'cancelled_card_refunded', 'card_refund_needed' => 'cancelled_card', 'none' => 'cancelled'][$refund]);
         }
-        $past = ($r->query['view'] ?? '') === 'past';
+        $postWeek = (string)($r->post['week'] ?? '');
+        $back = Schedule::validDate($postWeek) ? "week=$postWeek&" : '';
+        if ($r->method === 'POST' && ($r->post['action'] ?? '') === 'confirm_flight') {
+            // Vol SIEPA confirmé par Nicolas : le flux « vol » habituel (annulation, crédit, 3 créneaux par e-mail)
+            $key = (string)($r->post['key'] ?? '');
+            $w = $this->proposedFlights($now)[$key] ?? null;
+            if ($w === null) return $this->redirect('admin', "?{$back}done=flight_gone");
+            $res = $this->flights->block($w['start'], $w['end'], 'SIEPA: ' . $w['note'], $now, $key);
+            $names = implode(', ', array_map(fn($b) => "{$b['first']} {$b['last']}", $res['cancelled'])) ?: 'none';
+            $this->audit->log('flight', "SIEPA flight confirmed {$w['start']} → {$w['end']}: sessions cancelled: $names", $r->ip, $now);
+            return $this->redirect('admin', '?week=' . substr($w['start'], 0, 10) . '&done=flight_confirmed&n=' . count($res['cancelled']));
+        }
+        if ($r->method === 'POST' && ($r->post['action'] ?? '') === 'unblock') {
+            $ok = $this->bookings->removeBlock((string)($r->post['id'] ?? ''), $now);
+            if ($ok) $this->audit->log('flight', 'Flight removed from the calendar: the time is free again', $r->ip, $now);
+            return $this->redirect('admin', "?{$back}done=" . ($ok ? 'flight_freed' : 'flight_gone'));
+        }
+        if ($r->method === 'POST' && ($r->post['action'] ?? '') === 'siepa_refresh') {
+            $this->siepa->refresh($now, true);
+            return $this->redirect('admin', "?{$back}done=siepa_checked");
+        }
+        $tz = $now->getTimezone();
+        $today = $now->format('Y-m-d');
+        $asked = (string)($r->query['week'] ?? '');
+        $monday = new \DateTimeImmutable(Schedule::validDate($asked) ? $asked : $today, $tz);
+        $monday = $monday->modify('-' . ((int)$monday->format('N') - 1) . ' days')->setTime(0, 0);
+        $week = $monday->format('Y-m-d');
+        $sunday = $monday->modify('+6 days');
+        $nowMin = $now->format('Y-m-d\TH:i');
+        $schedule = $this->bookings->schedule();
+        // Vols : ceux de SIEPA pas encore confirmés (« proposed ») et ceux déjà bloqués (à la main, ou SIEPA confirmés)
+        $proposed = $this->proposedFlights($now);
+        $windows = $this->siepa->windows($now);
+        $blocks = [];
+        foreach ($proposed as $key => $w) $blocks[] = ['start' => $w['start'], 'end' => $w['end'], 'note' => $w['note'], 'kind' => 'proposed', 'id' => $key, 'changed' => false];
+        foreach ($this->bookings->blocks() as $id => $k) {
+            $changed = isset($k['siepa']) && $k['end'] > $now->format('Y-m-d\TH:i')
+                && array_filter($windows, fn($w) => $w['start'] < $k['end'] && $k['start'] < $w['end']) === [];
+            $blocks[] = ['start' => $k['start'], 'end' => $k['end'], 'note' => $k['note'], 'kind' => 'block', 'id' => $id, 'changed' => $changed];
+        }
+        $all = $this->bookings->between($week, $monday->modify('+7 days')->format('Y-m-d'), $now);
+
+        // Plage d'heures affichée : 08:00–22:00, élargie aux heures d'ouverture et aux séances de la semaine
+        [$from, $to] = [8 * 60, 22 * 60];
+        $days = [];
+        for ($d = $monday; $d <= $sunday; $d = $d->modify('+1 day')) {
+            $date = $d->format('Y-m-d');
+            $list = array_values(array_filter($all, fn($b) => substr($b['start'], 0, 10) === $date));
+            $ranges = $schedule->rangesFor($date);
+            foreach ($ranges as [$a, $c]) [$from, $to] = [min($from, $a), max($to, $c)];
+            foreach ($list as $b) {
+                $s = self::minuteOf($b['start']);
+                [$from, $to] = [min($from, $s), max($to, min(1440, $s + (int)$b['minutes']))];
+            }
+            $flights = [];
+            foreach ($blocks as $k) {
+                if ($k['start'] >= "{$date}T24:00" || $k['end'] <= "{$date}T00:00") continue;
+                $flights[] = ['start' => $k['start'] < "{$date}T00:00" ? 0 : self::minuteOf($k['start']),
+                    'end' => $k['end'] >= $d->modify('+1 day')->format('Y-m-d') . 'T00:00' ? 1440 : self::minuteOf($k['end'])] + $k;
+            }
+            $days[] = ['date' => $date, 'ranges' => $ranges, 'flights' => $flights, 'bookings' => $list, 'today' => $date === $today];
+        }
+        [$from, $to] = [intdiv($from, 60) * 60, (int)ceil($to / 60) * 60];
+
+        foreach ($days as &$day) {
+            // Heures fermées dans la plage affichée
+            $closed = [];
+            $at = $from;
+            foreach ($day['ranges'] as [$a, $c]) {
+                if ($a > $at) $closed[] = [$at, $a];
+                $at = max($at, $c);
+            }
+            if ($at < $to) $closed[] = [$at, $to];
+            $day['closed'] = $closed;
+            $day['flights'] = array_values(array_filter(array_map(fn($f) => ['start' => max($from, $f['start']), 'end' => min($to, $f['end'])] + $f, $day['flights']), fn($f) => $f['end'] > $f['start']));
+            // Deux séances qui se chevauchent (créneau payé alors que pris) : côte à côte, la plus récente à droite
+            $active = array_filter($day['bookings'], fn($b) => $b['status'] !== 'cancelled');
+            foreach ($day['bookings'] as $i => &$b) {
+                $b['lane'] = '';
+                if ($b['status'] === 'cancelled') continue;
+                $s = self::minuteOf($b['start']);
+                foreach ($active as $j => $o) {
+                    $os = self::minuteOf($o['start']);
+                    if ($j !== $i && $os < $s + $b['minutes'] && $s < $os + $o['minutes']) { $b['lane'] = ($b['status'] === 'conflict' || ($o['status'] !== 'conflict' && $j < $i)) ? 'right' : 'left'; break; }
+                }
+            }
+            unset($b);
+            $day['booked'] = array_sum(array_map(fn($b) => (int)$b['minutes'], array_filter($day['bookings'], fn($b) => in_array($b['status'], ['confirmed', 'held'], true))));
+        }
+        unset($day);
+
+        $focus = (string)($r->query['day'] ?? '');
+        if ($focus < $week || $focus > $sunday->format('Y-m-d')) $focus = $today >= $week && $today <= $sunday->format('Y-m-d') ? $today : $week;
+        $selected = $this->bookings->find((string)($r->query['b'] ?? ''));
+        if ($selected !== null && $selected['status'] === 'expired') $selected = null;
+        // Vol choisi : ses séances, celles qui recevront l'e-mail si Nicolas confirme
+        $flight = null;
+        foreach ($blocks as $k) if ($k['id'] === (string)($r->query['f'] ?? '')) $flight = $k;
+        if ($flight !== null) $flight['touched'] = $flight['kind'] === 'proposed' ? $this->bookings->overlapping($flight['start'], $flight['end'], $now) : [];
+        $last = $now->modify('+' . (int)$this->offer['booking']['horizon_days'] . ' days')->format('Y-m-d');
+        $next = $monday->modify('+7 days')->format('Y-m-d');
         return $this->render('dashboard', [
-            'view' => $past ? 'past' : 'upcoming',
-            'upcoming' => $past ? $this->bookings->past($now, 100) : $this->bookings->upcoming($now),
+            'week' => $week, 'days' => $days, 'from' => $from, 'to' => $to, 'focus' => $focus,
+            'prev' => $monday->modify('-7 days')->format('Y-m-d'), 'next' => $next <= $last ? $next : null,
+            'thisWeek' => $today >= $week && $today <= $sunday->format('Y-m-d'),
+            'nowMinute' => $today >= $week && $today <= $sunday->format('Y-m-d') ? self::minuteOf($nowMin) : null,
+            'nowIso' => $nowMin, 'selected' => $selected, 'flight' => $flight, 'siepa' => $this->siepa->enabled() ? $this->siepa->status() : null,
+            'cancelled' => array_values(array_filter($all, fn($b) => $b['status'] === 'cancelled')),
             'conflicts' => $this->bookings->conflicts(),
             'unread' => array_sum(array_column($this->messages->threads(), 'unread')),
             'done' => $r->query['done'] ?? null,
         ]);
+    }
+
+    /** Vols SIEPA à venir pas encore confirmés, par clé. */
+    private function proposedFlights(\DateTimeImmutable $now): array
+    {
+        $confirmed = array_column($this->bookings->blocks(), 'siepa');
+        $out = [];
+        foreach ($this->siepa->windows($now) as $w) if (!in_array($w['key'], $confirmed, true)) $out[$w['key']] = $w;
+        return $out;
+    }
+
+    /** « AAAA-MM-JJTHH:MM » => minutes depuis minuit. */
+    private static function minuteOf(string $iso): int
+    {
+        return (int)substr($iso, 11, 2) * 60 + (int)substr($iso, 14, 2);
+    }
+
+    /** Couleur de matière du quiz : ATPL « atpl-021 » => ['021', false] ; PPL => matière ATPL voisine + true ; aucune => null. */
+    public static function subjectColour(string $key): ?array
+    {
+        if (preg_match('/^atpl-(\d{3})$/', $key, $m)) return [$m[1], false];
+        $ppl = ['01' => '010', '02' => '090', '03' => '050', '04' => '040', '05' => '081', '06' => '021', '07' => '061', '08' => '033', '09' => '070'];
+        return preg_match('/^ppl-(\d{2})$/', $key, $m) && isset($ppl[$m[1]]) ? [$ppl[$m[1]], true] : null;
     }
 
     /** Déplacer une réservation (Nicolas : sans la limite des 24 h). */
@@ -115,7 +244,7 @@ final class AdminPages
             if ($res === 'moved') {
                 $this->audit->log('move', "{$b['id']} {$b['email']} {$b['start']} → {$date}T{$time}", $r->ip, $now);
                 if (isset($r->post['notify'])) $this->notices->moved($this->bookings->find($b['id']), $b['start']);
-                return $this->redirect('admin', '?done=moved');
+                return $this->redirect('admin', '?week=' . $date . '&b=' . $b['id'] . '&done=moved#detail');   // la semaine où elle est partie
             }
             $error = $res === 'taken' ? 'This slot is not free (or too soon, or outside your availability).' : 'The session could not be moved.';
         }

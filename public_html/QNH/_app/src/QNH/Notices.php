@@ -159,11 +159,13 @@ final class Notices
             ($b['flight']['card_cents'] ?? 0) > 0 => $v->t('mail.flight_credit_card', ['hours' => (string)$hours]),
             default => $v->t('mail.flight_credit_pack', ['hours' => (string)$hours]),
         };
+        // « - date » puis « lien » : le Mailer en fait une ligne-bouton par créneau
         $list = $slots === []
             ? $v->t('mail.flight_no_slot')
             : $v->t($hours > 0 ? 'mail.flight_slots_paid' : 'mail.flight_slots_free') . "\n" . implode("\n", array_map(fn($s) => '- ' . $v->when($s['start']) . "\n  " . $page($s['query']), $slots));
+        $what = $b['type'] === 'intro' ? $v->t('mail.flight_what_intro') : $v->t('mail.flight_what_lesson', ['hours' => (string)$b['hours'], 'subject' => (string)($b['subject_label'] ?? '')]);
         $vars = [
-            'first' => $b['first'], 'when' => $v->when($b['start']),
+            'first' => $b['first'], 'when' => $v->when($b['start']), 'what' => str_replace(' ()', '', $what),
             'credit' => $credit, 'slots' => $list,
             'all' => $this->absolute('/' . Routes::path('book', $b['lang']) . '?type=' . $b['type']),
             'refund' => $refundQuery === null ? '' : $v->t('mail.flight_refund', ['link' => $page($refundQuery)]),
@@ -171,6 +173,26 @@ final class Notices
         $kind = $b['type'] === 'intro' ? 'intro' : 'lesson';
         $body = preg_replace("/\n{3,}/", "\n\n", self::plain($v->t('mail.flight_body', $vars)));   // lignes vides des parties absentes
         $this->mailer->send($b['email'], self::plain($v->t("mail.flight_subject_$kind", $vars)), $body, $this->config['contact_email']);
+    }
+
+    /**
+     * Vol SIEPA qui touche des séances réservées : Nicolas est prévenu une fois ; rien n'est envoyé aux élèves avant sa confirmation.
+     * @param array{key: string, start: string, end: string, note: string} $w @param list<array> $touched
+     */
+    public function flightPending(array $w, array $touched): void
+    {
+        $en = ($this->viewFor)('en');
+        $link = rtrim($this->config['app_url'] ?? $this->config['site_url'], '/') . '/' . Routes::path('admin') . '?week=' . substr($w['start'], 0, 10) . '&f=' . $w['key'] . '#detail';
+        $n = count($touched);
+        $this->mailer->send($this->config['notify_email'], "SIEPA flight on " . $en->when($w['start']) . ": $n session" . ($n > 1 ? 's' : '') . ' to confirm', implode("\n", [
+            'A new flight is on your SIEPA schedule. Bookings are already closed for this time, from ' . substr($w['start'], 11) . ' to ' . $en->when($w['end']) . ' (margins included).',
+            '',
+            'Flight: ' . $w['note'],
+            '',
+            "Booked in this time:\n" . implode("\n", array_map(fn($b) => '- ' . substr($b['start'], 11, 5) . ' ' . $b['first'] . ' ' . $b['last'] . ($b['status'] === 'held' ? ' (payment in progress)' : ''), $touched)),
+            '',
+            'Nobody has been told yet. Check and confirm on the calendar: ' . $link,
+        ]));
     }
 
     private static function euros(int $cents): string

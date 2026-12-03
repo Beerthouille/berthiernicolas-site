@@ -36,7 +36,7 @@ final class Mailer
             if (!is_dir($this->outbox)) mkdir($this->outbox, 0700, true);
             // hrtime : les fichiers se trient dans l'ordre d'envoi, même dans la même seconde
             $name = $this->outbox . '/' . gmdate('Ymd-His') . '-' . sprintf('%020d', hrtime(true)) . '-' . bin2hex(random_bytes(2));
-            $dump = "To: $to\nSubject: $subject\n" . implode("\n", array_map(fn($k, $v) => "$k: $v", array_keys($headers), $headers)) . "\n\n$text\n";
+            $dump = "To: $to\nSubject: $subject\n" . implode("\n", array_map(fn($k, $v) => "$k: $v", array_keys($headers), $headers)) . "\n\n" . self::text($text) . "\n";
             return file_put_contents("$name.txt", $dump) !== false && file_put_contents("$name.html", self::html($subject, $text)) !== false;
         }
         [$headers, $body] = self::compose($subject, $text, $headers);
@@ -51,11 +51,17 @@ final class Mailer
         $crlf = fn(string $s) => str_replace("\n", "\r\n", str_replace("\r\n", "\n", $s));
         $body = "This is a multi-part message in MIME format.\r\n\r\n"
             . "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n"
-            . quoted_printable_encode($crlf($text)) . "\r\n\r\n"
+            . quoted_printable_encode($crlf(self::text($text))) . "\r\n\r\n"
             . "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n"
             . quoted_printable_encode($crlf(self::html($subject, $text))) . "\r\n\r\n"
             . "--$boundary--\r\n";
         return [$headers + ['Content-Type' => "multipart/alternative; boundary=\"$boundary\""], $body];
+    }
+
+    /** Partie texte : sans les repères de mise en page (« # », « ## », « > », « -> ») en début de ligne. */
+    public static function text(string $text): string
+    {
+        return preg_replace('/^(?:#{1,2} |> |-> )/m', '', $text);
     }
 
     /** Le texte de l'e-mail dans la mise en page QNH (tableaux et styles en ligne : ce que lisent Gmail, Outlook, Apple Mail). */
@@ -71,10 +77,45 @@ final class Mailer
             . '<a href="' . $e($url) . '" style="display:inline-block;padding:14px 24px;font-family:' . self::BODY . ';font-size:16px;font-weight:bold;color:' . self::GROUND . ';text-decoration:none;">'
             . $e($label) . '</a></td></tr></table>';
 
+        $secondary = fn(string $label, string $url) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;"><tr>'
+            . '<td style="border:2px solid ' . self::GREEN . ';"><a href="' . $e($url) . '" style="display:inline-block;padding:12px 22px;font-family:' . self::BODY . ';font-size:15px;font-weight:bold;color:' . self::GREEN . ';text-decoration:none;">'
+            . $e($label) . '</a></td></tr></table>';
+
         $out = '';
         foreach (preg_split("/\n{2,}/", trim(str_replace("\r\n", "\n", $text))) as $para) {
             $lines = explode("\n", $para);
-            if (count($lines) === 1 && preg_match('~^(.*\S)\s+(https?://\S+)$~u', $lines[0], $m)) {
+            if (str_starts_with($para, '# ')) {
+                // Titre
+                $out .= '<h1 style="margin:0 0 20px;font-family:' . self::HEAD . ';font-weight:normal;font-size:34px;line-height:1.1;text-transform:uppercase;color:' . self::INK . ';">' . $e(substr($para, 2)) . '</h1>';
+            } elseif (str_starts_with($para, '## ')) {
+                // Intertitre
+                $out .= '<p style="margin:10px 0;font-family:' . self::BODY . ';font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:' . self::GREEN . ';">' . $e(substr($para, 3)) . '</p>';
+            } elseif (array_filter($lines, fn($l) => !str_starts_with($l, '> ')) === []) {
+                // Encadré « Libellé: valeur »
+                $rows = '';
+                foreach ($lines as $l) {
+                    [$k, $val] = array_pad(explode(': ', substr($l, 2), 2), 2, '');
+                    $rows .= '<tr><td valign="top" style="padding:6px 16px 6px 0;font-family:' . self::BODY . ';font-size:13px;line-height:1.5;color:' . self::MUTED . ';white-space:nowrap;">' . $e($k) . '</td>'
+                        . '<td style="padding:6px 0;font-family:' . self::BODY . ';font-size:15px;line-height:1.5;color:' . self::INK . ';">' . $e($val) . '</td></tr>';
+                }
+                $out .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 24px;"><tr>'
+                    . '<td bgcolor="' . self::GROUND . '" style="padding:14px 18px;background:' . self::GROUND . ';border-left:4px solid ' . self::GREEN . ';">'
+                    . '<table role="presentation" cellpadding="0" cellspacing="0" border="0">' . $rows . '</table></td></tr></table>';
+            } elseif (preg_match_all('~^- (.+)\n  (https?://\S+)$~m', $para, $pairs, PREG_SET_ORDER) && count($pairs) * 2 >= count($lines) - 1) {
+                // Créneaux proposés : une phrase, puis une ligne-bouton par créneau
+                if (!str_starts_with($lines[0], '- ')) $out .= $p($e($lines[0]));
+                foreach ($pairs as [, $label, $url]) {
+                    $out .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px;"><tr>'
+                        . '<td style="border:1px solid #2A3A4A;"><a href="' . $e($url) . '" style="display:block;padding:14px 18px;font-family:' . self::BODY . ';font-size:16px;color:' . self::INK . ';text-decoration:none;">'
+                        . $e($label) . '<span style="float:right;font-weight:bold;color:' . self::GREEN . ';">Book &rarr;</span></a></td></tr></table>';
+                }
+                $out .= '<div style="height:12px;line-height:12px;font-size:0;">&nbsp;</div>';
+            } elseif (preg_grep('~^-> ~', $lines)) {
+                // Phrase(s) puis bouton secondaire « -> Libellé: lien »
+                foreach ($lines as $l) {
+                    $out .= preg_match('~^-> (.*\S)\s+(https?://\S+)$~u', $l, $m) ? $secondary(rtrim($m[1], ' :'), $m[2]) : $p($links($e($l)), 'margin-bottom:8px;');
+                }
+            } elseif (count($lines) === 1 && preg_match('~^(.*\S)\s+(https?://\S+)$~u', $lines[0], $m)) {
                 // « Libellé : lien » : un bouton ; libellé trop long pour un bouton : la phrase, puis le bouton
                 $label = rtrim($m[1], ' :');
                 $out .= mb_strlen($label) <= 40 ? $button($label, $m[2]) : $p($e($label)) . $button('Open the link', $m[2]);

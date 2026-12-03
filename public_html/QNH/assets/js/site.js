@@ -123,6 +123,18 @@
     });
   });
 
+  // ---------- Admin bookings: place the timetable blocks (48 px per hour; the CSP forbids style="" in the HTML) ----------
+  var cal = document.querySelector('.cal-grid');
+  if (cal) {
+    var px = 48 / 60;
+    cal.style.setProperty('--cal-h', (cal.dataset.to - cal.dataset.from) * px + 'px');
+    cal.querySelectorAll('[data-start]').forEach(function (el) {
+      el.style.top = el.dataset.start * px + 'px';
+      if (el.dataset.min) el.style.height = Math.max(el.dataset.min * px - (el.classList.contains('cal-ev') ? 2 : 0), 16) + 'px';
+    });
+    cal.classList.add('is-placed');
+  }
+
   // ---------- Forms: confirmation if asked (admin: cancel a booking), then sent only once ----------
   // A second click while the server works (Firebase, Stripe, e-mail) would send a second request: a second code, a second booking…
   document.addEventListener('submit', function (e) {
