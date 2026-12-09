@@ -220,16 +220,16 @@
 [data-ui="beta"] :is(.b-band, .b-live, .b-dh)[hidden] { display: none !important; }
 [data-ui="beta"] body[data-view="wizard"] main.wrap { padding-top: 16px; }
 [data-ui="beta"] .b-band { position: relative; isolation: isolate; height: 160px; margin-bottom: 10px; border-radius: 16px; overflow: hidden; background: var(--panel-2); }
-[data-ui="beta"] body.b-map-step .b-band { height: 45vh; min-height: 300px; }
+[data-ui="beta"] body:is(.b-map-step, .b-map-view) .b-band { height: 45vh; min-height: 300px; }
 [data-ui="beta"] #bandSlot { position: absolute; inset: 0; }
-[data-ui="beta"] #bandSlot #mapDock { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: block; }
-[data-ui="beta"] #bandSlot .map { position: absolute !important; inset: 0; height: auto !important; min-height: 0; border-radius: 0; }
+[data-ui="beta"] :is(#bandSlot, #mapPreload) #mapDock { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: block; }
+[data-ui="beta"] :is(#bandSlot, #mapPreload) .map { position: absolute !important; inset: 0; height: auto !important; min-height: 0; border-radius: 0; }
 [data-ui="beta"] #bandSlot :is(.map-legend, .map-ctx:empty, .map-msg:empty) { display: none; }
 /* outils de la carte (annuler, effacer, relief, plein écran) : en haut à droite, seulement aux étapes de route */
 [data-ui="beta"] #bandSlot .dock-head { position: absolute; z-index: 500; top: 10px; right: 10px; margin: 0; padding: 0; }
 [data-ui="beta"] #bandSlot .dock-head h2 { display: none; }
-[data-ui="beta"] body:not(.b-map-step) #bandSlot .dock-head { display: none; }
-[data-ui="beta"] body:not(.b-map-step) #bandSlot .leaflet-control-zoom { display: none; }
+[data-ui="beta"] body:not(.b-map-step):not(.b-map-view) #bandSlot .dock-head { display: none; }
+[data-ui="beta"] body:not(.b-map-step):not(.b-map-view) #bandSlot .leaflet-control-zoom { display: none; }
 [data-ui="beta"] #bandSlot .dock-head .ghost { background: var(--bg); }
 [data-ui="beta"] #bandSlot :is(.map-ctx, .map-msg) {
   position: absolute; z-index: 500; left: 10px; bottom: 10px; max-width: min(520px, calc(100% - 20px)); margin: 0;
@@ -239,6 +239,17 @@
 /* carte du thème sombre : mêmes tuiles OpenStreetMap, assombries */
 [data-ui="beta"].is-dark #bandSlot .leaflet-tile-pane { filter: brightness(.74) contrast(1.12) saturate(.8); }   /* assombrie, pas inversée : noms des villes lisibles sur le relief */
 [data-ui="beta"] #bandSlot .dock-head .ghost.on { background: var(--active); color: var(--on-active); }   /* « Terrain » activé, lisible */
+/* contrôles et signature : la carte se regarde (relief, plein écran) ; message et contexte déjà cachés plus bas */
+[data-ui="beta"] body.b-map-view #mapDock :is(.map-undo, .map-clear) { display: none; }   /* plein écran compris */
+/* aller / retour : en haut à gauche, à droite du zoom (38 px + 10) ; au téléphone il reste de la place avant les outils */
+[data-ui="beta"] .b-dir {
+  position: absolute; z-index: 500; top: 10px; left: 58px; display: flex; gap: 3px; padding: 3px;
+  border-radius: 9px; background: var(--bg); box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+}
+[data-ui="beta"] .b-dir button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 7px; background: var(--bg); color: var(--ink); font: 600 14px var(--body); cursor: pointer; }
+[data-ui="beta"] .b-dir button[aria-pressed="true"] { background: var(--active); color: var(--on-active); }
+/* carte préchargée (app.js, placeDock) : hors de l'écran mais mise en page à la taille du bandeau, pour charger tuiles et noms */
+[data-ui="beta"] #mapPreload { position: fixed; left: -10000px; top: 0; width: min(1128px, 100vw); height: 45vh; min-height: 300px; visibility: hidden; pointer-events: none; }
 
 [data-ui="beta"] .b-live { margin-bottom: 10px; }
 [data-ui="beta"] .b-dh {
@@ -250,7 +261,6 @@
 [data-ui="beta"] .b-dh-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 [data-ui="beta"] .b-msg { order: 9; flex-basis: 100%; margin: 0; text-align: right; font-size: 14px; color: var(--ink); }
 [data-ui="beta"] .b-msg[hidden] { display: none; }
-[data-ui="beta"] #wizard .wz-msg { display: none; }   /* recopié dans .b-msg (un seul message lu) */
 [data-ui="beta"] .b-dh-acts .b-btn[hidden] { display: none; }
 [data-ui="beta"] .b-btn:disabled { opacity: .45; cursor: default; }
 [data-ui="beta"] .b-prog { display: flex; gap: 4px; }
@@ -261,13 +271,21 @@
 [data-ui="beta"] #wizard:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 12px; align-items: start; }
 [data-ui="beta"] #wizard .wz-progress,
 [data-ui="beta"] #wizard .wz:not(.current),
-[data-ui="beta"] #wizard .wz.current > .wz-head,
-[data-ui="beta"] #wizard .wz-nav [data-next] { display: none !important; }
+[data-ui="beta"] #wizard .wz.current > .wz-head { display: none !important; }
 [data-ui="beta"] #wizard .wz.current { grid-column: 1; margin: 0; }
+[data-ui="beta"] #wizard .wz::before, [data-ui="beta"] #wizard .wz::after { display: none; }   /* trait de la frise classique : une seule étape à l'écran */
 [data-ui="beta"] #wizard > #summary { grid-column: 2; grid-row: 1 / span 20; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+/* colonne de droite (280–340 px) : chiffres en 2 × 2, l'unité passe sous le chiffre plutôt que de sortir de sa case */
+[data-ui="beta"] #wizard > #summary .sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-ui="beta"] #wizard > #summary .sum-grid dd { white-space: normal; }
+[data-ui="beta"] #wizard > #summary .sum-grid dd small { display: inline-block; white-space: nowrap; }
 @media (min-width: 768px) {
-  /* en-tête de l'étape (Next, message) toujours en vue, même en bas d'une longue étape */
+  /* en-tête de l'étape toujours en vue, même en bas d'une longue étape */
   [data-ui="beta"] .b-dh { position: sticky; top: 8px; z-index: 450; box-shadow: 0 0 0 8px var(--bg); }
+  /* Next de l'étape à côté de Back, puis le message ; ceux de l'en-tête ne servent qu'au téléphone */
+  [data-ui="beta"] .b-dh-acts :is(.b-next, .b-msg) { display: none; }
+  [data-ui="beta"] #wizard .wz-nav [data-next] { order: 1; margin-left: 0; background: var(--active); color: var(--on-active); border-color: var(--active); }
+  [data-ui="beta"] #wizard .wz-nav .wz-msg { order: 2; }
   [data-ui="beta"] #wizard > #summary { top: 150px; max-height: calc(100vh - 166px); }
   [data-ui="beta"]:has(body[data-view="wizard"]) { scroll-padding-top: 150px; }
   [data-ui="beta"] body:not(.gated) .sum-bar.sum-bar, [data-ui="beta"] body:not(.gated) .sum-pop.sum-pop { display: none !important; }
@@ -276,12 +294,16 @@
 @media (max-width: 1100px) and (min-width: 768px) {
   [data-ui="beta"] #wizard:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
   [data-ui="beta"] #wizard > #summary { grid-column: 1; grid-row: auto; position: static; max-height: none; }
+  [data-ui="beta"] #wizard > #summary .sum-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* toute la largeur sous l'étape */
 }
 @media (max-width: 767px) {
   [data-ui="beta"] #wizard:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
   [data-ui="beta"] #wizard > #summary { display: none; }
+  [data-ui="beta"] #wizard .wz-nav [data-next] { display: none !important; }   /* recopié dans .b-next de la barre du bas */
+  [data-ui="beta"] #wizard .wz-msg { display: none; }   /* recopié dans .b-msg (un seul message lu) */
   [data-ui="beta"] .b-band { height: 120px; margin-inline: -16px; border-radius: 0; }
-  [data-ui="beta"] body.b-map-step .b-band { height: 50vh; min-height: 260px; }
+  [data-ui="beta"] body:is(.b-map-step, .b-map-view) .b-band { height: 50vh; min-height: 260px; }
+  [data-ui="beta"] #mapPreload { width: 100vw; height: 50vh; min-height: 260px; }
   [data-ui="beta"] #bandSlot .dock-head .lbl { display: none; }
   [data-ui="beta"] .b-dh { padding: 12px 14px; }
   [data-ui="beta"] .b-dh-t { font-size: 22px; }

@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <!-- Version du site (posée par tools/deploy.php, comparée à version.json au retour sur la page) -->
-  <meta name="app-version" content="e07a24fc37da" />
+  <meta name="app-version" content="ba49112ad433" />
   <!-- Numéro de version affiché (pied de page, fenêtre de mise à jour) : à augmenter à chaque mise en ligne -->
   <meta name="app-release" content="1.9.2" />
+  <meta name="beta-release" content="2.1.0" />
   <title>Navlog Maker · Nicolas Berthier</title>
   <link rel="icon" href="img/mark.svg" type="image/svg+xml" />
   <!-- Nouveau look en bêta (beta.css / beta.js) : ?beta=1 l'active sur cet appareil, ?beta=0 l'enlève -->
-  <link rel="stylesheet" href="beta.css?v=518c3a45" media="not all" id="betaCss" />
+  <link rel="stylesheet" href="beta.css?v=5346b21b" media="not all" id="betaCss" />
   <script>try { const b = new URLSearchParams(location.search).get('beta'); if (b === '1') localStorage.setItem('nm-ui', 'beta'); if (b === '0') localStorage.removeItem('nm-ui'); if (localStorage.getItem('nm-ui') === 'beta') { document.documentElement.dataset.ui = 'beta'; document.getElementById('betaCss').media = 'all'; } } catch (e) {}</script>
   <!-- Thème de l'appareil ; le bouton ne le change que pour l'onglet en cours -->
   <script>try { localStorage.removeItem('nb-theme'); const t = sessionStorage.getItem('nb-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
@@ -328,7 +329,7 @@
       </section>
 
       <!-- Version bêta (beta.js) : carte en bandeau, bande du vol, en-tête de l'étape ; cachés dans le look classique -->
-      <div class="b-band" hidden><div id="bandSlot"></div></div>
+      <div class="b-band" hidden><div id="bandSlot"></div><div class="b-dir" role="group" aria-label="Route on the map" hidden><button type="button" data-dir="outbound" aria-pressed="true">Outbound</button><button type="button" data-dir="inbound" aria-pressed="false">Inbound</button></div></div>
       <div class="b-live" hidden><div class="b-strip"></div></div>
       <div class="b-dh" hidden>
         <div class="b-dh-top">
@@ -566,6 +567,8 @@
     </section>
     <!-- Carte cachée (téléphone, étape sans carte) -->
     <div id="mapPark" hidden></div>
+    <!-- Version bêta : carte posée hors de l'écran à sa vraie taille, tuiles et noms chargés avant l'étape route -->
+    <div id="mapPreload" hidden></div>
     <!-- Téléphone : les chiffres clés restent en bas de l'écran -->
     <ul class="sum-pop" id="sumPop" aria-label="What is left to do" hidden></ul>
     <button type="button" class="sum-bar" id="sumBar" aria-controls="sumPop" aria-expanded="false" hidden></button>
@@ -705,7 +708,7 @@
   <datalist id="altChoices"></datalist>
   <script src="vendor/leaflet/leaflet.js?v=35b48eb9" defer></script>
   <script src="modal.js?v=fa6e9c96" defer></script>
-  <script src="app.js?v=c6a56f33" defer></script>
-  <script src="beta.js?v=02b324b5" defer></script>
+  <script src="app.js?v=573f5278" defer></script>
+  <script src="beta.js?v=51a57758" defer></script>
 </body>
 </html>

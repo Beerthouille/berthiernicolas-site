@@ -944,6 +944,30 @@ function buildMap() {
   };
   terrain.onclick = () => setTerrain(!map.hasLayer(topo));
   setTerrain(document.documentElement.dataset.ui === 'beta');   // version bêta : relief par défaut
+  // ±1 zoom une fois par page, pas plus : OpenStreetMap et OpenTopoMap interdisent le téléchargement en masse des tuiles
+  MAP.prefetch = () => {
+    if (MAP.prefetched != null || !map.getContainer().clientWidth) return;   // carte de taille nulle : vue pas encore connue
+    MAP.prefetched = 0;
+    const layer = map.hasLayer(topo) ? topo : osm;
+    const go = () => {
+      const b = map.getBounds();
+      const z0 = Math.round(map.getZoom());
+      const s = layer.options.subdomains;
+      for (const z of [z0 - 1, z0 + 1]) {
+        if (z < 1 || z > layer.options.maxZoom) continue;
+        const nw = map.project(b.getNorthWest(), z).divideBy(256).floor();
+        const se = map.project(b.getSouthEast(), z).divideBy(256).floor();
+        for (let x = Math.max(0, nw.x); x <= Math.min(2 ** z - 1, se.x); x++) {
+          for (let y = Math.max(0, nw.y); y <= Math.min(2 ** z - 1, se.y); y++) {
+            if (MAP.prefetched >= 80) return;
+            new Image().src = L.Util.template(layer._url, { s: s[Math.abs(x + y) % s.length], x, y, z, r: '' });   // même adresse que Leaflet
+            MAP.prefetched++;
+          }
+        }
+      }
+    };
+    layer.isLoading() ? layer.once('load', go) : go();
+  };
   setActiveDir('outbound');
   // La colonne fixe prend sa hauteur après la mise en page : carte recadrée sur la route une fois prête
   setTimeout(() => {
@@ -964,6 +988,8 @@ function peek(p) {
 // Clic sur un point : il va à l'étape route ou dégagement en cours ; depuis une autre étape, on rouvre la route
 function onMapClick(p) {
   peek(p);
+  // version bêta : aux contrôles et à la signature, la carte se regarde seulement (la route ne change plus là)
+  if (document.documentElement.dataset.ui === 'beta' && (wz.current === 'check' || wz.current === 'download')) return;
   const [dir, kind] = wz.current.split('-');
   if (!(kind === 'route' || kind === 'alternate')) {
     goTo(`${dir && state.form[dir] ? dir : 'outbound'}-route`);
@@ -1021,8 +1047,9 @@ function placeDock() {
   const [, kind] = wz.current.split('-');
   const mapStep = !$('#wizard').hidden && (kind === 'route' || kind === 'alternate');
   const view = document.body.dataset.view;
-  const slot = document.documentElement.dataset.ui === 'beta'   // version bêta : bandeau, seulement aux étapes où l'on place des points
-    ? $(view === 'wizard' && mapStep ? '#bandSlot' : '#mapPark')
+  // version bêta : bandeau aux étapes route, dégagement, contrôles et signature ; ailleurs dans le parcours, hors de l'écran (déjà chargée)
+  const slot = document.documentElement.dataset.ui === 'beta'
+    ? $(view !== 'wizard' ? '#mapPark' : mapStep || wz.current === 'check' || wz.current === 'download' ? '#bandSlot' : '#mapPreload')
     : WIDE.matches ? $('#dockSlot') : mapStep ? $('.map-slot', stepEl(wz.current)) : $('#mapPark');
   const dock = $('#mapDock');
   if (slot && dock.parentElement !== slot) slot.append(dock);
@@ -1030,6 +1057,7 @@ function placeDock() {
   MAP.map.invalidateSize();
   loadTownNames();                                     // carte affichée ou redimensionnée : noms à jour
   if (maps[activeDir]) { maps[activeDir].fitted = false; drawRoute(activeDir); }
+  if (slot?.id === 'mapPreload' || slot?.id === 'bandSlot') MAP.prefetch?.();   // après le cadrage : zooms voisins de la vue finale
 }
 WIDE.addEventListener('change', placeDock);
 
@@ -1114,18 +1142,20 @@ async function mapClickEmpty(latlng) {
   const [, kind] = wz.current.split('-');
   if ($('#wizard').hidden || !(kind === 'route' || kind === 'alternate')) return;
   const map = MAP.map;
-  const at = map.latLngToContainerPoint(latlng);
+  const px = (lat, lon) => map.latLngToContainerPoint(latlng).distanceTo(map.latLngToContainerPoint([lat, lon]));   // recalculé : la carte a pu bouger pendant la requête
   let near = null;
   for (const x of MAP.markers.values()) {
-    const d = at.distanceTo(map.latLngToContainerPoint([x.p.lat, x.p.lon]));
-    if (d <= SNAP_PX && (!near || d < near[0])) near = [d, x.p];
+    const d = px(x.p.lat, x.p.lon);
+    if (d <= SNAP_PX * 2 && (!near || d < near[0])) near = [d, x.p];
   }
-  if (near) { onMapClick(near[1]); return; }
+  if (near && near[0] <= SNAP_PX) { onMapClick(near[1]); return; }
   const mPerPx = 40075016.686 * Math.cos(latlng.lat * Math.PI / 180) / 2 ** (map.getZoom() + 8);
   try {
     const { status, data } = await apiRaw('town', { lat: latlng.lat, lon: latlng.lng, radiusNm: Math.max(0.3, (SNAP_PX * 2 * mPerPx) / 1852) });
     if (status !== 200 || !data.town) { mapMsg(activeDir, 'No town or village there: click closer to one, or zoom in.'); return; }
     const t = data.town;
+    // point publié dans le même rayon et au moins aussi près que le village : il gagne, le village n'est pas ajouté
+    if (near && px(near[1].lat, near[1].lon) <= px(t.lat, t.lon)) { onMapClick(near[1]); return; }
     state.form.towns = { ...(state.form.towns || {}), [t.name.toUpperCase()]: { name: t.name, lat: t.lat, lon: t.lon } };
     townMarker(t);
     onMapClick({ name: t.name, lat: t.lat, lon: t.lon, type: 'Town' });
@@ -1284,6 +1314,7 @@ function removePoint(nav, p, mode) {
 }
 
 function mapRemove(dir, p) {
+  if (document.documentElement.dataset.ui === 'beta' && (wz.current === 'check' || wz.current === 'download')) return;   // version bêta : carte à regarder seulement là
   const m = maps[dir];
   const nav = state.form[dir];
   const before = JSON.stringify({ trip: nav.trip, alternate: nav.alternate });
@@ -1950,11 +1981,15 @@ const pageErrors = [];
 const keepError = (text) => { pageErrors.push(`${new Date().toISOString().slice(11, 19)} ${String(text).slice(0, 160)}`); if (pageErrors.length > 5) pageErrors.shift(); };
 window.addEventListener('error', (e) => keepError(`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`));
 window.addEventListener('unhandledrejection', (e) => keepError(e.reason?.message || e.reason));
+/** Numéro affiché : la bêta a le sien (meta beta-release), le classique garde app-release. */
+function shownRelease() {
+  return $(`meta[name="${document.documentElement.dataset.ui === 'beta' ? 'beta-release' : 'app-release'}"]`)?.content || '';
+}
 /** Détails techniques d'un signalement (voir la politique de confidentialité, « Messages you send »). */
 function reportDetails() {
   const meta = (n) => $(`meta[name="${n}"]`)?.content || '';
   return {
-    version: `${meta('app-release')} (${meta('app-version')})`,
+    version: `${shownRelease()} (${meta('app-version')})`,
     look: document.documentElement.dataset.ui === 'beta' ? 'beta' : 'classic',
     theme: document.documentElement.classList.contains('is-dark') ? 'dark' : 'light',
     browser: navigator.userAgent,
@@ -1966,7 +2001,7 @@ function reportDetails() {
 function reportWhere() {
   const view = document.body.dataset.view;
   const screen = view === 'wizard' ? stepName(wz.current) : { start: 'Home', back: 'Welcome back', std: 'Standard M&B', account: 'My account' }[view] || view || '';
-  return [screen, `Navlog Maker ${$('meta[name="app-release"]')?.content || ''}`.trim(), TOUCH ? 'phone / tablet' : 'computer'].filter(Boolean).join(' · ');
+  return [screen, `Navlog Maker ${shownRelease()}`.trim(), TOUCH ? 'phone / tablet' : 'computer'].filter(Boolean).join(' · ');
 }
 function openReport() {
   const form = $('#reportTemplate').content.firstElementChild.cloneNode(true);
@@ -3481,7 +3516,7 @@ async function checkVersion() {
   try {
     const v = await (await fetch(`version.json?t=${now}`, { cache: 'no-store' })).json();
     latest = v.version || '';
-    release = v.release || '';
+    release = (document.documentElement.dataset.ui === 'beta' && v.beta) || v.release || '';
   } catch (e) { updateCheck.last = 0; return; }          // iPhone / iPad : réseau pas encore prêt au retour sur la page, on réessaie à la minute
   if (!latest || latest === mine) return;
   updateCheck.open = true;
@@ -3503,7 +3538,7 @@ async function checkVersion() {
     if (n <= 0) { clearInterval(t); location.reload(); }
   }, 1000);
 }
-$('#release').textContent = `Navlog Maker ${$('meta[name="app-release"]')?.content || ''}`.trim();
+$('#release').textContent = `Navlog Maker ${shownRelease()}`.trim();
 document.addEventListener('visibilitychange', checkVersion);
 window.addEventListener('focus', checkVersion);
 window.addEventListener('pageshow', checkVersion);   // Safari : page reprise de son cache

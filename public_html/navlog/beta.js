@@ -54,6 +54,9 @@ if (BETA) {
   document.addEventListener('nm:view', renderHome);
   // Étapes : la carte passe dans le bandeau, le résumé à droite de l'étape (caché au téléphone : barre du bas)
   $b('#wizard').append($b('#summary'));
+  $b('#mapPreload').hidden = false;   // carte hors de l'écran à sa vraie taille dès l'étape 1 : tuiles et noms prêts à l'étape route
+  // Contrôles et signature : aller ou retour sur la carte, cadré en entier
+  for (const b of $$b('.b-dir button')) b.addEventListener('click', () => { maps[b.dataset.dir].fitted = false; setActiveDir(b.dataset.dir); renderStep(); });
   $b('.b-next').addEventListener('click', () => nextBtn()?.click());
   new MutationObserver(syncNext).observe($b('#wizard'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled'] });
   document.addEventListener('nm:step', renderStep);
@@ -255,7 +258,12 @@ function renderStep() {
   if (!on) return;
   const kind = wz.current.split('-')[1];
   const mapStep = kind === 'route' || kind === 'alternate';
-  $b('.b-band').hidden = !window.L || !mapStep;          // carte seulement pour placer des points ; pas chargée (réseau) : pas de bandeau vide
+  const viewStep = wz.current === 'check' || wz.current === 'download';   // carte à regarder seulement (app.js, onMapClick)
+  $b('.b-band').hidden = !window.L || !(mapStep || viewStep);   // pas chargée (réseau) : pas de bandeau vide
+  const dir = $b('.b-dir');
+  dir.hidden = !viewStep || localFlight() || !maps.inbound;     // aller seul : rien à choisir
+  for (const b of $$b('button', dir)) b.setAttribute('aria-pressed', String(b.dataset.dir === activeDir));
+  if (viewStep && maps[activeDir]?.mode === 'alternate') setMapMode(activeDir, 'trip');   // venu d'un dégagement : la route entière, pas les terrains proches
   const order = stepOrder();
   const cur = order.indexOf(wz.current);
   const name = stepName(wz.current);
@@ -263,6 +271,7 @@ function renderStep() {
   $b('.b-dh-t').textContent = name.charAt(0).toUpperCase() + name.slice(1);
   $b('.b-prog').innerHTML = order.map((_, i) => `<i class="${i < cur ? 'done' : i === cur ? 'on' : ''}"></i>`).join('');
   document.body.classList.toggle('b-map-step', mapStep);
+  document.body.classList.toggle('b-map-view', viewStep);
   MAP.map?.invalidateSize({ pan: false });
   syncNext();
   renderLive();
