@@ -28,6 +28,10 @@ Plain PHP, no framework and no build step. The whole site is the `public_html/` 
 
 These tools help with flight preparation. They do not replace official sources, your instructor, or your own checks. Always verify a navlog before you fly.
 
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party libraries in `vendor/` folders (such as Dompdf) keep their own licenses.
+
 ## Also by me
 
 French translation of [Questie](https://github.com/Questie/Questie), the quest-helper addon for World of Warcraft Classic.
