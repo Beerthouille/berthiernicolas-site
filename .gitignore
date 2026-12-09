@@ -17,3 +17,7 @@
 /public_html/QNH/_app/config/secrets.php
 /public_html/QNH/_app/config/admin_path.php
 /public_html/QNH/_app/var/
+
+# Public repo: kept on disk and on the server only
+/public_html/ops-*/
+/public_html/navlog/_app/data/instructors.json

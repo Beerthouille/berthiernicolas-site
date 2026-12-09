@@ -24,7 +24,8 @@ return [
     // Expéditeur des e-mails (adresse du domaine qui envoie : à changer avec le futur domaine)
     'mail_from' => 'contact@berthiernicolas.fr',
     'mail_name' => 'QNH Formation',
-    // Qui reçoit les nouvelles réservations (et le code de connexion à l'admin)
+    // Qui reçoit les nouvelles réservations (et le code de connexion à l'admin). La vraie adresse est dans
+    // admin_path.php (hors git) : 'notify_email' => '…' ; celle-ci ne sert que si elle manque
     'notify_email' => 'contact@berthiernicolas.fr',
     // Connexion à l'admin : compte Firebase de Nicolas (projet qnh-classes, comme Navlog et l'admin du site).
     // Clé publique (déjà dans les pages du site) ; seul cet UID est accepté. Sur un autre domaine, ajouter

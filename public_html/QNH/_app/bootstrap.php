@@ -12,10 +12,15 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
+// admin_path.php (hors git, envoyé à la main) : ['admin_path' => '…', 'notify_email' => '…'], l'adresse secrète de l'admin
+$secrets = (is_file(__DIR__ . '/config/secrets.php') ? require __DIR__ . '/config/secrets.php' : [])
+    + (is_file(__DIR__ . '/config/admin_path.php') ? require __DIR__ . '/config/admin_path.php' : []);
+$config = require __DIR__ . '/config/config.php';
+// Adresse perso de Nicolas hors git (dépôt public) ; sans elle, l'adresse de contact
+$config['notify_email'] = $secrets['notify_email'] ?? $config['notify_email'];
+
 return [
-    'config' => require __DIR__ . '/config/config.php',
+    'config' => $config,
     'offer' => require __DIR__ . '/config/offer.php',
-    // admin_path.php (hors git, envoyé à la main) : ['admin_path' => '…'], l'adresse secrète de l'admin
-    'secrets' => (is_file(__DIR__ . '/config/secrets.php') ? require __DIR__ . '/config/secrets.php' : [])
-        + (is_file(__DIR__ . '/config/admin_path.php') ? require __DIR__ . '/config/admin_path.php' : []),
+    'secrets' => $secrets,
 ];
