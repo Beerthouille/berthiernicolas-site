@@ -1019,7 +1019,10 @@ function placeDock() {
   if (document.body.classList.contains('map-full')) { MAP.map?.invalidateSize(); return; }   // plein écran : il y reste
   const [, kind] = wz.current.split('-');
   const mapStep = !$('#wizard').hidden && (kind === 'route' || kind === 'alternate');
-  const slot = WIDE.matches ? $('#dockSlot') : mapStep ? $('.map-slot', stepEl(wz.current)) : $('#mapPark');
+  const view = document.body.dataset.view;
+  const slot = document.documentElement.dataset.ui === 'beta'   // version bêta : bandeau des étapes, ou tuile de l'accueil
+    ? $(view === 'wizard' ? '#bandSlot' : view === 'start' || view === 'back' ? '#homeMapSlot' : '#mapPark') || $('#mapPark')
+    : WIDE.matches ? $('#dockSlot') : mapStep ? $('.map-slot', stepEl(wz.current)) : $('#mapPark');
   const dock = $('#mapDock');
   if (slot && dock.parentElement !== slot) slot.append(dock);
   if (!MAP.map) return;
@@ -1721,6 +1724,7 @@ function renderSummary(res, missing) {
   else if (!$('#sumPop').hidden) renderSumPop();
   // Le résumé change de hauteur : la carte au-dessus, dans la même colonne, prend la place qui reste
   MAP.map?.invalidateSize({ pan: false });
+  document.dispatchEvent(new CustomEvent('nm:summary', { detail: { res, missing } }));   // version bêta (beta.js) : bande du vol
 }
 
 $('#sumStatus').addEventListener('click', () => { if (!$('#wizard').hidden) goTo('check'); });
@@ -2025,6 +2029,14 @@ function newFlightDraft() {
   return { form: { flight: keep, outbound: emptyNav(), inbound: emptyNav(), standard: { aerodrome: state.form.standard.aerodrome || '' } }, legValues: { outbound: {}, inbound: {} } };
 }
 
+/** Ouvre un vol gardé dans My flights (liste, ou bande de l'accueil en version bêta). */
+async function openSavedFlight(f) {
+  const { status, data } = await apiRaw('flightGet', { id: f.id });
+  if (status !== 200) return false;
+  loadDraft(data.flight.draft, f.id, `Flight of ${flightDay(f.date)} opened from My flights.`);
+  return true;
+}
+
 async function openFlights() {
   const list = document.createElement('div');
   list.className = 'flights';
@@ -2082,9 +2094,7 @@ async function openFlights() {
       };
       btn('Open', 'ghost', async (b) => {
         b.disabled = true;
-        const { status, data } = await apiRaw('flightGet', { id: f.id });
-        if (status === 200) loadDraft(data.flight.draft, f.id, `Flight of ${flightDay(f.date)} opened from My flights.`);
-        else b.disabled = false;
+        if (!(await openSavedFlight(f))) b.disabled = false;
       });
       btn('Duplicate', 'ghost small icon-btn', async (b) => {
         b.disabled = true;
@@ -2370,6 +2380,7 @@ function refreshWizard() {
   }
   $('#wzCount').textContent = `Step ${cur + 1} of ${order.length} · ${stepName(wz.current)}`;
   $('#wzFill').style.width = `${Math.round((cur / Math.max(1, order.length - 1)) * 100)}%`;
+  document.dispatchEvent(new CustomEvent('nm:step'));   // version bêta (beta.js) : liste des étapes
 }
 
 function goTo(id, scroll = true) {
@@ -2397,6 +2408,12 @@ function goTo(id, scroll = true) {
   if (id === 'download') { agreedNow = false; renderDownloadPlan(); initSignMode(); }
   if (scroll) setTimeout(() => {                                // après la mise en page de l'étape ouverte
     const sec = stepEl(id);
+    if (document.documentElement.dataset.ui === 'beta') {      // version bêta : carte et en-tête de l'étape en haut de la page
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      const t = $('.b-dh-t');
+      if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+      return;
+    }
     scrollToEl(sec);
     const h = sec && $('.wz-head h2', sec);                     // clavier et lecteur d'écran : on est sur la nouvelle étape
     if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
@@ -2821,6 +2838,7 @@ function showView(view) {
   placeDock();
   if (view === 'back') renderBackPanel();
   window.scrollTo({ top: 0 });
+  document.dispatchEvent(new CustomEvent('nm:view', { detail: { view } }));   // version bêta (beta.js)
 }
 
 function openWizard(id = 'flight', reachAll = false) {

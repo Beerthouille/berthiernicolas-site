@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <!-- Version du site (posée par tools/deploy.php, comparée à version.json au retour sur la page) -->
-  <meta name="app-version" content="afa7d622ca4b" />
+  <meta name="app-version" content="bf877184b355" />
   <!-- Numéro de version affiché (pied de page, fenêtre de mise à jour) : à augmenter à chaque mise en ligne -->
-  <meta name="app-release" content="1.8.3" />
+  <meta name="app-release" content="1.9.0" />
   <title>Navlog Maker · Nicolas Berthier</title>
   <link rel="icon" href="img/mark.svg" type="image/svg+xml" />
+  <!-- Nouveau look en bêta (beta.css / beta.js) : ?beta=1 l'active sur cet appareil, ?beta=0 l'enlève -->
+  <link rel="stylesheet" href="beta.css?v=5a1a69d2" media="not all" id="betaCss" />
+  <script>try { const b = new URLSearchParams(location.search).get('beta'); if (b === '1') localStorage.setItem('nm-ui', 'beta'); if (b === '0') localStorage.removeItem('nm-ui'); if (localStorage.getItem('nm-ui') === 'beta') { document.documentElement.dataset.ui = 'beta'; document.getElementById('betaCss').media = 'all'; } } catch (e) {}</script>
   <!-- Thème de l'appareil ; le bouton ne le change que pour l'onglet en cours -->
   <script>try { localStorage.removeItem('nb-theme'); const t = sessionStorage.getItem('nb-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,6 +24,28 @@
 <body class="booting">
   <!-- Chargement : rien de l'app ni de la connexion tant que la page n'a pas choisi (app.js retire « booting ») -->
   <div class="boot" aria-hidden="true"><span class="boot-ring"></span><span class="boot-name">Navlog Maker</span></div>
+  <!-- Nouveau look en bêta (beta.js) : menu de côté et barre du téléphone ; cachés dans le look classique.
+       Leurs boutons cliquent ceux de l'app (data-b-click) : rien n'est déplacé, la page de connexion garde les siens -->
+  <div class="b-mtop" hidden><a href="./" class="b-brand"><img src="img/mark.svg" alt="" />Navlog Maker</a><button type="button" class="b-menu" aria-expanded="false" aria-controls="bSide">Menu</button></div>
+  <aside class="b-side" id="bSide" hidden>
+    <div class="b-head"><a href="./" class="b-brand"><img src="img/mark.svg" alt="" />Navlog Maker</a><button type="button" class="b-close">Close</button></div>
+    <button type="button" class="b-new">+ New flight</button>
+    <nav class="b-nav" aria-label="Main">
+      <button type="button" class="b-it" data-home>Home</button>
+      <button type="button" class="b-it" data-b-click="#flightsOpen">My flights</button>
+      <button type="button" class="b-it b-home-only" data-b-std>Standard M&amp;B only</button>
+      <a class="b-it b-home-only" href="/sop/" data-b-mirror="#sopLink">SOP Trainer</a>
+    </nav>
+    <nav class="b-steps" aria-label="Steps" hidden></nav>
+    <div class="b-bottom">
+      <p class="b-saved"><b class="b-saved-v">—</b> saved · <button type="button" class="b-link" data-b-click="#shareBtn">Share</button></p>
+      <button type="button" class="b-it" data-b-click="#accountLink">My account</button>
+      <button type="button" class="b-it b-theme" data-b-click=".theme-toggle"><span class="b-to-light">Light theme</span><span class="b-to-dark">Dark theme</span></button>
+      <button type="button" class="b-it" data-b-classic>Back to the classic look</button>
+      <button type="button" class="b-it" data-b-click="#logout">Sign out</button>
+      <p class="b-legal"></p>
+    </div>
+  </aside>
   <header class="top">
     <div class="wrap">
       <!-- Marque de la famille Berthier Flight Digital (même dessin que img/mark.svg) et nom du produit -->
@@ -188,6 +213,26 @@
       </div>
     </div>
 
+    <!-- Accueil en version bêta (beta.js) : titre, tuiles, bandes de vol ; caché dans le look classique -->
+    <section class="b-home" hidden>
+      <h1 class="b-title">Navlogs and M&amp;B sheets, <br />ready to print.</h1>
+      <p class="b-lead"></p>
+      <div class="b-grid">
+        <div class="b-tile t-prep">
+          <div id="homeMapSlot"></div>
+          <div class="t-card"><h2>Prepare a flight</h2><p>Navlogs and M&amp;B sheets, step by step: route on the map, wind, altitudes.</p>
+            <button type="button" class="b-btn pri" data-b-prep>Start a flight &rarr;</button></div>
+        </div>
+        <button type="button" class="b-tile t-mb" data-b-std><h2>Standard M&amp;B only</h2><p>No navigation: one M&amp;B sheet with 1h30 of fuel, in 10 seconds.</p><span class="t-go">Make the M&amp;B sheet &rarr;</span></button>
+        <div class="b-tile t-saved"><p>You have saved</p><b class="t-saved-v">&mdash;</b><p class="t-saved-hint"></p><button type="button" class="b-link t-go" data-b-click="#shareBtn">Share Navlog Maker</button></div>
+        <a class="b-tile t-sop" href="/sop/" data-b-mirror="#sopLink"><h2>SOP Trainer</h2><span class="t-go">Open SOP Trainer &rarr;</span></a>
+        <button type="button" class="b-tile t-bug" data-b-click="#reportBtn"><span>Found a bug? Something not working?</span><span class="b-link">Tell me here</span></button>
+        <div class="b-tile t-flights">
+          <div class="t-head"><h2>Your flights</h2><button type="button" class="b-link" data-b-click="#flightsOpen">All in My flights &rarr;</button></div>
+          <div class="b-strips"></div>
+        </div>
+      </div>
+    </section>
     <form id="app" novalidate hidden>
     <div class="app-layout">
     <div class="app-col">
@@ -279,6 +324,21 @@
         </div>
       </section>
 
+      <!-- Version bêta (beta.js) : carte en bandeau, bande du vol, en-tête de l'étape ; cachés dans le look classique -->
+      <div class="b-band" hidden><div id="bandSlot"></div></div>
+      <div class="b-live" hidden><div class="b-strip"></div></div>
+      <div class="b-dh" hidden>
+        <div class="b-dh-top">
+          <div><p class="b-dh-n"></p><h2 class="b-dh-t"></h2></div>
+          <div class="b-dh-acts">
+            <p class="b-msg" aria-live="polite" hidden></p>
+            <button type="button" class="b-btn" data-home>Home</button>
+            <button type="button" class="b-btn" data-flight-save>Save flight</button>
+            <button type="button" class="b-btn pri b-next">Next</button>
+          </div>
+        </div>
+        <div class="b-prog" aria-hidden="true"></div>
+      </div>
       <!-- Parcours guidé : une étape à la fois ; les étapes faites se replient en une ligne -->
       <div id="wizard" hidden>
         <div class="wz-progress">
@@ -634,6 +694,7 @@
   <datalist id="altChoices"></datalist>
   <script src="vendor/leaflet/leaflet.js?v=35b48eb9" defer></script>
   <script src="modal.js?v=fa6e9c96" defer></script>
-  <script src="app.js?v=f7c9c439" defer></script>
+  <script src="app.js?v=d0edd571" defer></script>
+  <script src="beta.js?v=4d7fc97e" defer></script>
 </body>
 </html>
