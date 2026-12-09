@@ -253,15 +253,16 @@ function renderStep() {
   const on = document.body.dataset.view === 'wizard';
   for (const el of $$b('.b-band, .b-live, .b-dh')) el.hidden = !on;
   if (!on) return;
-  $b('.b-band').hidden = !window.L;                     // carte pas chargée (réseau) : pas de bandeau vide, l'étape reste utilisable
+  const kind = wz.current.split('-')[1];
+  const mapStep = kind === 'route' || kind === 'alternate';
+  $b('.b-band').hidden = !window.L || !mapStep;          // carte seulement pour placer des points ; pas chargée (réseau) : pas de bandeau vide
   const order = stepOrder();
   const cur = order.indexOf(wz.current);
   const name = stepName(wz.current);
   $b('.b-dh-n').textContent = `Step ${cur + 1} of ${order.length}`;
   $b('.b-dh-t').textContent = name.charAt(0).toUpperCase() + name.slice(1);
   $b('.b-prog').innerHTML = order.map((_, i) => `<i class="${i < cur ? 'done' : i === cur ? 'on' : ''}"></i>`).join('');
-  const kind = wz.current.split('-')[1];
-  document.body.classList.toggle('b-map-step', kind === 'route' || kind === 'alternate');
+  document.body.classList.toggle('b-map-step', mapStep);
   MAP.map?.invalidateSize({ pan: false });
   syncNext();
   renderLive();

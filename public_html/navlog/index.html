@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <!-- Version du site (posée par tools/deploy.php, comparée à version.json au retour sur la page) -->
-  <meta name="app-version" content="b8368796f2c1" />
+  <meta name="app-version" content="e07a24fc37da" />
   <!-- Numéro de version affiché (pied de page, fenêtre de mise à jour) : à augmenter à chaque mise en ligne -->
-  <meta name="app-release" content="1.9.1" />
+  <meta name="app-release" content="1.9.2" />
   <title>Navlog Maker · Nicolas Berthier</title>
   <link rel="icon" href="img/mark.svg" type="image/svg+xml" />
   <!-- Nouveau look en bêta (beta.css / beta.js) : ?beta=1 l'active sur cet appareil, ?beta=0 l'enlève -->
-  <link rel="stylesheet" href="beta.css?v=b1d99ad1" media="not all" id="betaCss" />
+  <link rel="stylesheet" href="beta.css?v=518c3a45" media="not all" id="betaCss" />
   <script>try { const b = new URLSearchParams(location.search).get('beta'); if (b === '1') localStorage.setItem('nm-ui', 'beta'); if (b === '0') localStorage.removeItem('nm-ui'); if (localStorage.getItem('nm-ui') === 'beta') { document.documentElement.dataset.ui = 'beta'; document.getElementById('betaCss').media = 'all'; } } catch (e) {}</script>
   <!-- Thème de l'appareil ; le bouton ne le change que pour l'onglet en cours -->
   <script>try { localStorage.removeItem('nb-theme'); const t = sessionStorage.getItem('nb-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
@@ -222,7 +222,7 @@
       <p class="b-lead"></p>
       <div class="b-grid">
         <div class="b-tile t-prep">
-          <div id="homeMapSlot"></div>
+          <div class="t-photo" aria-hidden="true"></div>
           <div class="t-card"><h2>Prepare a flight</h2><p>Navlogs and M&amp;B sheets, step by step: route on the map, wind, altitudes.</p>
             <button type="button" class="b-btn pri" data-b-prep>Start a flight &rarr;</button></div>
         </div>
@@ -705,7 +705,7 @@
   <datalist id="altChoices"></datalist>
   <script src="vendor/leaflet/leaflet.js?v=35b48eb9" defer></script>
   <script src="modal.js?v=fa6e9c96" defer></script>
-  <script src="app.js?v=5449a759" defer></script>
-  <script src="beta.js?v=f7401ae7" defer></script>
+  <script src="app.js?v=c6a56f33" defer></script>
+  <script src="beta.js?v=02b324b5" defer></script>
 </body>
 </html>

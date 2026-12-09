@@ -897,7 +897,7 @@ function buildMap() {
     .setView(MAP_CENTER, box.clientWidth < 500 ? 7 : 8);
   const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }).addTo(map);
+  });
   const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
     maxZoom: 17, subdomains: 'abc',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM &middot; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
@@ -937,12 +937,13 @@ function buildMap() {
   map.getContainer().addEventListener('contextmenu', (e) => e.preventDefault());
 
   const terrain = $('.map-terrain', dock);
-  terrain.onclick = () => {
-    const on = !map.hasLayer(topo);
+  const setTerrain = (on) => {
     if (on) { map.removeLayer(osm); topo.addTo(map); } else { map.removeLayer(topo); osm.addTo(map); }
     terrain.setAttribute('aria-pressed', String(on));
     terrain.classList.toggle('on', on);
   };
+  terrain.onclick = () => setTerrain(!map.hasLayer(topo));
+  setTerrain(document.documentElement.dataset.ui === 'beta');   // version bêta : relief par défaut
   setActiveDir('outbound');
   // La colonne fixe prend sa hauteur après la mise en page : carte recadrée sur la route une fois prête
   setTimeout(() => {
@@ -1020,8 +1021,8 @@ function placeDock() {
   const [, kind] = wz.current.split('-');
   const mapStep = !$('#wizard').hidden && (kind === 'route' || kind === 'alternate');
   const view = document.body.dataset.view;
-  const slot = document.documentElement.dataset.ui === 'beta'   // version bêta : bandeau des étapes, ou tuile de l'accueil
-    ? $(view === 'wizard' ? '#bandSlot' : view === 'start' || view === 'back' ? '#homeMapSlot' : '#mapPark') || $('#mapPark')
+  const slot = document.documentElement.dataset.ui === 'beta'   // version bêta : bandeau, seulement aux étapes où l'on place des points
+    ? $(view === 'wizard' && mapStep ? '#bandSlot' : '#mapPark')
     : WIDE.matches ? $('#dockSlot') : mapStep ? $('.map-slot', stepEl(wz.current)) : $('#mapPark');
   const dock = $('#mapDock');
   if (slot && dock.parentElement !== slot) slot.append(dock);

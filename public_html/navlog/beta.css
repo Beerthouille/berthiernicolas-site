@@ -33,7 +33,7 @@
 [data-ui="beta"] .b-close { display: none; }
 [data-ui="beta"] .b-new {
   flex: none; height: 40px; margin-bottom: 12px; border: 0; border-radius: 9px; cursor: pointer;
-  background: var(--panel-2); color: var(--ink); font: 600 15px var(--body); transition: transform .12s, opacity .12s;
+  background: var(--active); color: var(--on-active); font: 600 15px var(--body); transition: transform .12s, opacity .12s;
 }
 [data-ui="beta"] .b-new:hover { opacity: .85; }
 [data-ui="beta"] .b-new:active { transform: scale(.97); }
@@ -47,7 +47,7 @@
 /* page en cours dans le menu : accueil, fiche M&B seule, compte */
 [data-ui="beta"] body:is([data-view="start"], [data-view="back"]) .b-nav [data-home],
 [data-ui="beta"] body[data-view="std"] .b-nav [data-b-std],
-[data-ui="beta"] body[data-view="account"] .b-bottom [data-b-click="#accountLink"] { background: var(--panel); color: var(--ink); }
+[data-ui="beta"] body[data-view="account"] .b-bottom [data-b-click="#accountLink"] { background: var(--panel); color: var(--accent); box-shadow: inset 3px 0 var(--active); }
 [data-ui="beta"] body[data-view="wizard"] .b-home-only { display: none; }
 
 /* étapes du vol */
@@ -118,12 +118,9 @@
 [data-ui="beta"] :is(button, a).b-tile:active { transform: scale(.99); }
 [data-ui="beta"] .b-tile h2 { margin: 0; font: 600 22px/1.15 var(--head); letter-spacing: -.02em; color: var(--ink); }
 [data-ui="beta"] .b-tile p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
-[data-ui="beta"] .t-go { margin-top: auto; font-weight: 600; font-size: 14px; }
+[data-ui="beta"] .t-go { margin-top: auto; font-weight: 600; font-size: 14px; color: var(--accent); }
 [data-ui="beta"] .t-prep { grid-column: 1 / 3; grid-row: 1 / 4; position: relative; padding: 0; overflow: hidden; min-height: 354px; background: var(--panel-2); }
-[data-ui="beta"] #homeMapSlot { position: absolute; inset: 0; pointer-events: none; }
-[data-ui="beta"] #homeMapSlot #mapDock { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
-[data-ui="beta"] #homeMapSlot :is(.dock-head, .map-ctx, .map-legend, .map-msg, .leaflet-control-zoom) { display: none !important; }
-[data-ui="beta"] #homeMapSlot .map { position: absolute !important; inset: 0; height: auto !important; min-height: 0; border-radius: 0; }
+[data-ui="beta"] .t-photo { position: absolute; inset: 0; background: url("img/sky-burgos.jpg") 50% 70% / cover no-repeat; filter: saturate(.85); }   /* la carte n'apparaît qu'aux étapes de route */
 [data-ui="beta"] .t-card {
   position: absolute; z-index: 500; left: 14px; bottom: 14px; width: 330px; padding: 22px; border-radius: 12px;
   display: flex; flex-direction: column; gap: 10px; background: var(--bg);
@@ -137,20 +134,22 @@
 }
 [data-ui="beta"] .b-btn:hover { opacity: .85; }
 [data-ui="beta"] .b-btn:active { transform: scale(.97); }
-[data-ui="beta"] .b-btn.pri { background: var(--primary); color: var(--on-primary); }
+[data-ui="beta"] .b-btn.pri { background: var(--active); color: var(--on-active); }   /* action principale : ambre (1.9.2) */
 [data-ui="beta"] .t-card .b-btn { align-self: flex-start; margin-top: 8px; height: 48px; font-size: 16px; }
-[data-ui="beta"] .t-mb { grid-column: 3; grid-row: 1; }
+[data-ui="beta"] .t-mb { grid-column: 3; grid-row: 1; background: #E8AE48; }
+[data-ui="beta"] .t-sop { background: #B9D4F0; }
+[data-ui="beta"] :is(.t-mb, .t-sop) :is(h2, p, .t-go) { color: #182430; }
 [data-ui="beta"] .t-saved[hidden] { display: none; }
 [data-ui="beta"] .t-saved { margin: 0 0 0 auto !important; font-size: 14px !important; white-space: nowrap; }
 [data-ui="beta"] .t-saved-v { color: var(--ink); font-variant-numeric: tabular-nums; }
 [data-ui="beta"] .t-saved .b-link { font-size: 14px; }
 [data-ui="beta"] .t-sop { grid-column: 3; grid-row: 2; }
 [data-ui="beta"] .t-bug { grid-column: 3; grid-row: 3; justify-content: center; gap: 2px; padding: 10px 18px; font-size: 13px; color: var(--ink-soft); background: var(--panel-2); }
-[data-ui="beta"] .t-bug .b-link { color: var(--ink); align-self: flex-start; }
+[data-ui="beta"] .t-bug .b-link { color: var(--accent); align-self: flex-start; }
 [data-ui="beta"] .t-flights { grid-column: 1 / -1; grid-row: 4; padding: 16px; }
 [data-ui="beta"] .t-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 0 4px 10px; }
 [data-ui="beta"] .t-head h2 { font-size: 18px; }
-[data-ui="beta"] .t-head .b-link { color: var(--ink-soft); font-size: 14px; }
+[data-ui="beta"] .t-head .b-link { color: var(--accent); font-size: 14px; }
 [data-ui="beta"] .b-strips { display: grid; gap: 8px; }
 /* bandes de vol : elles suivent leur propre largeur (accueil, étapes, iPad, menu de côté ou non) */
 [data-ui="beta"] :is(.b-strips, .b-live) { container-type: inline-size; }
@@ -204,7 +203,7 @@
   [data-ui="beta"] .b-grid { gap: 10px; }
   [data-ui="beta"] .b-grid > :is(.t-mb, .t-sop, .t-bug) { grid-column: 1 / -1; }
   [data-ui="beta"] .t-prep { min-height: 0; display: flex; flex-direction: column; }
-  [data-ui="beta"] #homeMapSlot { position: relative; height: 190px; flex: none; }
+  [data-ui="beta"] .t-photo { position: relative; height: 190px; flex: none; }
   [data-ui="beta"] .t-card { position: static; width: auto; border-radius: 0; padding: 16px; background: var(--panel); }
   [data-ui="beta"] .t-card h2 { font-size: 30px; } [data-ui="beta"] .t-card .b-btn { width: 100%; }
   [data-ui="beta"] .t-flights { order: 3; padding: 12px; } [data-ui="beta"] .t-mb { order: 2; } [data-ui="beta"] .t-sop { order: 4; } [data-ui="beta"] .t-bug { order: 6; padding: 14px 16px; }
@@ -238,7 +237,8 @@
 }
 [data-ui="beta"] #bandSlot .map-msg { bottom: auto; top: 10px; }
 /* carte du thème sombre : mêmes tuiles OpenStreetMap, assombries */
-[data-ui="beta"].is-dark :is(#bandSlot, #homeMapSlot) .leaflet-tile-pane { filter: grayscale(1) invert(1) brightness(.8) contrast(1.05) sepia(.25) hue-rotate(170deg) saturate(.6); }
+[data-ui="beta"].is-dark #bandSlot .leaflet-tile-pane { filter: brightness(.74) contrast(1.12) saturate(.8); }   /* assombrie, pas inversée : noms des villes lisibles sur le relief */
+[data-ui="beta"] #bandSlot .dock-head .ghost.on { background: var(--active); color: var(--on-active); }   /* « Terrain » activé, lisible */
 
 [data-ui="beta"] .b-live { margin-bottom: 10px; }
 [data-ui="beta"] .b-dh {
