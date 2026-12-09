@@ -1,19 +1,33 @@
 # berthiernicolas.fr
 
-Personal website of Nicolas Berthier, with the Navlog Maker and SOP Trainer tools.
+Tools for student pilots, built by a student pilot.
 
-## What goes online
+I'm training for my pilot licence at a flight school in Burgos, Spain. I was spending hours on navigation logs, doing the same calculations by hand before every cross-country flight, so I started building tools to do it for me. Almost all of the code was written with [Claude Code](https://claude.com/claude-code).
 
-Only the `public_html/` folder is uploaded to the web server. Everything else in this repository is source code, tooling or documentation and is not served.
+Live at **[berthiernicolas.fr](https://berthiernicolas.fr)**.
 
-- `public_html/` — the website (homepage, `navlog/`, `sop/`, `calsiepa/`, `admin/`, `archive/`).
-- `Navlog maker/` — source of the Navlog Maker app, its tests and the deploy/build scripts (`tools/deploy.php`, `tools/build_showcase.php`). Not served.
+## What's inside
 
-## Sales demo (temporary)
+| Folder | What it does |
+|---|---|
+| `public_html/navlog/` | **Navlog Maker**: plans a VFR cross-country flight (headings, wind correction, times, fuel, mass & balance for the school's aircraft, NOTAM and TAF reading) and prints the school's navlog sheet as a PDF. |
+| `public_html/sop/` | **SOP Trainer**: learn each aircraft's standard operating procedures, checked against the official manuals. |
+| `public_html/QNH/` | **QNH**: the homepage, plus booking and coaching for ground-school sessions. |
+| `public_html/calsiepa/` | Syncs the school's flight schedule into a calendar feed you can subscribe to. |
+| `public_html/archive/` | Reference documents (airport briefings). |
 
-`public_html/flyby/` is a sales demo built from `Navlog maker/` by `tools/build_showcase.php`. It uses fake data, has an open admin and no login. It is online, so delete it from the server after the FlyBy presentation, and do not deploy it again afterwards. `tools/deploy.php` does not touch this folder.
+Plain PHP, no framework and no build step. The whole site is the `public_html/` folder, uploaded as-is to a standard PHP host.
 
-## Notes
+## Not in this repo
 
-- This repository is private on GitHub, but everyone with access to it (collaborators, anyone you add) can see everything committed here, including what is not uploaded.
-- Do not commit secrets (passwords, API keys, `.env` files). Keep them on the server only.
+- Passwords, API keys and other config live only on the server (see `.gitignore`).
+- Admin pages and personal data stay out of git.
+- The Navlog Maker development sources, drafts and reference PDFs are kept locally.
+
+## Safety note
+
+These tools help with flight preparation. They do not replace official sources, your instructor, or your own checks. Always verify a navlog before you fly.
+
+## Also by me
+
+French translation of [Questie](https://github.com/Questie/Questie), the quest-helper addon for World of Warcraft Classic.
