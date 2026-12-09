@@ -44,7 +44,20 @@ final class Suggestions
      * @throws \InvalidArgumentException message affiché sur la page
      * @return array<string, string> le message enregistré
      */
-    public function report(string $who, string $message, string $where = '', ?\DateTimeImmutable $at = null, bool $sop = false): array
+    /** Sujets du formulaire « Report a problem » (clé envoyée par la page => titre dans l'admin). */
+    public const TOPICS = [
+        'bug' => 'Bug report', 'sop' => 'SOP mismatch', 'map' => 'Map or route', 'weather' => 'Weather: wind, TAF, NOTAM',
+        'pdf' => 'PDF: download, printing, sheets', 'account' => 'Account or payment', 'idea' => 'Idea', 'other' => 'Other',
+    ];
+    /** Détails techniques gardés avec un signalement (clé => longueur maximale). */
+    private const DETAILS = ['version' => 80, 'look' => 20, 'theme' => 20, 'browser' => 300, 'screen' => 80, 'alerts' => 600, 'errors' => 600];
+    private const FLIGHT_MAX = 30_000;   // vol joint (JSON), au-delà il n'est pas gardé
+
+    /**
+     * Signalement d'un élève : sujet (TOPICS), écran de la page, détails techniques (DETAILS)
+     * et, s'il l'a coché, son vol en cours (form + legValues) pour reproduire le problème.
+     */
+    public function report(string $who, string $message, string $where = '', ?\DateTimeImmutable $at = null, string $topic = 'bug', array $details = [], ?array $flight = null): array
     {
         $message = trim((string)preg_replace(['/\r\n?/', '/[\x00-\x09\x0B-\x1F\x7F<>]+/u', '/\n{3,}/'], ["\n", ' ', "\n\n"], $message));
         $where = self::clean($where);
@@ -54,7 +67,16 @@ final class Suggestions
         if (mb_strlen($message) > 1000) {
             throw new \InvalidArgumentException('Message too long (1000 characters maximum).');
         }
-        return $this->store($who, ['kind' => 'bug', 'place' => $sop ? 'SOP mismatch' : 'Bug report','near' => mb_substr($where, 0, 120), 'note' => $message], $at);
+        $fields = ['kind' => 'bug', 'place' => self::TOPICS[$topic] ?? self::TOPICS['bug'], 'near' => mb_substr($where, 0, 120), 'note' => $message];
+        $kept = [];
+        foreach (self::DETAILS as $key => $max) {
+            if (isset($details[$key]) && is_scalar($details[$key]) && ($v = self::clean((string)$details[$key])) !== '') $kept[$key] = mb_substr($v, 0, $max);
+        }
+        if ($kept !== []) $fields['details'] = $kept;
+        if (is_array($flight['form']['flight'] ?? null)) unset($flight['form']['flight']['signature'], $flight['form']['flight']['signatureImage']);   // jamais la signature
+        $json = $flight === null ? false : json_encode($flight, JSON_UNESCAPED_UNICODE);
+        if ($json !== false && strlen($json) <= self::FLIGHT_MAX) $fields['flight'] = $flight;
+        return $this->store($who, $fields, $at);
     }
 
     /** Ajoute un message (au plus PER_DAY par élève sur 24 h), les plus anciens partent au-delà de KEEP. */

@@ -1944,6 +1944,24 @@ function renderTimeSaved() {
 $('#shareBtn').addEventListener('click', () => shareModal(false));
 
 // ----- « Found a bug? » : message dans l'admin (onglet Messages), avec l'écran et la version de la page -----
+// Dernières erreurs de la page (au plus 5), jointes au signalement
+const pageErrors = [];
+const keepError = (text) => { pageErrors.push(`${new Date().toISOString().slice(11, 19)} ${String(text).slice(0, 160)}`); if (pageErrors.length > 5) pageErrors.shift(); };
+window.addEventListener('error', (e) => keepError(`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`));
+window.addEventListener('unhandledrejection', (e) => keepError(e.reason?.message || e.reason));
+/** Détails techniques d'un signalement (voir la politique de confidentialité, « Messages you send »). */
+function reportDetails() {
+  const meta = (n) => $(`meta[name="${n}"]`)?.content || '';
+  return {
+    version: `${meta('app-release')} (${meta('app-version')})`,
+    look: document.documentElement.dataset.ui === 'beta' ? 'beta' : 'classic',
+    theme: document.documentElement.classList.contains('is-dark') ? 'dark' : 'light',
+    browser: navigator.userAgent,
+    screen: `${innerWidth}×${innerHeight} @${devicePixelRatio}x${TOUCH ? ' touch' : ''}`,
+    alerts: [...(state.alerts || []), ...Object.keys(state.errors || {}).map((k) => `missing: ${k}`)].join(' | '),
+    errors: pageErrors.join(' | '),
+  };
+}
 function reportWhere() {
   const view = document.body.dataset.view;
   const screen = view === 'wizard' ? stepName(wz.current) : { start: 'Home', back: 'Welcome back', std: 'Standard M&B', account: 'My account' }[view] || view || '';
@@ -1952,6 +1970,7 @@ function reportWhere() {
 function openReport() {
   const form = $('#reportTemplate').content.firstElementChild.cloneNode(true);
   const text = $('#rpMessage', form);
+  $('.rp-flight', form).hidden = !hasFlight();                 // pas de vol en cours : rien à joindre
   text.addEventListener('input', () => text.classList.remove('invalid'));
   NavModal.open({
     title: 'Report a problem',
@@ -1964,7 +1983,11 @@ function openReport() {
         if (text.value.trim().length < 5) { text.classList.add('invalid'); text.focus(); msg.textContent = 'Tell us a bit more about the problem.'; return false; }
         modal.busy(true);
         try {
-          const { status, data } = await apiRaw('suggest', { kind: 'bug', sop: $('#rpTopic', form).value === 'sop', message: text.value, where: reportWhere() });
+          // vol joint sans la signature (texte, image) ; trop gros, il ne part pas : le message passe toujours
+          const { signature, signatureImage, ...flightFields } = state.form.flight;
+          let flight = hasFlight() && $('#rpFlight', form).checked ? { form: { ...state.form, flight: flightFields }, legValues: state.legValues } : null;
+          if (flight && JSON.stringify(flight).length > 30_000) flight = null;
+          const { status, data } = await apiRaw('suggest', { kind: 'bug', topic: $('#rpTopic', form).value, message: text.value, where: reportWhere(), details: reportDetails(), flight });
           if (status !== 200) { msg.textContent = data.message || 'Please check your message.'; return false; }
           return true;
         } catch (err) {

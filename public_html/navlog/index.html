@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <!-- Version du site (posée par tools/deploy.php, comparée à version.json au retour sur la page) -->
-  <meta name="app-version" content="bf877184b355" />
+  <meta name="app-version" content="b8368796f2c1" />
   <!-- Numéro de version affiché (pied de page, fenêtre de mise à jour) : à augmenter à chaque mise en ligne -->
-  <meta name="app-release" content="1.9.0" />
+  <meta name="app-release" content="1.9.1" />
   <title>Navlog Maker · Nicolas Berthier</title>
   <link rel="icon" href="img/mark.svg" type="image/svg+xml" />
   <!-- Nouveau look en bêta (beta.css / beta.js) : ?beta=1 l'active sur cet appareil, ?beta=0 l'enlève -->
-  <link rel="stylesheet" href="beta.css?v=5a1a69d2" media="not all" id="betaCss" />
+  <link rel="stylesheet" href="beta.css?v=b1d99ad1" media="not all" id="betaCss" />
   <script>try { const b = new URLSearchParams(location.search).get('beta'); if (b === '1') localStorage.setItem('nm-ui', 'beta'); if (b === '0') localStorage.removeItem('nm-ui'); if (localStorage.getItem('nm-ui') === 'beta') { document.documentElement.dataset.ui = 'beta'; document.getElementById('betaCss').media = 'all'; } } catch (e) {}</script>
   <!-- Thème de l'appareil ; le bouton ne le change que pour l'onglet en cours -->
   <script>try { localStorage.removeItem('nb-theme'); const t = sessionStorage.getItem('nb-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Great+Vibes&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=c02c12fe" />
-  <link rel="stylesheet" href="style.css?v=fadac6b7" />
+  <link rel="stylesheet" href="style.css?v=fa957793" />
 </head>
 <body class="booting">
   <!-- Chargement : rien de l'app ni de la connexion tant que la page n'a pas choisi (app.js retire « booting ») -->
@@ -68,6 +68,9 @@
       </div>
     </div>
   </header>
+  <!-- Invitation à essayer le nouveau look (beta.js) : look classique, connecté ; « Not now » la cache 30 jours sur cet appareil -->
+  <div class="beta-banner" hidden><div class="wrap"><p><strong>New look in beta.</strong> A side menu, your flights as strips, the map at the top of each step. You can come back anytime.</p>
+    <div class="beta-banner-acts"><button type="button" class="primary small" data-beta-try>Try it</button><button type="button" class="ghost small" data-beta-later>Not now</button></div></div></div>
 
   <!-- Accueil avant connexion : avion en vol au coucher du soleil, l'app sur iPad et iPhone,
        connexion / abonnement / mot de passe oublié (un seul panneau visible à la fois) -->
@@ -224,11 +227,11 @@
             <button type="button" class="b-btn pri" data-b-prep>Start a flight &rarr;</button></div>
         </div>
         <button type="button" class="b-tile t-mb" data-b-std><h2>Standard M&amp;B only</h2><p>No navigation: one M&amp;B sheet with 1h30 of fuel, in 10 seconds.</p><span class="t-go">Make the M&amp;B sheet &rarr;</span></button>
-        <div class="b-tile t-saved"><p>You have saved</p><b class="t-saved-v">&mdash;</b><p class="t-saved-hint"></p><button type="button" class="b-link t-go" data-b-click="#shareBtn">Share Navlog Maker</button></div>
         <a class="b-tile t-sop" href="/sop/" data-b-mirror="#sopLink"><h2>SOP Trainer</h2><span class="t-go">Open SOP Trainer &rarr;</span></a>
         <button type="button" class="b-tile t-bug" data-b-click="#reportBtn"><span>Found a bug? Something not working?</span><span class="b-link">Tell me here</span></button>
         <div class="b-tile t-flights">
-          <div class="t-head"><h2>Your flights</h2><button type="button" class="b-link" data-b-click="#flightsOpen">All in My flights &rarr;</button></div>
+          <div class="t-head"><h2>Your flights</h2><button type="button" class="b-link" data-b-click="#flightsOpen">All in My flights &rarr;</button>
+            <p class="t-saved" hidden><b class="t-saved-v"></b> saved <span aria-hidden="true">&middot;</span> <button type="button" class="b-link" data-b-click="#shareBtn">Share</button></p></div>
           <div class="b-strips"></div>
         </div>
       </div>
@@ -685,8 +688,16 @@
       <label>About<select id="rpTopic">
         <option value="bug">Something does not work</option>
         <option value="sop">A value does not match the SOPs or the school sheets</option>
+        <option value="map">The map or the route (points, CTR, distances)</option>
+        <option value="weather">Weather: wind, TAF or NOTAM</option>
+        <option value="pdf">PDF: download, printing or the sheets themselves</option>
+        <option value="account">My account, subscription or payment</option>
+        <option value="idea">An idea or a suggestion</option>
+        <option value="other">Other</option>
       </select></label>
       <label class="sg-note">What happened? <small>what you did, what you expected, what you got</small><textarea id="rpMessage" rows="5" maxlength="1000" placeholder="e.g. The M&amp;B sheet of EC-OLA shows the wrong fuel."></textarea></label>
+      <label class="check rp-flight"><input type="checkbox" id="rpFlight" checked /><span>Attach my flight in progress<small>aircraft, route, weights, winds, altitudes: to reproduce the problem</small></span></label>
+      <p class="hint rp-details">Also sent: the version, your browser and screen size, the screen you are on, the current alerts and the last page errors.</p>
       <p class="hint" id="rpMsg" aria-live="polite"></p>
     </div>
   </template>
@@ -694,7 +705,7 @@
   <datalist id="altChoices"></datalist>
   <script src="vendor/leaflet/leaflet.js?v=35b48eb9" defer></script>
   <script src="modal.js?v=fa6e9c96" defer></script>
-  <script src="app.js?v=d0edd571" defer></script>
-  <script src="beta.js?v=4d7fc97e" defer></script>
+  <script src="app.js?v=5449a759" defer></script>
+  <script src="beta.js?v=f7401ae7" defer></script>
 </body>
 </html>

@@ -18,6 +18,19 @@ function setUi(beta) {
 const $b = (sel, root = document) => root.querySelector(sel);
 const $$b = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+// Look classique : invitation à essayer la bêta, sauf si l'élève a choisi « Not now » il y a moins de 30 jours
+const banner = document.querySelector('.beta-banner');
+if (!BETA && banner) {
+  let later = 0;
+  try { later = Number(localStorage.getItem('nm-beta-later')) || 0; } catch (e) { /* stockage indisponible */ }
+  banner.hidden = later > Date.now();
+  banner.querySelector('[data-beta-try]').addEventListener('click', () => setUi(true));
+  banner.querySelector('[data-beta-later]').addEventListener('click', () => {
+    try { localStorage.setItem('nm-beta-later', String(Date.now() + 30 * 86400e3)); } catch (e) { /* idem */ }
+    banner.hidden = true;
+  });
+}
+
 if (BETA) {
   for (const el of $$b('.b-mtop, .b-side')) el.hidden = false;
 
@@ -64,8 +77,8 @@ function syncSide() {
   }
   $b('.b-saved').hidden = $b('#timeSaved').hidden || $b('#savedValue').textContent.trim() === '—';   // rien de gagné encore : on ne l'affiche pas
   $b('.b-saved-v').textContent = $b('#savedValue').textContent;
+  $b('.t-saved').hidden = $b('.b-saved').hidden;                                   // petite ligne à côté de « Your flights »
   $b('.t-saved-v').textContent = $b('#savedValue').textContent.trim();
-  $b('.t-saved-hint').textContent = $b('#savedHint').textContent;
   const legal = $b('.b-legal');
   legal.replaceChildren(...$$b('.foot-links a:not(#sopFoot)').map((a) => a.cloneNode(true)), Object.assign(document.createElement('span'), { textContent: $b('#release').textContent }));
   renderSteps();
@@ -112,6 +125,26 @@ function stripHtml(f) {
     + `<div class="s-act"><small>${esc(f.kind)}</small><b>${esc(f.status)}</b></div>`;
 }
 
+/** Jour du vol par rapport à aujourd'hui : couleur de la bande (done, today, à venir) et ce qu'on en dit ; null sans date. */
+function dayOf(date) {
+  if (!date) return null;
+  const d = Math.round((new Date(`${date}T12:00`) - new Date(`${new Date().toLocaleDateString('en-CA')}T12:00`)) / 864e5);
+  return { cls: d < 0 ? 'done' : d === 0 ? 'today' : '', label: d < 0 ? 'Done' : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : `In ${d} days` };
+}
+
+/** « Delete flight » du vol en cours : retiré de My flights s'il y est, puis accueil vide. */
+async function deleteCurrent() {
+  if (!(await NavModal.confirm('This flight will be deleted from this device and from My flights. This cannot be undone.', { title: 'Delete this flight?', ok: 'Delete flight', danger: true }))) return;
+  const list = await (homeList || api('flights').then((r) => r.flights || []).catch(() => null));
+  const fail = () => NavModal.alert('The flight could not be deleted. Check your connection and try again.', { title: 'Not deleted' });
+  if (list === null) { fail(); return; }
+  if (state.flightId && list.some((f) => f.id === state.flightId)) {
+    const { status } = await apiRaw('flightDelete', { id: state.flightId }).catch(() => ({ status: 0 }));
+    if (status !== 200) { fail(); return; }
+  }
+  loadDraft(newFlightDraft(), newId(), 'Flight deleted.');
+}
+
 let homeList = null;
 let homeRun = 0;                                       // deux affichages coup sur coup : seul le dernier ajoute les vols                                   // vols gardés : chargés une fois par passage à l'accueil
 /** Accueil bêta : visible aux écrans start et back, à la place des panneaux classiques. */
@@ -130,10 +163,11 @@ async function renderHome(e) {
     const order = stepOrder();
     const cur = document.createElement('div');
     cur.className = 'b-cur';
-    cur.innerHTML = `<div class="b-strip">${stripHtml({
+    const day = dayOf(f.date);
+    cur.innerHTML = `<div class="b-strip ${day?.cls || ''}">${stripHtml({
       callsign: f.callsignOut, reg: f.registration, route: $b('#backRoute').textContent === 'Route not chosen yet' ? '' : $b('#backRoute').textContent,
       date: f.date, dist: s && s.distNm != null ? `${num(s.distNm)} NM · ${hm(s.timeMin)}` : '',
-      kind: 'In progress', status: `Step ${order.indexOf(firstOpenStep()) + 1} of ${order.length}`,
+      kind: !day ? 'In progress' : day.cls === 'done' ? 'Date passed' : day.label, status: `Step ${order.indexOf(firstOpenStep()) + 1} of ${order.length}`,
     })}</div><div class="b-cur-acts"></div>`;
     // mêmes boutons que le panneau « Welcome back » (ils restent la référence : libellés, état)
     for (const id of ['#backGo', '#backEdit', '#backNew']) {
@@ -145,6 +179,9 @@ async function renderHome(e) {
       b.addEventListener('click', () => real.click());
       $b('.b-cur-acts', cur).append(b);
     }
+    const del = Object.assign(document.createElement('button'), { type: 'button', className: 'b-btn b-del-cur', textContent: 'Delete flight' });
+    del.addEventListener('click', deleteCurrent);
+    $b('.b-cur-acts', cur).append(del);
     strips.push(cur);
   }
   box.replaceChildren(...strips);
@@ -159,12 +196,36 @@ async function renderHome(e) {
   }
   const saved = list.filter((f) => f.id !== state.flightId).slice(0, 3);
   for (const f of saved) {
+    const day = dayOf(f.date);
+    const row = document.createElement('div');
+    row.className = 'b-saved-row';
+    row.dataset.id = f.id;
     const a = document.createElement('button');
     a.type = 'button';
-    a.className = 'b-strip saved';
-    a.innerHTML = stripHtml({ reg: f.reg, route: f.route, date: f.date, dist: '', kind: 'Saved', status: f.pdf ? 'PDFs ready' : 'Open' });
+    a.className = `b-strip saved ${day?.cls || ''}`;
+    a.innerHTML = stripHtml({ reg: f.reg, route: f.route, date: f.date, dist: '', kind: f.pdf ? 'PDFs ready' : 'Saved', status: day?.label || 'Open' });
     a.addEventListener('click', async () => { a.disabled = true; if (!(await openSavedFlight(f))) a.disabled = false; });
-    box.append(a);
+    // suppression en deux temps, comme dans My flights
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'b-del';
+    del.innerHTML = ic('trash');
+    del.setAttribute('aria-label', `Delete the flight of ${f.date || 'no date'}`);
+    del.addEventListener('click', async () => {
+      if (!del.classList.contains('sure')) {
+        del.classList.add('sure');
+        del.textContent = 'Sure? Delete';
+        setTimeout(() => { if (del.isConnected && !del.disabled) { del.classList.remove('sure'); del.innerHTML = ic('trash'); } }, 4000);
+        return;
+      }
+      del.disabled = true;
+      const { status, data } = await apiRaw('flightDelete', { id: f.id }).catch(() => ({ status: 0 }));
+      if (status !== 200) { del.disabled = false; del.textContent = 'Retry'; return; }
+      homeList = Promise.resolve(data.flights || []);
+      renderHome();
+    });
+    row.append(a, del);
+    box.append(row);
   }
   if (!strips.length && !saved.length) box.append(Object.assign(document.createElement('p'), { className: 't-msg', textContent: 'No flight yet. Start one: it is kept here and in My flights.' }));
 }

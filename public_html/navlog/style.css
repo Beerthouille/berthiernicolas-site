@@ -1167,3 +1167,13 @@ button.icon-btn[data-sure="1"], button.icon-btn:disabled { width: auto; padding:
 @media (max-width: 900px) { .hero-photo { object-position: 74% 60%; } }   /* téléphone : le ciel et la campagne de Burgos, pas le dessous de l'aile */
 /* Page en cours dans l'en-tête (My account) : marquée en ambre (état actif) */
 #accountLink[aria-current="page"] { border-color: var(--active); color: var(--active); }
+
+/* Invitation au nouveau look (bêta), sous la barre du haut ; seulement connecté (beta.js) */
+.beta-banner { background: var(--panel); border-bottom: 1px solid var(--line); }
+body.gated .beta-banner, body.booting .beta-banner { display: none; }
+.beta-banner .wrap { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; flex-wrap: wrap; padding-block: .75rem; }
+.beta-banner p { margin: 0; font-size: .9375rem; color: var(--ink-soft); }
+.beta-banner strong { color: var(--ink); }
+.beta-banner-acts { display: flex; gap: .5rem; flex: none; }
+body:not(.gated) .beta-banner .wrap { max-width: 1380px; }
+.rp-flight small { display: block; }

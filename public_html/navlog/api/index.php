@@ -373,11 +373,13 @@ try {
         reply(200, (new FormData($ref))->build() + ['student' => $student, 'account' => $view($account)]);
     }
     if ($action === 'suggest' && $method === 'POST') {
-        $body = body(8_000);
+        $body = body(40_000);                                // avec le vol en cours joint (30 Ko au plus gardés)
         try {
             $box = new Suggestions($varDir);
             field($body, 'kind') === 'bug'
-                ? $box->report($who, field($body, 'message'), field($body, 'where'), null, ($body['sop'] ?? false) === true)
+                ? $box->report($who, field($body, 'message'), field($body, 'where'), null,
+                    ($body['sop'] ?? false) === true ? 'sop' : field($body, 'topic'),
+                    is_array($body['details'] ?? null) ? $body['details'] : [], is_array($body['flight'] ?? null) ? $body['flight'] : null)
                 : $box->add($who, field($body, 'place'), field($body, 'near'), field($body, 'note'));
         } catch (\InvalidArgumentException $e) {
             reply(422, ['error' => 'input', 'message' => $e->getMessage()]);

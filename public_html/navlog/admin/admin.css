@@ -14,6 +14,11 @@ code { font: 500 .85em var(--mono); background: var(--field); padding: .05rem .3
 .toolbar label.check.act-me input { margin-top: 0; }
 .msg-bug { color: var(--danger); }
 td.msg-text { white-space: pre-line; min-width: 16rem; }
+.msg-details { margin-top: .5rem; white-space: normal; }
+.msg-details summary { cursor: pointer; color: var(--ink-soft); font-size: .875rem; }
+.msg-details dl { display: grid; grid-template-columns: max-content 1fr; gap: .125rem .75rem; margin: .5rem 0; font-size: .8125rem; }
+.msg-details dt { color: var(--ink-soft); }
+.msg-details dd { margin: 0; overflow-wrap: anywhere; }
 
 .table-wrap { overflow-x: auto; margin-top: .8rem; border: 1px solid var(--line); border-radius: 8px; }
 table.data { border-collapse: collapse; width: 100%; min-width: 980px; font-size: .9rem; }

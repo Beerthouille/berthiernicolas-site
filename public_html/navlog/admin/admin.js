@@ -621,10 +621,37 @@ function showMessages(data) {
     const place = el('td', {}, el('strong', { className: bug ? 'msg-bug' : '', textContent: m.place }));   // « Bug report » ou « SOP mismatch »
     const note = cell(m.note);
     if (bug) note.className = 'msg-text';
+    if (bug && (m.details || m.flight)) note.append(messageDetails(m));
     return el('tr', { className: done ? 'done' : '' }, cell(when(m.t)), cell(m.who), place, cell(m.near), note, el('td', { className: 'actions' }, toggle, del));
   });
   $('#msgTable tbody').replaceChildren(...(rows.length ? rows
     : [el('tr', { className: 'empty' }, el('td', { colSpan: 6, className: 'hint', textContent: filter === 'new' ? 'No new message.' : 'No message.' }))]));
+}
+
+// Signalement : détails techniques envoyés par la page, et vol en cours de l'élève s'il l'a joint
+const DETAIL_LABELS = { version: 'Version', look: 'Look', theme: 'Theme', browser: 'Browser', screen: 'Screen', alerts: 'Alerts', errors: 'Page errors' };
+function messageDetails(m) {
+  const box = el('details', { className: 'msg-details' }, el('summary', { textContent: m.flight ? 'Details and flight' : 'Details' }));
+  const dl = el('dl');
+  for (const [k, label] of Object.entries(DETAIL_LABELS)) if (m.details?.[k]) dl.append(el('dt', { textContent: label }), el('dd', { textContent: m.details[k] }));
+  box.append(dl);
+  if (m.flight) {
+    const f = m.flight.form?.flight || {};
+    const t = m.flight.form?.outbound?.trip || {};
+    box.append(el('p', { className: 'hint', textContent: `Flight: ${[f.date, f.registration, t.departure && t.arrival ? `${t.departure} → ${t.arrival}` : ''].filter(Boolean).join(' · ') || 'no date, aircraft or route yet'}` }));
+    const open = el('button', { type: 'button', className: 'ghost small', textContent: 'Open in Navlog Maker' });
+    open.addEventListener('click', async () => {
+      // même site que la page élève : le vol devient le vol en cours de ce navigateur
+      if (!(await NavModal.confirm("The flight in progress in this browser (if any) will be replaced by this student's flight. Your saved flights in My flights do not change.", { title: "Open the student's flight?", ok: 'Open it' }))) return;
+      try {
+        localStorage.setItem('navlog-draft', JSON.stringify({ form: m.flight.form, legValues: m.flight.legValues || {}, flightId: '', savedAt: Date.now() }));
+        sessionStorage.setItem('navlog-flight-msg', `Flight attached by student ${m.who} to a report of ${when(m.t)}.`);
+      } catch (e) { NavModal.alert('This browser does not allow storage: the flight cannot be opened.'); return; }
+      window.open(new URL('../', location.href), '_blank');   // sans noopener : l'onglet reçoit la note (sessionStorage), même site
+    });
+    box.append(open);
+  }
+  return box;
 }
 
 async function messageAction(action, body) {
