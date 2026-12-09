@@ -13,8 +13,6 @@ Live at **[berthiernicolas.fr](https://berthiernicolas.fr)**.
 | `public_html/navlog/` | **Navlog Maker**: plans a VFR cross-country flight (headings, wind correction, times, fuel, mass & balance for the school's aircraft, NOTAM and TAF reading) and prints the school's navlog sheet as a PDF. |
 | `public_html/sop/` | **SOP Trainer**: learn each aircraft's standard operating procedures, checked against the official manuals. |
 | `public_html/QNH/` | **QNH**: the homepage, plus booking and coaching for ground-school sessions. |
-| `public_html/calsiepa/` | Syncs the school's flight schedule into a calendar feed you can subscribe to. |
-| `public_html/archive/` | Reference documents (airport briefings). |
 
 Plain PHP, no framework and no build step. The whole site is the `public_html/` folder, uploaded as-is to a standard PHP host.
 
