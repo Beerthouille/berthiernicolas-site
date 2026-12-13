@@ -26,15 +26,19 @@ final class Access
     public function login(string $student, string $password, string $ip): string
     {
         $account = 'student:' . strtolower(trim($student));
-        if (!$this->allowed('login', $ip, self::MAX_FAILURES, self::WINDOW_S, false)
-            || !$this->allowed('account', $account, self::MAX_ACCOUNT_FAILURES, self::ACCOUNT_WINDOW_S, false)) {
+        // Essai compté AVANT la vérification (sous verrou) : des essais lancés en parallèle se voient les uns les autres.
+        // Bon mot de passe : l'essai est rendu, donc seuls les échecs comptent (une classe derrière la même adresse IP
+        // de l'école peut se connecter autant qu'elle veut).
+        if (!$this->allowed('login', $ip, self::MAX_FAILURES, self::WINDOW_S)) return 'blocked';
+        if (!$this->allowed('account', $account, self::MAX_ACCOUNT_FAILURES, self::ACCOUNT_WINDOW_S)) {
+            $this->release('login', $ip, self::WINDOW_S);
             return 'blocked';
         }
         if ($this->students->verify(trim($student), $password)) {
+            $this->release('login', $ip, self::WINDOW_S);
+            $this->release('account', $account, self::ACCOUNT_WINDOW_S);
             return 'ok';
         }
-        $this->allowed('login', $ip, self::MAX_FAILURES, self::WINDOW_S, true);
-        $this->allowed('account', $account, self::MAX_ACCOUNT_FAILURES, self::ACCOUNT_WINDOW_S, true);
         usleep(300_000);
         return 'denied';
     }
@@ -51,19 +55,57 @@ final class Access
      */
     public function allowed(string $bucket, string $key, int $max, int $windowS, bool $count = true): bool
     {
-        $file = $this->varDir . "/access-$bucket-" . hash('sha256', $key) . '.json';
-        $now = time();
-        $hits = is_file($file) ? (json_decode((string)file_get_contents($file), true) ?: []) : [];
-        $hits = array_values(array_filter($hits, static fn($t) => is_int($t) && $t > $now - $windowS));
-        if (count($hits) >= $max) return false;
-        if ($count) {
-            $hits[] = $now;
-            if (is_dir($this->varDir) || @mkdir($this->varDir, 0700, true)) {
-                @file_put_contents($file, json_encode($hits), LOCK_EX);
+        $file = $this->file($bucket, $key);
+        if (!$count && !is_file($file)) return true;
+        // Pas de dossier pour les compteurs : pas de limite (comme avant), plutôt que de bloquer tout le monde
+        if (!is_dir($this->varDir) && !@mkdir($this->varDir, 0700, true) && !is_dir($this->varDir)) return true;
+        $ok = $this->withHits($file, $windowS, static function (array $hits, int $now) use ($max, $count): array {
+            if (count($hits) >= $max) return [false, null];
+            return [true, $count ? [...$hits, $now] : null];
+        });
+        if ($count && random_int(1, 50) === 1) $this->purge();
+        return $ok;
+    }
+
+    /** Essai compté d'avance puis réussi : rendu. */
+    private function release(string $bucket, string $key, int $windowS): void
+    {
+        $this->withHits($this->file($bucket, $key), $windowS, static function (array $hits): array {
+            array_pop($hits);
+            return [true, $hits];
+        });
+    }
+
+    private function file(string $bucket, string $key): string
+    {
+        return $this->varDir . "/access-$bucket-" . hash('sha256', $key) . '.json';
+    }
+
+    /**
+     * Lecture, contrôle et écriture du compteur sous un même verrou (sinon des requêtes parallèles lisent
+     * toutes l'ancien compte et chacune n'ajoute qu'un essai). $change(hits, now) -> [résultat, nouveaux hits ou null].
+     */
+    private function withHits(string $file, int $windowS, callable $change): bool
+    {
+        $fh = @fopen($file, 'c+');
+        if ($fh === false) return true;                    // compteur impossible à ouvrir : pas de limite (comme avant)
+        try {
+            flock($fh, LOCK_EX);
+            $now = time();
+            $hits = json_decode((string)stream_get_contents($fh), true);
+            $hits = array_values(array_filter(is_array($hits) ? $hits : [], static fn($t) => is_int($t) && $t > $now - $windowS));
+            [$ok, $new] = $change($hits, $now);
+            if ($new !== null) {
+                ftruncate($fh, 0);
+                rewind($fh);
+                fwrite($fh, json_encode(array_values($new)));
+                fflush($fh);
             }
-            if (random_int(1, 50) === 1) $this->purge($now);
+            return $ok;
+        } finally {
+            flock($fh, LOCK_UN);
+            fclose($fh);
         }
-        return true;
     }
 
     /** Compteurs d'adresses IP inactifs depuis plus d'un jour : effacés (un fichier par adresse, sinon ils s'accumulent). */

@@ -5,7 +5,7 @@
 // Un fichier par élève : _app/var/data/sop/progress/<numéro>.json
 //   read   chapitre => date de lecture
 //   q      question => { n essais, ok total des points, last dernier score 0..1, at }
-//   exams  30 derniers examens blancs { at, score %, pass, n, min, topics: chapitre => [points, total] }
+//   exams  30 derniers examens blancs { at, score %, pass, n, min, topics: chapitre => [points, total], started? ms }
 // =====================================================================
 declare(strict_types=1);
 
@@ -61,24 +61,37 @@ final class Progress
         }, $now);
     }
 
-    /** Examen blanc terminé (score calculé par la page, borné ici). */
-    public function exam(string $student, array $exam, array $knownTopics, ?\DateTimeImmutable $now = null): array
+    /**
+     * Examen blanc terminé : score calculé par la page, borné ici ; réussite décidée ici avec la note de l'examen
+     * ($passMark %, Content::exam()['pass']), jamais celle envoyée par la page.
+     * started : début de l'examen (ms, Date.now() de la page) ; un examen déjà reçu avec le même début (page qui
+     * renvoie après une coupure) est ignoré : null. Sans started (ancienne page) : toujours enregistré.
+     * @throws \InvalidArgumentException score, n ou min absent ou faux
+     */
+    public function exam(string $student, array $exam, array $knownTopics, int $passMark, ?\DateTimeImmutable $now = null): ?array
     {
+        foreach (['score', 'n', 'min'] as $k) {
+            if (!is_numeric($exam[$k] ?? null)) throw new \InvalidArgumentException("Exam: '$k' must be a number.");
+        }
+        if ((int)$exam['n'] < 1) throw new \InvalidArgumentException('Exam: no questions.');
         $topics = [];
-        foreach ((array)($exam['topics'] ?? []) as $id => $pair) {
-            if (!isset($knownTopics[$id]) || !is_array($pair) || count($pair) !== 2) continue;
+        foreach ((is_array($exam['topics'] ?? null) ? $exam['topics'] : []) as $id => $pair) {
+            if (!isset($knownTopics[$id]) || !is_array($pair) || !is_numeric($pair[0] ?? null) || !is_numeric($pair[1] ?? null)) continue;
             $total = max(0, min(200, (int)$pair[1]));
             $topics[$id] = [round(max(0, min($total, (float)$pair[0])), 2), $total];
         }
+        $score = (int)round(max(0, min(100, (float)$exam['score'])));
+        $started = is_numeric($exam['started'] ?? null) && (int)$exam['started'] > 0 ? (int)$exam['started'] : null;
         $record = [
             'at' => StudentAccounts::iso($now),
-            'score' => (int)round(max(0, min(100, (float)($exam['score'] ?? 0)))),
-            'pass' => ($exam['pass'] ?? false) === true,
-            'n' => max(0, min(200, (int)($exam['n'] ?? 0))),
-            'min' => max(0, min(600, (int)($exam['min'] ?? 0))),
+            'score' => $score,
+            'pass' => $score >= $passMark,
+            'n' => min(200, (int)$exam['n']),
+            'min' => max(0, min(600, (int)$exam['min'])),
             'topics' => (object)$topics,
-        ];
-        return $this->transaction($student, static function (array $p) use ($record): array {
+        ] + ($started !== null ? ['started' => $started] : []);
+        return $this->transaction($student, static function (array $p) use ($record, $started): ?array {
+            if ($started !== null && in_array($started, array_column($p['exams'], 'started'), true)) return null;
             $p['exams'][] = $record;
             $p['exams'] = array_slice($p['exams'], -self::MAX_EXAMS);
             return $p;
@@ -157,7 +170,8 @@ final class Progress
         return $this->dir . '/' . StudentAccounts::number($student) . '.json';
     }
 
-    private function transaction(string $student, callable $change, ?\DateTimeImmutable $now): array
+    /** $change renvoie null : rien à écrire (null renvoyé). */
+    private function transaction(string $student, callable $change, ?\DateTimeImmutable $now): ?array
     {
         $file = $this->file($student);
         if (!is_dir($this->dir) && !@mkdir($this->dir, 0700, true) && !is_dir($this->dir)) {
@@ -167,6 +181,7 @@ final class Progress
         if ($lock === false || !flock($lock, LOCK_EX)) throw new \RuntimeException('Cannot lock the progress file');
         try {
             $p = $change($this->get($student));
+            if ($p === null) return null;
             $p['updated'] = StudentAccounts::iso($now);
             $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
             $json = json_encode(['read' => (object)$p['read'], 'q' => (object)$p['q'], 'exams' => $p['exams'], 'updated' => $p['updated']],

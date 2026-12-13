@@ -3,16 +3,16 @@ id: fleet
 summary: Speeds, fuel, masses, limits and engine checks of the three school aircraft.
 
 ## Key facts {#fleet-facts}
-src: P2008 SOP p.8, p.30, p.32, p.39, p.46 · PS28/P2002 SOP p.7, p.32, p.34, p.41, p.48 · Phase 1 TM p.24, p.31 · Phase 2 TM p.38 · SoP2026 (usable fuel, PS28 Va)
+src: P2008 SOP p.8, p.30, p.32, p.39, p.46 · PS28/P2002 SOP p.7, p.32, p.34, p.41, p.48 · Phase 1 TM p.24, p.31 · Phase 2 TM p.38 · SoP2026 (fuel tanks, PS28 Va)
 key: Take-off, all three types | Vr **55** · Vx **60** · Vy **65** kt
 key: Approach, all three types | flaps 0° **70** · flaps T/O **65** · flaps full **60** kt
 key: Va (manoeuvring) | PS28 **88** · P2008 **98** · P2002 **96** kt
 key: Best glide | PS28 **60** · P2008 **71** · P2002 **69** kt
 key: Taxi | **20** kt GS
-key: Usable fuel | PS28 **114 L** · P2008 **124 L** · P2002 **100 L**
+key: Fuel tank (SOP summary) | PS28 **114 L** · P2008 **124 L** · P2002 **100 L**
 key: Nav log fuel flows | cruise **18** · climb **23** · descent **12** L/h
 key: Solo crosswind | PS28 **10 kt** · P2008 **10 kt** · P2002 **10 kt, gusts 15 kt**
-key: Solo minima | visibility **7000 m**, ceiling **2500 ft**; no flight at 35 °C or more
+key: Solo minima | visibility **7000 m**, ceiling **2500 ft**, maximum **35 °C**
 key: Minimum oil temperature | PS28 **80 °C** · P2008 and P2002 **75 °C**
 
 ## The three aircraft
@@ -45,7 +45,7 @@ check: fleet-vr, fleet-va-p2008, fleet-glide-p2002
 src: SoP2026 B4–C7, H320–I323, I226–J229 · Phase 2 TM p.38
 | | PS28 | P2008 | P2002 |
 | Fuel flow (SOP) | 19 L/h | 19 L/h | 18 L/h |
-| Usable fuel tanks | 114 L | 124 L | 100 L |
+| Fuel tank (SOP summary) | 114 L | 124 L | 100 L |
 | Fuel endurance | 5 h 30 | 5 h | 5 h |
 | MTOW | 600 kg | 650 kg | 620 kg |
 For the navigation log, the general planning figures are:
@@ -70,13 +70,13 @@ For phase 1 operations with the P2008, a maximum headwind component of **30 kt**
 | Minima | FI (dual) | Solo |
 | Visibility | 5000 m | 7000 m |
 | Ceiling (BKN/OVC) | 1500 ft* | 2500 ft |
-| Temperature | ≥ 35 °C at FI discretion | no flight at 35 °C or more |
+| Temperature | above 35 °C at FI discretion | maximum 35 °C |
 > *Dual: take-offs and landings are permitted with a 1000 ft ceiling (BKN/OVC) and a favourable TAF (improving trend: higher ceiling, no precipitation, better visibility).
 check: fleet-xw-solo-p2002, fleet-headwind, fleet-min-ceil
 
 ## Before flight: walk-around and engine {#fleet-engine-and-walk-around-checks}
 src: P2008 SOP p.18, p.21, p.26–27, p.32 · PS28/P2002 SOP p.19, p.21, p.28, p.34 · SoP2026 A229, D231–F234 (stain, brakes)
-- **Oil level:** with the ignition and battery master OFF, turn the propeller by hand in the direction of engine rotation until air returns to the oil tank (a **murmur**), continue a second time, then check the dipstick. On the P2002 you can instead let the engine idle for 1 minute.
+- **Oil level:** with the ignition and battery master OFF, turn the propeller by hand in the direction of engine rotation until air returns to the oil tank (you hear a **murmur**). Then do it once more, and check the dipstick. On the P2002 you can instead let the engine idle for 1 minute.
 - A stain on the floor under the engine is **oil**: fuel evaporates.
 - **Drain the fuel tanks and fuel selector:** the first step of the safety cockpit. Move the aircraft as little as possible, as water stays at the lowest point of the tank.
 - **Minimum oil temperature before take-off:** PS28 **80 °C**, P2008 and P2002 **75 °C**.
@@ -96,7 +96,10 @@ src: P2008 SOP p.41–42 · PS28/P2002 SOP p.43–44 · Phase 1 TM p.58–59
 Carburettor heat **must be used** in cruise and in a prolonged descent whenever carburettor icing can be expected:
 - OAT **below +15 °C** with **visible moisture**, and
 - **below 3000 ft density altitude:** only with RPM **below 2000** (Tecnam fleet) / **below 4500** (Cruiser fleet);
-- **above 3000 ft density altitude:** at **any RPM**. The SOPs list LEBG in this group.
+- **above 3000 ft density altitude:** at **any RPM**.
+
+The SOPs list LEBG (elevation 2962 ft) among the airfields that may be above 3000 ft density altitude, for guidance. So at LEBG, with OAT below +15 °C and visible moisture, carburettor heat may be needed at any RPM.
+
 In the circuit it is set **as required** abeam the threshold and must be turned **OFF on short final**.
 check: fleet-carb, fleet-carb-high, fleet-carb-final
 
@@ -328,7 +331,7 @@ What is your maximum crosswind solo in the P2002?
 - 18 kt, gusts 20 kt
 = Solo 10 kt, gusting 15 kt in the P2002 (18 kt, gusting 20 kt, dual).
 
-? fleet-xw-dual-p2002 | choice | Phase 1 TM p.24 · SoP2026 J7
+? fleet-xw-dual-p2002 | choice | PS28/P2002 SOP p.7 · Phase 1 TM p.24
 What is the maximum crosswind with an instructor in the P2002?
 - 12 kt
 - 15 kt
@@ -392,13 +395,13 @@ With an instructor, when can you take off and land with a 1000 ft ceiling (BKN/O
 - Only on RWY 22
 = Dual: permitted with a 1000 ft ceiling and a favourable TAF (improving: higher ceiling, no precipitation, better visibility).
 
-? fleet-temp | choice | Phase 1 TM p.24 · SoP2026 K23–M23
-What is the temperature limit?
-- Solo flights need 30 °C or less
-+ At 35 °C or more: dual at FI discretion, no solo
-- 40 °C for all flights
-- No temperature limit
-= At 35 °C or more, dual flights are at the FI's discretion and solos do not fly.
+? fleet-temp | choice | P2008 SOP p.8 · PS28/P2002 SOP p.7 · Phase 1 TM p.24
+What is the maximum temperature for a solo flight?
+- 30 °C
++ 35 °C
+- 40 °C
+- No limit for solo, only for dual
+= Solo: maximum 35 °C. With an instructor, above 35 °C the flight is at the FI's discretion.
 
 ? fleet-oil-ps28 | choice | SoP2026 A225–B228
 What minimum oil temperature does the SOP give for the PS28 Cruiser?
@@ -434,11 +437,11 @@ How do you warm up the PS28 engine?
 
 ? fleet-oil-check | choice | P2008 SOP p.21 · PS28/P2002 SOP p.21
 How do you check the oil level?
-+ Open the engine cowling and check with the dipstick
-- Read the oil quantity gauge in the cockpit
-- Look through the inspection window of the tank
-- Ask maintenance, it is not part of the walk-around
-= Ignition and battery master OFF, turn the propeller by hand until you hear a murmur from the oil tank, continue a second time, then read the dipstick.
++ Turn the propeller until the oil tank murmurs, then read the dipstick
+- Pull the dipstick at once, without turning the propeller first
+- Read the oil quantity gauge in the cockpit, with the battery master ON
+- Ask maintenance: the oil is not part of the walk-around
+= Ignition and battery master OFF, open the oil tank and turn the propeller by hand until you hear a murmur from the tank. Then do it once more and read the dipstick. Turning the propeller pumps the oil back into the tank, so the level is correct. On the P2002 you may instead let the engine idle for 1 minute.
 
 ? fleet-stain | choice | SoP2026 A229
 During the walk-around you find a stain on the floor under the engine. What is it most likely?
@@ -452,7 +455,7 @@ During the walk-around you find a stain on the floor under the engine. What is i
 What is the first step of the safety cockpit?
 + Draining the fuel tanks and fuel selector
 - Checking the lights
-- Starting the engine
+- Checking the aircraft documents
 - Reading the METAR
 = Draining comes first. Move the aircraft as little as possible, as water stays at the lowest point of the tank.
 
@@ -481,15 +484,15 @@ How do you steer the P2002 on the ground?
 = The P2002 steers mainly with the rudder pedals; the P2008 and the Cruiser with differential braking.
 
 ? fleet-taxi-ps28 | choice | PS28/P2002 SOP p.32
-What engine RPM should you not exceed when taxiing the PS28?
+What taxi power does the SOP give for the PS28?
 - 1000 RPM
-- 1500 RPM
+- 1000–1200 RPM
 + 2000–2500 RPM
 - 4000 RPM
-= PS28 2000–2500 RPM. The P2008 and P2002 use 1000 RPM.
+= PS28: taxi with no more than 2000–2500 RPM. Avoid high power and the brakes at the same time; idle helps the aircraft turn.
 
 ? fleet-carb | choice | P2008 SOP p.41 · PS28/P2002 SOP p.43
-In cruise, in which conditions can carburettor icing be expected?
+When does the SOP require carburettor heat in cruise?
 - Only when the RPM drops
 + OAT below +15 °C with visible moisture
 - Only below 0 °C
@@ -510,7 +513,7 @@ Above 3000 ft density altitude, with OAT below +15 °C and visible moisture, whe
 - Only below 2000 RPM on the Tecnams
 - Only below 4500 RPM on the Cruiser
 - Never
-= Above 3000 ft density altitude: within all the RPM range. The SOPs list LEBG in this group.
+= Above 3000 ft density altitude: within all the RPM range. The SOPs list LEBG among the airfields that may be in this group, for guidance.
 
 ? fleet-carb-final | choice | Phase 1 TM p.59
 If carburettor heat was ON in the circuit, when do you turn it OFF?

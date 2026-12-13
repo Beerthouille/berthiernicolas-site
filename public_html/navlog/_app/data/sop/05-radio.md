@@ -25,7 +25,7 @@ src: Phase 1 TM p.38, p.41, p.63, p.93
 check: radio-first-contact, radio-downwind, radio-130
 
 ## Departing with AFIS (Burgos Information)
-src: SoP2026 comms screenshots (AFIS operation)
+src: LEBG Airport Briefing p.19 (AFIS operation)
 P: Burgos Information, FBY33A, good morning.
 A: FBY33A, Burgos Information, good morning.
 P: FBY33A at the hangars, after departure N point, intentions taxi to holding point C.
@@ -46,13 +46,13 @@ P: Contacting Vitoria 118.450, FBY33A.
 check: radio-w-first, radio-w-readback
 
 ## Departing without AFIS (Burgos Traffic)
-src: SoP2026 comms screenshots (non-AFIS operation)
+src: LEBG Airport Briefing p.21 (non-AFIS operation)
 P: Burgos Traffic, FBY33A, good morning, at the hangars, preferent RWY 04, QNH 1020, intentions taxi to holding point C, any traffic on C please report.
 P: No traffic reported, taxiing to holding point C, FBY33A.
 P: FBY33A on holding point C, ready for departure, any traffic on base or final please report.
 A: FBY52D turning left base RWY 04.
 P: Roger, holding on C, FBY33A.
-P: With traffic upwind in sight, backtracking RWY for immediate departure, will exit via N.
+P: With traffic upwind in sight, backtracking RWY for immediate departure, will exit via N, FBY33A.
 ~ Approaching the point: coordinate on 130.705
 P: For traffic information, FBY33A approaching N, any traffic in the area?
 ~ Burgos Traffic 125.430
@@ -61,7 +61,7 @@ Without AFIS nobody answers for the aerodrome: you announce your position and in
 check: radio-noafis-ask, radio-w-ready-noafis
 
 ## Entering the Vitoria CTA
-src: SoP2026 comms screenshots · Phase 2 TM p.60
+src: LEBG Airport Briefing p.19, p.21 · Phase 2 TM p.60
 ~ Vitoria 118.450
 P: Vitoria Tower, FBY33A, good morning.
 A: FBY33A, Vitoria Tower, good morning.
@@ -75,7 +75,7 @@ P: Squawk 7232, climbing to 6500 ft, QNH 1020, will report leaving the CTA, FBY3
 check: radio-130-link, radio-leave-cta, radio-enter-cta
 
 ## Arriving with AFIS
-src: SoP2026 comms screenshots (AFIS operation)
+src: LEBG Airport Briefing p.20 (AFIS operation)
 ~ Approaching the point: coordinate on 130.705
 P: For traffic information, FBY33A approaching N, any traffic in the area?
 ~ Vitoria 118.450
@@ -102,10 +102,12 @@ At the Tunnels, coordinate with the traffic in the pattern and establish an orde
 check: radio-w-position, radio-w-join
 
 ## Arriving without AFIS
-src: SoP2026 comms screenshots (non-AFIS operation)
+src: LEBG Airport Briefing p.22 (non-AFIS operation)
 ~ Burgos Traffic 125.430
 P: Burgos Traffic, FBY33A, preferent RWY 04, QNH 1020, over N point coming back to the field.
+~ Approaching the Tunnels: coordinate on 130.705
 P: For traffic information, FBY33A approaching the Tunnels, traffic in the pattern report position.
+~ Burgos Traffic 125.430
 P: FBY33A about to join the pattern as number 2, for full stop / touch-and-goes.
 P: FBY33A turning left base RWY 04.
 P: FBY33A RWY 04 final, vacating via B.
@@ -147,7 +149,7 @@ check: radio-uncontrolled, radio-madrid, radio-lerj-hours
 
 ? radio-first-contact | choice | Phase 1 TM p.41
 What is the order of a first call to an AFIS or ATC unit?
-+ Their callsign, your callsign, greeting, then wait for their answer
++ Their callsign, your callsign, greeting, then wait
 - Your callsign, their callsign, position, intentions
 - Their callsign, your callsign, position and intentions in one call
 - Greeting, your callsign, their callsign
@@ -156,9 +158,9 @@ What is the order of a first call to an AFIS or ATC unit?
 ? radio-listen | choice | Phase 1 TM p.41
 What should you do before transmitting?
 + Listen to the frequency and wait a few seconds
-- Press the transmit button twice
-- Ask "radio check"
-- Nothing, transmit immediately
+- Press the transmit button twice to test it
+- Ask for a "radio check" before every call
+- Nothing: transmit as soon as you are ready
 = Listen and wait a few seconds so you don't block another transmission.
 
 ? radio-130 | choice | Phase 1 TM p.93 · Phase 2 TM p.60
@@ -167,7 +169,8 @@ What is 130.705 used for at LEBG? (select all that apply)
 + Requesting a refuel
 + Coordinating with other company traffic in flight
 - Calling Burgos Information
-= 130.705 is FlyBy Operations LEBG: FI SUP, refuel, and coordination between company traffic.
+- Requesting entry into the Vitoria CTA
+= 130.705 is FlyBy Operations LEBG: FI SUP, refuel, and coordination between company traffic. Burgos Information is on 125.430 and Vitoria Tower on 118.450.
 
 ? radio-130-link | choice | Phase 2 TM p.60
 One aircraft departs Burgos towards N on 125.430, another proceeds to N inside the Vitoria CTA on 118.450. How do they coordinate?
@@ -182,7 +185,7 @@ You stay below the vertical limits of the Vitoria CTA. Do you need to contact 11
 - Yes, always
 + No, but monitoring it is good practice
 - Only when crossing a reporting point
-- Only in the afternoon
+- Yes, report your position and altitude to them
 = No need to contact 118.450 below the CTA; monitoring it is good practice.
 
 ? radio-leave-cta | choice | Phase 2 TM p.60
@@ -191,7 +194,7 @@ What must you always do on 118.450?
 - Report every waypoint
 - Request a squawk before entering the FIZ
 - Read back the wind
-= Report always when leaving the CTA.
+= Always report leaving the CTA on 118.450.
 
 ? radio-enter-cta | choice | Phase 2 TM p.60
 Returning from outside, when do you call Vitoria to request entry into the CTA?
@@ -202,12 +205,12 @@ Returning from outside, when do you call Vitoria to request entry into the CTA?
 = Calling around 2 NM before entering is recommended.
 
 ? radio-uncontrolled | choice | Phase 2 TM p.61–62 · school practice
-In uncontrolled airspace, which frequency do you use for air-to-air coordination with other FlyBy traffic?
-+ 130.705
-- 123.450
-- 125.430
-- 121.500
-= 130.705, the FlyBy Ops air-to-air frequency, starting with "For traffic coordination". The generic 123.450 is not used.
+In uncontrolled airspace you call on 130.705, starting with "For traffic coordination" and your callsign. What do you give next?
++ Present position and level, then next position and level
+- Your squawk, the QNH and your requested altitude
+- Your destination aerodrome and your estimated time of arrival
+- Your fuel endurance and persons on board
+= Give where you are and at what level, then where you go next and at what level, and ask any traffic to report. The generic 123.450 is not used.
 
 ? radio-madrid | choice | Phase 2 TM p.62
 Vitoria gives you a Madrid Control frequency to monitor as you leave the CTA. You fly below FL090. What do you do?
@@ -237,8 +240,8 @@ At LEBG, do you need to report downwind?
 When do you call "Going around"?
 - Before applying power
 + Whenever possible, once climbing
-- Only if AFIS asks
-- After landing
+- Only if AFIS asks you to report it
+- Only once back on downwind
 = "Going around" must be communicated whenever possible once climbing (aviate first).
 
 ? radio-who-formation | choice | SoP2026 H59, H69
@@ -257,10 +260,10 @@ Three aircraft taxi together from the hangars to the apron. Which callsign do th
 - "Burgos Formation"
 = They use "Flyby Formation"; the first aircraft talks for the group.
 
-? radio-noafis-ask | choice | SoP2026 non-AFIS scripts
+? radio-noafis-ask | choice | LEBG Airport Briefing p.21
 Outside AFIS hours, ready at holding point C, what do you add to your call?
 + "Any traffic on base or final please report"
-- "Request take-off clearance"
+- "Request take-off clearance from Burgos Traffic"
 - "Request wind check"
 - Nothing, you just line up
 = Without AFIS you announce your intentions and ask the traffic on base or final to report.
@@ -274,12 +277,12 @@ What are the Logroño (LERJ) ATS hours from Monday to Friday?
 = Mon–Fri 08:00–14:30 LT; Saturday 08:30–21:30; Sunday 10:30–20:30.
 
 ? radio-lerj-ops | choice | Phase 1 TM p.94
-What is the FlyBy Operations frequency at LERJ?
+You are flying at Logroño (LERJ) and want to talk to the FlyBy FI SUP or coordinate with company traffic. Which frequency do you use?
 - 130.705
 + 122.705
 - 118.580
-- 123.450
-= FlyBy Ops LERJ 122.705 (LERJ Tower 118.580).
+- 125.430
+= At LERJ, FlyBy Operations is 122.705. 130.705 is FlyBy Ops at LEBG, 118.580 is LERJ Tower and 125.430 is Burgos.
 
 ? radio-emergency-130 | choice | Solo FM p.36
 During an emergency at LEBG, how should you use 130.705?
@@ -293,129 +296,129 @@ During an emergency at LEBG, how should you use 130.705?
 You are FBY33A, on the apron, during AFIS hours. Write your first call to the AFIS.
 model: Burgos Information, FBY33A, good morning.
 check: Station = burgos information | burgos info
-check: Your callsign = fby33a
-check: Greeting = good morning | good afternoon | good evening | hello
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
+check: Greeting = good morning | good afternoon | good evening | good day | hello
 = Their callsign first, then yours, then the greeting. Then wait for their answer.
 
-? radio-w-taxi-afis | written | SoP2026 comms screenshots (AFIS)
+? radio-w-taxi-afis | written | LEBG Airport Briefing p.19
 AFIS answered your first call. You are FBY33A at the hangars, you will depart via N and want to taxi to holding point C. Write your call.
 model: FBY33A at the hangars, after departure N point, intentions taxi to holding point C.
-check: Your callsign = fby33a
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
 check: Position = hangars | hangar
-check: Exit point N = n point | point n | via n | exit n | to n | november
-check: Holding point C = holding point c | holding c | hp c | holding point charlie
+check: Exit point N = n point | point n | reporting point n | departure n | departing n | via n | exit n | to n | november
+check: Holding point C = holding point c | holding point charlie | holding position c | holding on c | holding at c | hp c | hpc | taxiing to c | taxi to c
 = Callsign, position, departure point, intention: "FBY33A at the hangars, after departure N point, intentions taxi to holding point C."
 
-? radio-w-readback | written | SoP2026 comms screenshots (AFIS)
+? radio-w-readback | written | LEBG Airport Briefing p.19
 AFIS: "FBY33A roger, N point, preferent RWY 04, QNH 1020, C available, taxi at your discretion." Write your readback.
 model: Preferent RWY 04, QNH 1020, taxiing to holding point C, FBY33A.
-check: Runway 04 = rwy 04 | runway 04 | runway zero four | rwy zero four | 04
-check: QNH 1020 = 1020 | one zero two zero
-check: Holding point C = holding point c | holding c | hp c | holding point charlie
-check: Your callsign = fby33a
+check: Runway 04 = rwy 04 | runway 04 | rwy zero four | runway zero four | rwy 4 | runway 4 | preferent 04 | preferred 04 | preferent zero four | preferred zero four | 04 preferent | zero four preferent
+check: QNH 1020 = qnh 1020 | qnh one zero two zero | 1020 hpa | 1020 hectopascals
+check: Holding point C = holding point c | holding point charlie | holding position c | holding on c | holding at c | hp c | hpc | taxiing to c | taxi to c
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
 = Read back the runway, the QNH and your intention, then your callsign.
 
-? radio-w-ready-afis | written | SoP2026 comms screenshots (AFIS)
+? radio-w-ready-afis | written | LEBG Airport Briefing p.19
 You are FBY33A on holding point C during AFIS hours, ground check done. Write your call.
 model: FBY33A on holding point C, ready for departure.
-check: Your callsign = fby33a
-check: Position = holding point c | holding c | hp c | holding point charlie
-check: Ready = ready for departure | ready
-= "FBY33A on holding point C, ready for departure."
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
+check: Position = holding point c | holding point charlie | holding position c | holding on c | holding at c | hp c | hpc | on c
+check: Ready = ready for departure | ready for take off | ready for takeoff | ready to depart | ready
+= "FBY33A on holding point C, ready for departure." AFIS then tells you the runway is free; it gives no take-off clearance.
 
-? radio-w-taxi-noafis | written | SoP2026 comms screenshots (non-AFIS)
+? radio-w-taxi-noafis | written | LEBG Airport Briefing p.21
 Saturday (no AFIS). You are FBY33A at the hangars, preferred runway 04, QNH 1020, and you want to taxi to holding point C. Write your call.
 model: Burgos Traffic, FBY33A, good morning, at the hangars, preferent RWY 04, QNH 1020, intentions taxi to holding point C, any traffic on C please report.
 check: Station = burgos traffic
-check: Your callsign = fby33a
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
 check: Position = hangars | hangar
-check: Runway 04 = rwy 04 | runway 04 | runway zero four | 04
-check: QNH 1020 = 1020 | one zero two zero
-check: Holding point C = holding point c | holding c | hp c | holding point charlie
+check: Runway 04 = rwy 04 | runway 04 | rwy zero four | runway zero four | rwy 4 | runway 4 | preferent 04 | preferred 04 | preferent zero four | preferred zero four | 04 preferent | zero four preferent
+check: QNH 1020 = qnh 1020 | qnh one zero two zero | 1020 hpa | 1020 hectopascals
+check: Holding point C = holding point c | holding point charlie | holding position c | holding on c | holding at c | hp c | hpc | taxiing to c | taxi to c
 check: Ask the traffic = any traffic | traffic please report | please report
 = Without AFIS, give everything in one call (position, runway, QNH, intention) and ask any traffic on C to report.
 
-? radio-w-ready-noafis | written | SoP2026 comms screenshots (non-AFIS)
+? radio-w-ready-noafis | written | LEBG Airport Briefing p.21
 No AFIS. You are FBY33A on holding point C, ready for departure. Write your call.
 model: FBY33A on holding point C, ready for departure, any traffic on base or final please report.
-check: Your callsign = fby33a
-check: Position = holding point c | holding c | hp c | holding point charlie
-check: Ready = ready for departure | ready
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
+check: Position = holding point c | holding point charlie | holding position c | holding on c | holding at c | hp c | hpc | on c
+check: Ready = ready for departure | ready for take off | ready for takeoff | ready to depart | ready
 check: Ask base and final = base or final | on final | on base | base and final
 = Ask the traffic on base or final to report before entering the runway.
 
-? radio-w-coord | written | SoP2026 comms screenshots
+? radio-w-coord | written | LEBG Airport Briefing p.19, p.21
 You are FBY33A, approaching reporting point N. Write your coordination call on 130.705.
 model: For traffic information, FBY33A approaching N, any traffic in the area?
-check: Opening = for traffic information | traffic information | for traffic coordination
-check: Your callsign = fby33a
-check: Approaching N = approaching n | approaching point n | approaching november | approaching the n
+check: Opening = for traffic information | traffic information | for traffic coordination | traffic coordination
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
+check: Approaching N = approaching n | approaching point n | approaching reporting point n | approaching the n | approaching november
 check: Ask the traffic = any traffic
 = "For traffic information, FBY33A approaching N, any traffic in the area?"
 
-? radio-w-vitoria | written | SoP2026 comms screenshots
+? radio-w-vitoria | written | LEBG Airport Briefing p.19
 You are FBY33A over N of Burgos at 5000 ft. Vitoria Tower has answered your first call. You want to climb to 6500 ft for a local navigation to the north. Write your request.
 model: FBY33A over N of Burgos at 5000 ft, request to enter your CTA, climbing to 6500 ft for a local navigation to the north.
-check: Your callsign = fby33a
-check: Position = over n | over point n | over november
-check: Present altitude = 5000
-check: Request = enter your cta | enter the cta | enter cta
-check: Requested altitude = 6500
-= Callsign, position and altitude, request, and the altitude you want.
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
+check: Position = over n | over point n | over reporting point n | over the n | over november | overhead n | overhead point n | overhead november | at n | at point n | n point
+check: Present altitude = at 5000 | passing 5000 | level 5000 | maintaining 5000 | n 5000 | 5000 ft request | 5000 feet request | at five thousand feet | at five thousand ft | n five thousand | five thousand feet request | five thousand ft request
+check: Request = enter your cta | enter the cta | enter cta | request entry | entry into | cta entry | enter controlled airspace | enter your airspace
+check: Requested altitude = climbing 6500 | climbing to 6500 | climb to 6500 | climb 6500 | to 6500 | request 6500 | to six thousand five hundred | climbing six thousand five hundred | climb six thousand five hundred | request six thousand five hundred
+= Callsign, position and present altitude, the request, then the altitude you want.
 
-? radio-w-squawk | written | SoP2026 comms screenshots
+? radio-w-squawk | written | LEBG Airport Briefing p.19
 Vitoria: "FBY33A roger, squawk 7232, no traffic reported, climb at your discretion, QNH 1020, report leaving the CTA." Write your readback (you climb to 6500 ft).
 model: Squawk 7232, climbing to 6500 ft, QNH 1020, will report leaving the CTA, FBY33A.
-check: Squawk = 7232
-check: Altitude = 6500
-check: QNH = 1020
-check: Report leaving = report leaving | leaving the cta | leaving cta
-check: Your callsign = fby33a
+check: Squawk = squawk 7232 | squawk seven two three two | squawking 7232 | squawking seven two three two | code 7232 | code seven two three two | transponder 7232
+check: Altitude = climbing 6500 | climbing to 6500 | climb to 6500 | altitude 6500 | 6500 ft | 6500 feet | six thousand five hundred
+check: QNH = qnh 1020 | qnh one zero two zero | 1020 hpa | 1020 hectopascals
+check: Report leaving = report leaving | leaving the cta | leaving cta | report when leaving | wilco
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
 = Read back the squawk, the level, the QNH and the instruction to report, then your callsign.
 
-? radio-w-back-vitoria | written | SoP2026 comms screenshots (arrival)
+? radio-w-back-vitoria | written | LEBG Airport Briefing p.20
 You are FBY33A on 118.450, approaching N of Burgos on your way back to the field. Write your call to Vitoria.
 model: Vitoria, FBY33A, approaching N of Burgos, proceeding to the field.
 check: Station = vitoria
-check: Your callsign = fby33a
-check: Approaching N = approaching n | approaching point n | approaching november
-check: Intention = to the field | proceeding to the field | back to the field | to burgos | landing
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
+check: Approaching N = approaching n | approaching point n | approaching reporting point n | approaching the n | approaching november
+check: Intention = to the field | back to the field | to the airfield | to the aerodrome | to burgos | to villafria | to lebg | inbound | returning | landing | full stop
 = "Vitoria, FBY33A, approaching N of Burgos, proceeding to the field."
 
-? radio-w-position | written | SoP2026 comms screenshots (arrival, AFIS)
+? radio-w-position | written | LEBG Airport Briefing p.20
 AFIS: "FBY33A, Burgos Information, hello again, preferent RWY 04, QNH 1020, report position." You are over N coming back to the field. Write your answer.
 model: Preferent RWY 04, QNH 1020, over N point coming back to the field, FBY33A.
-check: Runway 04 = rwy 04 | runway 04 | runway zero four | 04
-check: QNH 1020 = 1020 | one zero two zero
-check: Position = over n | over point n | over november
-check: Intention = to the field | back to the field | coming back | landing
-check: Your callsign = fby33a
+check: Runway 04 = rwy 04 | runway 04 | rwy zero four | runway zero four | rwy 4 | runway 4 | preferent 04 | preferred 04 | preferent zero four | preferred zero four | 04 preferent | zero four preferent
+check: QNH 1020 = qnh 1020 | qnh one zero two zero | 1020 hpa | 1020 hectopascals
+check: Position = over n | over point n | over reporting point n | over the n | over november | overhead n | overhead point n | overhead november | at n | at point n | n point
+check: Intention = to the field | back to the field | coming back | to the airfield | to the aerodrome | inbound | returning | landing | full stop
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
 = Read back runway and QNH, then your position and intention.
 
-? radio-w-join | written | SoP2026 comms screenshots (arrival)
+? radio-w-join | written | LEBG Airport Briefing p.20
 You are FBY33A at the Tunnels, number 2 behind a company aircraft, for a full stop. Write your call on 125.430.
 model: FBY33A about to join the pattern as number 2, for full stop.
-check: Your callsign = fby33a
-check: Joining = join the pattern | joining the pattern | join the circuit | joining the circuit | join downwind | joining downwind
-check: Number 2 = number 2 | number two | no 2 | n 2
-check: Full stop = full stop | landing
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
+check: Joining = join the pattern | joining the pattern | join the circuit | joining the circuit | join downwind | joining downwind | left downwind | right downwind | traffic pattern | traffic circuit | joining as number
+check: Number 2 = number 2 | number two | no 2 | nr 2
+check: Full stop = full stop | landing | to land
 = "FBY33A about to join the pattern as number 2, for full stop."
 
 ? radio-w-base | written | Phase 1 TM p.63
 You are FBY33A turning base for RWY 04 (left-hand circuit). Write your call.
 model: FBY33A turning left base RWY 04.
-check: Your callsign = fby33a
-check: Turning left base = turning left base | left base
-check: Runway 04 = rwy 04 | runway 04 | runway zero four | 04
+check: Your callsign = fby33a | flyby 33a | fby 33 alpha | flyby 33 alpha | fby three three alpha | flyby three three alpha
+check: Turning left base = turning left base | left base | turning base
+check: Runway 04 = rwy 04 | runway 04 | rwy zero four | runway zero four | rwy 4 | runway 4 | base 04 | base zero four
 = "FBY33A turning left base RWY 04."
 
 ? radio-w-formation | written | SoP2026 H58–H61
 You lead three aircraft at the hangars and want to taxi to the apron. AFIS is open and has answered "Flyby Formation, Burgos Information, good morning, go ahead". You are on D. Write your call.
 model: Flyby Formation on D, intention to taxi to the apron via C and B.
 check: Callsign = flyby formation | fby formation
-check: Position D = on d | at d | on delta | taxiway d | on taxiway d
+check: Position D = on d | at d | on delta | taxiway d | taxiway delta | twy d | holding on d
 check: Destination = apron | appron | parking
-check: Route = via c and b | c and b | via charlie and bravo | charlie and bravo
+check: Route = via c and b | c and b | c then b | via c b | via charlie and bravo | charlie and bravo | charlie then bravo | via charlie bravo | c and then b | charlie and then bravo
 = The first aircraft calls for the group: "Flyby Formation on D, intention to taxi to the apron via C and B."
 
 ? radio-w-formation-noafis | written | SoP2026 H72–H74
@@ -423,19 +426,19 @@ Same situation without AFIS: you lead three aircraft on D and want to taxi to ho
 model: Burgos Traffic, FBY Formation on D, intentions taxi to holding point C, any traffic on C please report.
 check: Station = burgos traffic
 check: Callsign = flyby formation | fby formation
-check: Position D = on d | at d | on delta | taxiway d
-check: Holding point C = holding point c | holding c | hp c | holding point charlie
+check: Position D = on d | at d | on delta | taxiway d | taxiway delta | twy d | holding on d
+check: Holding point C = holding point c | holding point charlie | holding position c | holding on c | holding at c | hp c | hpc | taxiing to c | taxi to c
 check: Ask the traffic = any traffic | please report
 = Without AFIS, announce position and intention and ask any traffic on C to report.
 
-? radio-w-uncontrolled | written | Phase 2 TM p.61
+? radio-w-uncontrolled | written | Phase 2 TM p.61–62
 You are FBY33Z in uncontrolled airspace, over Aguilar de Campoo at 6500 ft, proceeding to Melgar at 6500 ft. Write your coordination call on 130.705.
 model: For traffic coordination, FBY33Z over Aguilar de Campoo at 6500 ft, proceeding to Melgar at 6500 ft, any traffic please report.
-check: Opening = for traffic coordination | traffic coordination
-check: Your callsign = fby33z
-check: Present position = aguilar
-check: Next position = melgar
-check: Level = 6500
+check: Opening = for traffic coordination | traffic coordination | for traffic information | traffic information
+check: Your callsign = fby33z | flyby 33z | fby 33 zulu | flyby 33 zulu | fby three three zulu | flyby three three zulu
+check: Present position = over aguilar | overhead aguilar | at aguilar | passing aguilar | z aguilar
+check: Next position = to melgar | towards melgar | proceeding melgar | direct melgar | next melgar | for melgar | routing melgar | then melgar
+check: Level = at 6500 | 6500 ft | 6500 feet | level 6500 | six thousand five hundred
 check: Ask the traffic = any traffic | please report
 = Current position and level, next position and level, and ask the traffic to report.
 
@@ -443,9 +446,9 @@ check: Ask the traffic = any traffic | please report
 You are FBY33Z coming back from the west at 6500 ft, about 2 NM from the Vitoria CTA, heading for point W of LEBG. Write your request to Vitoria Tower.
 model: Vitoria Tower, FBY33Z, approaching your CTA from the west, request to enter your CTA on course to W point of LEBG at 6500 ft.
 check: Station = vitoria
-check: Your callsign = fby33z
+check: Your callsign = fby33z | flyby 33z | fby 33 zulu | flyby 33 zulu | fby three three zulu | flyby three three zulu
 check: Position = from the west | west
-check: Request = enter your cta | enter the cta | enter cta
-check: Destination = w point | point w | whiskey | to w
-check: Altitude = 6500
+check: Request = enter your cta | enter the cta | enter cta | request entry | entry into | cta entry | enter controlled airspace | enter your airspace
+check: Destination = w point | point w | reporting point w | to w | direct w | for w | whisky | whiskey
+check: Altitude = at 6500 | 6500 ft | 6500 feet | maintaining 6500 | level 6500 | six thousand five hundred
 = "Vitoria Tower, FBY33Z, approaching your CTA from the west, request to enter your CTA on course to W point of LEBG at 6500 ft."

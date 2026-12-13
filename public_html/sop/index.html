@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <!-- Version du site (posée par tools/deploy.php, comparée à version.json au retour sur la page) -->
-  <meta name="app-version" content="1cf8aba6af47" />
+  <meta name="app-version" content="bbe8a83e1865" />
   <!-- Numéro de version affiché : à augmenter à chaque mise en ligne de /sop -->
-  <meta name="app-release" content="1.3.0" />
+  <meta name="app-release" content="1.4.0" />
   <title>SOP Trainer · Nicolas Berthier</title>
   <link rel="icon" href="img/mark.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="sop.css?v=284e0de3" />
+  <link rel="stylesheet" href="sop.css?v=17e7cded" />
 </head>
 <body class="booting">
   <div class="boot" aria-hidden="true"><span class="boot-ring"></span><span class="boot-name">SOP Trainer</span></div>
+  <!-- Lien d'évitement (clavier, lecteur d'écran) : géré dans sop.js, l'adresse # sert aux pages -->
+  <a class="skip" href="#home" id="skipLink">Skip to content</a>
   <header class="top">
     <div class="wrap">
       <!-- Marque de la famille Berthier Flight Digital (même dessin que img/mark.svg et que Navlog Maker) et nom du produit -->
@@ -32,7 +34,7 @@
       </nav>
       <div class="prefs">
         <button type="button" class="avatar" id="accountLink" aria-label="My account" title="My account" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
-        <button type="button" class="ghost small" id="logout" hidden>Lock</button>
+        <button type="button" class="ghost small" id="logout" title="Sign out on this device" hidden>Lock</button>
       </div>
     </div>
   </header>
@@ -133,8 +135,12 @@
 
   <main id="app" hidden>
     <div class="wrap">
-      <section id="view" aria-live="polite"></section>
+      <section id="view" tabindex="-1" aria-live="polite"></section>
     </div>
+    <!-- Réponses pas encore reçues par le serveur (hors ligne) : renvoyées toutes seules -->
+    <p class="pending" id="pending" role="status" hidden>Not saved yet, will retry</p>
+    <!-- Nouvelle version en ligne alors qu'un exercice est en cours : rechargement quand l'élève le décide -->
+    <p class="new-version" id="newVersion" role="status" hidden>New version available. <button type="button" class="primary small">Reload</button></p>
   </main>
 
   <footer class="site-foot">
@@ -143,7 +149,7 @@
       <span class="release"><a href="/" class="publisher">NB<span>.</span> Berthier Flight Digital</a> · <span id="release">SOP Trainer</span></span>
     </div>
   </footer>
-  <script src="glossary.js?v=0610256a"></script>
-  <script src="sop.js?v=1f98cfd0"></script>
+  <script src="glossary.js?v=b17983ad"></script>
+  <script src="sop.js?v=d76994ad"></script>
 </body>
 </html>

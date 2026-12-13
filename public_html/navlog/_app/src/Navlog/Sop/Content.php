@@ -16,6 +16,9 @@ final class Content
         'apron' => ['HPA', 'HPB', 'HPC', 'TWYD', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12', 'P13', 'HANGARS', 'FUEL'],
         'cta' => ['FIZ', 'N', 'NW', 'SW', 'S', 'SE']];
     public const GENERATORS = ['afis', 'ifr'];
+    // Élément de relecture « en-tête du chapitre » (# Titre + summary:) : « intro:<chapitre> ». Le « : » n'est
+    // jamais dans un identifiant de section ([a-z0-9-]) ni de question (ID) : pas de collision possible.
+    public const INTRO = 'intro:';
     private const ID = '/^[a-z0-9][a-z0-9-]{1,60}$/';
 
     /** @var list<array> */
@@ -57,12 +60,13 @@ final class Content
 
     /**
      * Contenu vu par les élèves : seulement les éléments approuvés ($ok(id, hash)) ;
-     * un chapitre sans rien d'approuvé disparaît.
+     * un chapitre dont l'en-tête (titre + résumé) n'est pas approuvé, ou sans rien d'approuvé, disparaît.
      */
     public function published(callable $ok): array
     {
         $out = [];
         foreach ($this->topics as $t) {
+            if (!$ok(self::INTRO . $t['id'], $t['hash'])) continue;
             $t['sections'] = array_values(array_filter($t['sections'], static fn($s) => $ok($s['id'], $s['hash'])));
             $t['questions'] = array_values(array_filter($t['questions'], static fn($q) => $ok($q['id'], $q['hash'])));
             if ($t['sections'] === [] && $t['questions'] === []) continue;
@@ -71,11 +75,12 @@ final class Content
         return $out;
     }
 
-    /** Tous les éléments (sections + questions) à relire : id => [hash, chapitre, genre, titre]. */
+    /** Tous les éléments (en-têtes de chapitre + sections + questions) à relire : id => [hash, chapitre, genre, titre]. */
     public function items(): array
     {
         $items = [];
         foreach ($this->topics as $t) {
+            $items[self::INTRO . $t['id']] = ['hash' => $t['hash'], 'topic' => $t['id'], 'kind' => 'intro', 'title' => $t['title']];
             foreach ($t['sections'] as $s) $items[$s['id']] = ['hash' => $s['hash'], 'topic' => $t['id'], 'kind' => 'section', 'title' => $s['title']];
             foreach ($t['questions'] as $q) $items[$q['id']] = ['hash' => $q['hash'], 'topic' => $t['id'], 'kind' => 'question', 'title' => $q['prompt']];
         }
@@ -92,9 +97,9 @@ final class Content
             $this->errors[] = "$name: missing '# Title'";
             return;
         }
-        $topic = ['id' => '', 'title' => trim($m[1]), 'summary' => '', 'file' => $name, 'sections' => [], 'questions' => []];
-        // En-tête du chapitre : lignes « clé: valeur » avant la première section
+        // En-tête du chapitre : lignes « clé: valeur » avant la première section ; son empreinte le fait relire s'il change
         $intro = preg_split('/^## /m', $head, 2)[0];
+        $topic = ['id' => '', 'title' => trim($m[1]), 'summary' => '', 'file' => $name, 'hash' => self::hash($intro), 'sections' => [], 'questions' => []];
         foreach (explode("\n", $intro) as $line) {
             if (preg_match('/^(id|summary):\s*(.+)$/', $line, $mm)) $topic[$mm[1]] = trim($mm[2]);
         }

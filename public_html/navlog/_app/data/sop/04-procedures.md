@@ -59,9 +59,9 @@ Traffic arriving from S and E crosses to the **north circuit**: the circuit is o
 check: proc-arr-n, proc-arr-e, proc-map-arr-e1
 
 ## Low clouds: special procedure
-src: SoP2026 A192–H217
+src: LEBG Airport Briefing p.15–17 · SoP2026 A192–H217
 When the **cloud base is below 5000 ft**, departures and arrivals are flown via **N, W and S only**, and **only on dual missions**.
-- **Departures** N, W, S: same as the standard departure, but **remain at 4500 ft until leaving the FIZ**.
+- **Departures** N, W, S: once at **4500 ft**, proceed **directly to the visual point** and **keep 4500 ft until leaving the FIZ**.
 - **Arrivals** N, W, S/E-1: same as the standard arrival, **entry point at 4000 ft**.
 - **E is not used**, neither to depart nor to arrive.
 ### Important considerations
@@ -86,7 +86,7 @@ check: proc-comfail-alt, proc-comfail-where, proc-comfail-cross
 ## Manoeuvre areas (phase 2 solo)
 src: Solo FM p.27–28
 Three areas are used for manoeuvres from LEBG:
-- **South-east of S** and **south-west of S**: reaching S, contact **Vitoria 118.450** and request to enter the CTA, remaining south-east (or south-west) of S, performing manoeuvres and climbing **6500 ft**.
+- **South-east of S** and **south-west of S** (S is in the south sector of the Vitoria CTA): reaching S, contact **Vitoria 118.450** and request to enter the CTA, remaining south-east (or south-west) of S, performing manoeuvres and climbing **6500 ft**.
 - **North-west of W**: reaching W, contact Vitoria 118.450 and request to enter the CTA, remaining north-west of W, climbing 6500 ft.
 !> Do not perform manoeuvres over the visual points. Pay attention to and coordinate with arriving and departing traffic.
 check: proc-area-alt, proc-area-points
@@ -191,10 +191,10 @@ Which pair of headings is correct? (RWY 04 north exits / RWY 22 south exits)
 
 ? proc-arr-n | choice | SoP2026 G171–G172
 Arriving via N, what is the route?
-+ N at 4500 ft, straight to the Tunnels descending 4000 ft, turn left to the field
-- N at 5000 ft, direct to the field descending 4000 ft
-- N at 4500 ft, to E-1, turn left to the field
-- N at 4000 ft, straight to the field, join right downwind
++ N at 4500 ft, to the Tunnels, then turn left to the field
+- N at 5000 ft, to the Tunnels, then turn left to the field
+- N at 4500 ft, to E-1, then turn left to the field
+- N at 4500 ft, direct to the field, then join right downwind
 = N at 4500 ft, to the Tunnels descending 4000 ft, then turn left to the field and join the circuit.
 
 ? proc-arr-w | choice | SoP2026 G174–G175
@@ -207,10 +207,10 @@ Arriving via W, after the Tunnels, which way do you turn to the field?
 
 ? proc-arr-s | choice | SoP2026 G177–G178
 Arriving via S, what is the route?
-- S direct to the field at 4000 ft
-+ S at 4500 ft, 055° to E-1 at 4500 ft, then turn left to the field descending 4000 ft
-- S at 5000 ft, 055° to the Tunnels
-- S at 4500 ft, 255° to E-1, turn right
+- S at 4000 ft, direct to the field, then cross the runway
++ S at 4500 ft, 055° to E-1, then turn left to the field
+- S at 5000 ft, 055° to the Tunnels, then turn left to the field
+- S at 4500 ft, 255° to E-1, then turn right to the field
 = S at 4500 ft, 055° to E-1 at 4500 ft, then left to the field descending 4000 ft.
 
 ? proc-arr-e | choice | SoP2026 G180–G181, F183
@@ -274,12 +274,12 @@ Arriving from S or E, tap the point you fly to before turning to the field.
 = Both S and E arrivals go to E-1 at 4500 ft.
 
 ? proc-arr-cross | choice | LEBG Airport Briefing p.11
-Arriving via E-1, what do you do to join the circuit?
-- Join a right-hand circuit south of the runway
-+ Call "about to cross the runway", cross it at 4000 ft and join the downwind of the north circuit
-- Overfly the runway at 5000 ft, then descend in the circuit
-- Hold at E-1 until the circuit is empty
-= From E-1 you fly to the field, call "about to cross the runway" then "crossing the runway", cross at 4000 ft and join the north downwind.
+Arriving via E-1, which two calls do you make on the way to the north circuit?
+- "Approaching the Tunnels", then "about to join the pattern"
++ "About to cross the runway", then "crossing the runway"
+- "Overhead E-1", then "joining right downwind south"
+- "Holding over the Highway", then "crossing the runway"
+= From E-1 you fly to the field and call "about to cross the runway" south of it, then "crossing the runway". "Approaching the Tunnels" and "about to join the pattern" are the calls from N and W. "Holding over the Highway" is only for when you must wait.
 
 ? proc-highway | choice | LEBG Airport Briefing p.11 · school practice
 Arriving from the south, you have to wait before crossing the runway. Where do you hold, and how do you call it?
@@ -305,13 +305,13 @@ With the low-cloud procedure, which point is not used?
 + E
 = N, W and S only. E is not used.
 
-? proc-low-dep | choice | SoP2026 B196–B198
+? proc-low-dep | choice | LEBG Airport Briefing p.15 · SoP2026 B196–B198
 Low-cloud departure via N: what changes from the standard departure?
-+ Remain at 4500 ft until leaving the FIZ
-- Remain at 3500 ft until leaving the FIZ
-- Climb to 5000 ft as usual
-- Depart via E instead
-= Same as the standard departure, but remain at 4500 ft until leaving the FIZ.
++ Once at 4500 ft, go direct to N and keep 4500 ft until leaving the FIZ
+- Once at 3500 ft, go direct to N and keep 3500 ft until leaving the FIZ
+- Nothing: follow the standard departure and reach N at 5000 ft
+- Depart via E instead of N, keeping 4500 ft
+= Once at 4500 ft, fly directly to the visual point and keep 4500 ft until you leave the FIZ, instead of climbing to 5000 ft.
 
 ? proc-low-arr | choice | SoP2026 B204–B206
 Low-cloud arrival: at what altitude do you cross the entry point?
@@ -346,11 +346,11 @@ Where must the low-cloud procedure be briefed?
 = It must be properly briefed in the departure and arrival briefings.
 
 ? proc-comfail | choice | LEBG Airport Briefing p.24 · Phase 1 TM p.78
-With a communications failure, how do you come back to LEBG?
-+ Enter via a reporting point, hold north or south of the runway without crossing it, and wait for the light signals
-- Overfly the runway at circuit altitude and land on the runway in use
-- Hold over the VOR at 5500 ft until the AFIS calls you
-- Land at the nearest aerodrome
+During AFIS hours, with a communications failure, how do you come back to LEBG?
++ Via a reporting point, hold on your side of the runway, follow the light signals
+- Overfly the runway at circuit altitude, then land on the runway in use
+- Hold over the VOR at 5500 ft until AFIS calls you on the radio
+- Via a reporting point, cross the runway to the north side, then join the circuit as usual
 = Enter the FIZ via N, W, S or E, hold north or south of the runway (on your side) without crossing it, and follow the light signals. The circuit is flown at 3500 ft AMSL.
 
 ? proc-comfail-alt | choice | LEBG Airport Briefing p.24 · SoP2026 A221
@@ -360,6 +360,14 @@ With a communications failure, at what altitude is the circuit flown?
 - 4000 ft AMSL
 - 5000 ft AMSL
 = 3500 ft AMSL, instead of the normal 4000 ft.
+
+? proc-comfail-height | choice | Phase 1 TM p.78 · LEBG Airport Briefing p.24
+According to the Phase 1 TM, at what height do you come back via the reporting points with a communications failure?
+- 2500 ft AGL maximum
++ 1000 ft AGL maximum
+- At least 2000 ft AGL, above the circuit
+- 5500 ft AMSL, the top of the FIZ
+= Via the reporting points at 1000 ft AGL maximum, then hold north or south of the runway without crossing it. The circuit is then flown at 3500 ft AMSL.
 
 ? proc-comfail-where | choice | LEBG Airport Briefing p.24 · Phase 1 TM p.78
 With a communications failure, where do you hold while waiting for the light signals?
@@ -372,33 +380,33 @@ With a communications failure, where do you hold while waiting for the light sig
 ? proc-comfail-noafis | choice | LEBG Airport Briefing p.24
 Communications failure outside AFIS hours: what replaces the light signals?
 - Nothing: you land straight in on the runway in use
-+ A good lookout for other traffic, in coordination with FlyBy Operations, the dispatcher or the supervisor
-- A call to Vitoria Tower on 118.450
++ A good lookout, in coordination with FlyBy Operations
+- A call to Vitoria Tower on 118.450 for a landing clearance
 - A low pass over the runway to warn the others
 = Outside AFIS hours there are no light signals: increase your lookout and coordinate with FlyBy Operations, the dispatcher or the supervisor.
 
-? proc-comfail-signal | choice | VAC LEBG · SoP2026 A221
-With a communications failure at LEBG, what tells you that you can join and land?
-- A green flashing aircraft on the apron
-+ A visual (light) signal
+? proc-comfail-signal | choice | LEBG Airport Briefing p.24 · VAC LEBG · SoP2026 A221
+During AFIS hours, with a communications failure at LEBG, what tells you that you can join and land?
+- An empty circuit, with no traffic in sight
++ A light signal from the tower
 - The transponder reply light
 - Nothing, you join after 5 minutes
-= Wait for the light signal before joining.
+= During AFIS hours, wait for the light signal from the tower before you join. Outside AFIS hours there are no light signals.
 
 ? proc-comfail-cross | choice | VAC LEBG · Phase 1 TM p.78
-While holding with a communications failure, what must you not do?
-- Fly over a reporting point
-+ Cross the runway
-- Keep a lookout
-- Stay clear of the circuit traffic
-= Hold north or south of the runway without crossing it.
+You arrive from S with a communications failure. Normally you would cross the runway to the north circuit. What do you do now?
++ Hold south of the runway, without crossing it
+- Cross the runway at 4000 ft, then hold north of it
+- Cross the runway at 3500 ft, the circuit altitude
+- Join the circuit straight away at 3500 ft
+= With a communications failure you hold on your side of the runway and never cross it. Arriving from S, that is south of the runway, clear of the aerodrome traffic.
 
 ? proc-area-s | choice | Solo FM p.27
 Phase 2 solo, manoeuvres south-east of S. What do you do reaching S?
-+ Contact Vitoria 118.450 and request to enter the CTA, remaining south-east of S, climbing 6500 ft
++ Call Vitoria 118.450, request CTA entry, climb 6500 ft
 - Stay on 125.430 and climb to 5500 ft
-- Contact FlyBy Ops 130.705 and climb to 6500 ft
-- Contact Madrid Control and climb to FL085
+- Contact FlyBy Ops on 130.705, report the area, climb 6500 ft
+- Contact Madrid Control, request FL085, remain south-east of S
 = Reaching S, contact Vitoria 118.450, request to enter the CTA remaining SE (or SW) of S, climbing 6500 ft.
 
 ? proc-area-alt | choice | Solo FM p.27–28

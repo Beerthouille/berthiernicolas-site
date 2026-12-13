@@ -90,6 +90,8 @@ const ICONS = {
   star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9.5"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  cross: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  half: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
   arrowRight: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
   arrowLeft: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>',
@@ -139,12 +141,17 @@ $('#release').textContent = `SOP Trainer ${RELEASE['X-Navlog-Release']}`;
 
 // ----- Serveur -----
 class GateError extends Error {}
-async function api(action, body, file = 'sop.php') {
-  const res = await fetch(`${API}${file}?action=${action}`, {
+/**
+ * Appel au serveur avec le jeton. { raw: true } : renvoie { status, data } sans rien ouvrir (formulaires) ;
+ * { token } : autre jeton (null : sans jeton, actions publiques).
+ */
+async function api(action, body, { raw = false, token = S.token } = {}) {
+  const res = await fetch(`${API}sop.php?action=${action}`, {
     method: body ? 'POST' : 'GET',
-    headers: { 'X-Access-Code': S.token, ...RELEASE, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { ...(token === null ? {} : { 'X-Access-Code': token }), ...RELEASE, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (raw) return { status: res.status, data: await res.json().catch(() => ({})) };
   if (res.status === 401) { gate('Please sign in again.'); throw new GateError('401'); }
   if (res.status === 402) {
     gate(NO_ACCESS, true);
@@ -154,16 +161,79 @@ async function api(action, body, file = 'sop.php') {
   if (res.status === 403) {
     const data = await res.json().catch(() => ({}));
     if (data.error === 'code_required') askCode(null);
-    else choosePassword(S.token, remembered(), data.needEmail !== false);
+    else if (data.error === 'must_change') choosePassword(S.token, remembered(), data.needEmail !== false);
+    else gate('Access refused by the server. Reload the page, or sign in again.');
     throw new GateError('403');
   }
-  if (!res.ok) throw new Error(`Server error (${res.status})`);
-  return res.json();
+  if (!res.ok) throw Object.assign(new Error(`Server error (${res.status})`), { status: res.status });
+  return res.json().catch((e) => { throw Object.assign(e, { status: res.status }); });   // 2xx illisible : reçu quand même
 }
-// Envoi en arrière-plan (réponses) : la progression revient du serveur
+
+// Envoi en arrière-plan (réponses, examens) : file d'attente dans localStorage, par numéro d'élève
+// (iPad partagé : jamais les réponses d'un élève envoyées sur le compte d'un autre). Rejouée au démarrage,
+// après chaque envoi réussi et au retour du réseau. La progression revient du serveur.
+const pendingKey = () => `sop-pending-${S.student}`;
+let flushing = null;
 function save(action, body) {
-  api(action, body).then((r) => { if (r.progress) S.progress = r.progress; }).catch(() => { /* hors ligne : tant pis pour cette réponse */ });
+  if (!S.student) return Promise.resolve();
+  let list = store.get(pendingKey()) || [];
+  if (action === 'answers') {                          // seule la dernière réponse à chaque question compte
+    const ids = new Set(body.results.map((x) => x.id));
+    list = list.map((it) => (it.action === 'answers' && !it.sending ? { ...it, body: { results: it.body.results.filter((x) => !ids.has(x.id)) } } : it))
+      .filter((it) => it.action !== 'answers' || it.body.results.length);
+  }
+  list.push({ k: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, action, body });
+  store.set(pendingKey(), list);
+  return flush();
 }
+/** Envoie la file dans l'ordre, une requête à la fois (l'examen arrive avant ses réponses). */
+function flush() {
+  if (flushing) return flushing;                       // la boucle en cours relit la file : elle prendra le nouvel envoi
+  // Aucun chapitre publié (relecture en cours) : le serveur ignorerait les réponses, elles seraient perdues
+  if (!S.topics.length) return Promise.resolve();
+  const key = pendingKey();
+  const known = new Set(allQuestions().map((q) => q.id));
+  flushing = (async () => {
+    let failed = false;
+    const skip = new Set();
+    for (;;) {
+      // Envoi en cours dans un autre onglet (moins de 20 s) : pas deux fois la même réponse
+      const it = (store.get(key) || []).find((x) => !skip.has(x.k) && !(x.sending && Date.now() - x.sending < 20000));
+      if (!it) break;
+      // Question pas (ou plus) publiée : gardée pour plus tard, jamais envoyée dans le vide
+      const later = it.action === 'answers' ? it.body.results.filter((x) => !known.has(x.id)) : [];
+      const body = later.length ? { results: it.body.results.filter((x) => known.has(x.id)) } : it.body;
+      if (later.length && !body.results.length) { skip.add(it.k); continue; }
+      store.set(key, (store.get(key) || []).map((x) => (x.k === it.k ? { ...x, sending: Date.now() } : x)));
+      let sent = false;
+      let drop = false;
+      try {
+        const r = await api(it.action, body);
+        if (r.progress) S.progress = r.progress;
+        sent = true;
+      } catch (err) {
+        // Reçu (2xx, même illisible) : retiré, une réponse rejouée compterait deux fois. 4xx définitif (422, question
+        // supprimée…) : abandonné, sinon il reviendrait sans fin. Hors ligne, 5xx, 401/402/403/429 : gardé.
+        sent = err.status >= 200 && err.status < 300;
+        drop = err.status >= 400 && err.status < 500 && ![401, 402, 403, 429].includes(err.status);
+        failed = !sent && !drop;
+      }
+      const done = sent || drop;
+      const left = (store.get(key) || []).flatMap((x) => {
+        if (x.k !== it.k) return [x];
+        const { sending, ...rest } = x;
+        if (!done) return [rest];
+        skip.add(x.k);
+        return later.length ? [{ ...rest, body: { results: later } }] : [];
+      });
+      store.set(key, left);
+      if (failed) break;
+    }
+    $('#pending').hidden = !failed;
+  })().finally(() => { flushing = null; });
+  return flushing;
+}
+window.addEventListener('online', () => { if (S.student && !$('#app').hidden) flush(); });
 
 // ----- Connexion -----
 // Accès : compte de la classe, abonnement Navlog Maker en cours, ou SOP Trainer acheté (paiement unique, à vie)
@@ -189,13 +259,7 @@ function gatePanel(id) {
   for (const f of ['loginForm', 'pwForm', 'codeForm', 'buyForm']) $(`#${f}`).hidden = id !== f;
   $(`#${id} input:not([type=checkbox])`)?.focus();
 }
-async function publicApi(action, body) {
-  const res = await fetch(`${API}sop.php?action=${action}`, {
-    method: body ? 'POST' : 'GET', headers: { ...RELEASE, ...(body ? { 'Content-Type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  return { status: res.status, data: await res.json().catch(() => ({})) };
-}
+const publicApi = (action, body) => api(action, body, { raw: true, token: null });
 $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const student = $('#loginStudent').value.trim();
@@ -261,13 +325,8 @@ $('#codeForm').addEventListener('submit', async (e) => {
   if (code !== $('#codeNew2').value.trim().toUpperCase()) { codeError('The two codes are different.'); return; }
   $('#codeGo').disabled = true;
   try {
-    const res = await fetch(`${API}sop.php?action=code`, {
-      method: 'POST',
-      headers: { 'X-Access-Code': S.token, ...RELEASE, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ student: code, remember: remembered() }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 200 && data.token) {
+    const { status, data } = await api('code', { student: code, remember: remembered() }, { raw: true });
+    if (status === 200 && data.token) {
       tokenStore.set(data.token, remembered());
       S.token = data.token;
       $('#codeNew').value = $('#codeNew2').value = '';
@@ -275,8 +334,8 @@ $('#codeForm').addEventListener('submit', async (e) => {
       await start();
       return;
     }
-    if (res.status === 401) { gate('Please sign in again.'); gatePanel('loginForm'); return; }
-    codeError(res.status === 422 ? data.message : res.status === 429 ? 'Too many attempts, try again in 15 minutes.' : `Server error (${res.status}).`);
+    if (status === 401) { gate('Please sign in again.'); gatePanel('loginForm'); return; }
+    codeError(status === 422 ? data.message : status === 429 ? 'Too many attempts, try again in 15 minutes.' : `Server error (${status}).`);
   } catch (err) {
     codeError('No connection. Check your network and try again.');
   } finally {
@@ -307,13 +366,9 @@ $('#pwForm').addEventListener('submit', async (e) => {
   const button = $('#pwGo');
   button.disabled = true;
   try {
-    const res = await fetch(`${API}sop.php?action=password`, {
-      method: 'POST',
-      headers: { 'X-Access-Code': pwPending.token, ...RELEASE, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password, email: $('#pwEmail').value.trim(), remember: pwPending.remember }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 200 && data.token) {
+    const { status, data } = await api('password', { password, email: $('#pwEmail').value.trim(), remember: pwPending.remember },
+      { raw: true, token: pwPending.token });
+    if (status === 200 && data.token) {
       tokenStore.set(data.token, pwPending.remember);
       S.token = data.token;
       pwPending = { token: '', remember: false };
@@ -322,8 +377,8 @@ $('#pwForm').addEventListener('submit', async (e) => {
       await start();
       return;
     }
-    if (res.status === 401) { gate('Please sign in again.'); gatePanel('loginForm'); return; }
-    pwError(res.status === 422 ? data.message : res.status === 429 ? 'Too many attempts, try again in 15 minutes.' : `Server error (${res.status}).`);
+    if (status === 401) { gate('Please sign in again.'); gatePanel('loginForm'); return; }
+    pwError(status === 422 ? data.message : status === 429 ? 'Too many attempts, try again in 15 minutes.' : `Server error (${status}).`);
   } catch (err) {
     pwError('No connection. Check your network and try again.');
   } finally {
@@ -428,6 +483,7 @@ async function start() {
     S.preview = content.preview === true;
     S.progress = progress.progress;
     S.run = restoreRun();
+    S.quiz = restoreQuiz();
     if (content.codeCheck && !S.codeLater) { askCode(content.codeCheck.deadline); return; }
   } catch (err) {
     if (!(err instanceof GateError)) gate('Could not load SOP Trainer. Check your connection and reload the page.');
@@ -440,15 +496,28 @@ async function start() {
   $('#logout').hidden = false;
   $('#accountLink').hidden = false;
   route();
+  flush();                                             // réponses restées en attente (hors ligne la dernière fois)
 }
 $('#accountLink').addEventListener('click', () => go('#account'));
+$('#skipLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  const target = $('#app').hidden ? $('#gate form:not([hidden]) input:not([type=checkbox])') : view();
+  target?.focus();
+});
 window.addEventListener('hashchange', route);
 
 function route() {
   if ($('#app').hidden) return;
   const [page, arg] = location.hash.slice(1).split('/');
-  for (const a of $$('#tabs a')) a.classList.toggle('on', a.dataset.tab === (page || 'home'));
+  for (const a of $$('#tabs a')) {
+    const on = a.dataset.tab === (page || 'home');
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  const tab = $(`#tabs a[data-tab="${page || 'home'}"]`);
+  document.title = `${page === 'study' && arg ? topicById(arg)?.title || 'Study' : page === 'account' ? 'My account' : tab ? tab.textContent : 'Home'} · SOP Trainer`;
   clearInterval(S.timer);
+  for (const d of $$('dialog[open]')) d.close();        // fenêtre d'une autre page (examen fini à la fin du temps…)
   if (S.cleanup) { S.cleanup(); S.cleanup = null; }       // sommaire suivi au défilement d'un chapitre
   document.body.dataset.view = page === 'study' && arg ? 'chapter' : (page || 'home');
   topHeight();
@@ -461,7 +530,12 @@ function route() {
     S.flash = '';
   }
   hideAcr();
-  if (page === 'glossary') { renderGlossary(arg ? decodeURIComponent(arg) : ''); return; }
+  if (page === 'glossary') {
+    let focus = '';
+    try { focus = decodeURIComponent(arg || ''); } catch (e) { /* adresse mal formée : liste entière */ }
+    renderGlossary(focus);
+    return;
+  }
   if (page === 'account') { renderMyAccount(); return; }
   if (S.topics.length === 0) { renderEmpty(); return; }
   if (page === 'study' && arg) renderChapter(arg);
@@ -527,13 +601,8 @@ async function renderMyAccount() {
     if (v('accNew') !== v('accNew2')) return fail('The two new passwords are different.', 'accNew2');
     save.disabled = true;
     try {
-      const res = await fetch(`${API}sop.php?action=password`, {
-        method: 'POST',
-        headers: { 'X-Access-Code': S.token, ...RELEASE, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ current: v('accCurrent'), password: v('accNew'), email: v('accEmail').trim(), remember: remembered() }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 200 && data.token) {
+      const { status, data } = await api('password', { current: v('accCurrent'), password: v('accNew'), email: v('accEmail').trim(), remember: remembered() }, { raw: true });
+      if (status === 200 && data.token) {
         tokenStore.set(data.token, remembered());
         S.token = data.token;
         for (const id of ['accCurrent', 'accNew', 'accNew2', 'accEmail']) if ($(`#${id}`)) $(`#${id}`).value = '';
@@ -541,9 +610,9 @@ async function renderMyAccount() {
         done.hidden = false;
         return;
       }
-      if (res.status === 401) { gate('Please sign in again.'); gatePanel('loginForm'); return; }
+      if (status === 401) { gate('Please sign in again.'); gatePanel('loginForm'); return; }
       const ids = { current: 'accCurrent', password: 'accNew', email: 'accEmail' };
-      fail(res.status === 422 ? data.message : res.status === 429 ? 'Too many attempts, try again in 15 minutes.' : `Server error (${res.status}).`, ids[data.field]);
+      fail(status === 422 ? data.message : status === 429 ? 'Too many attempts, try again in 15 minutes.' : `Server error (${status}).`, ids[data.field]);
     } catch (e2) {
       fail('No connection. Check your network and try again.');
     } finally {
@@ -563,10 +632,16 @@ async function renderMyAccount() {
 }
 
 function renderEmpty() {
+  // Aucun chapitre approuvé pour l'instant (relecture en cours) : la progression déjà faite reste sur le serveur
+  const p = S.progress || {};
+  const before = Object.keys(p.q || {}).length || Object.keys(p.read || {}).length || (p.exams || []).length;
   view().append(
     h('p', { class: 'label accent', text: 'SOP Trainer' }),
-    h('h1', { text: 'Coming soon' }),
-    h('p', { class: 'intro', text: 'The chapters and questions are being checked before they go live. Come back in a few days!' }),
+    h('h1', { text: before ? 'Back soon' : 'Coming soon' }),
+    h('p', { class: 'intro', text: before
+      ? 'The chapters and questions are being updated and checked by the school. They will be back soon, and your progress is kept.'
+      : 'The chapters and questions are being checked before they go live. Come back in a few days!' }),
+    h('p', {}, 'Meanwhile, the ', h('a', { href: '#glossary', text: 'glossary of abbreviations' }), ' is open.'),
   );
 }
 
@@ -590,7 +665,7 @@ function stats() {
 function renderHome() {
   const st = stats();
   const next = S.topics.find((t) => !S.progress.read[t.id]);
-  const scored = st.byTopic.filter((x) => x.n >= 3).sort((a, b) => b.rate - a.rate);
+  const scored = st.byTopic.filter((x) => enough(x.n, x.total)).sort((a, b) => b.rate - a.rate);
   const best = scored[0];
   const worst = scored.length > 1 ? scored[scored.length - 1] : null;
   const focus = next || worst?.t || S.topics[0];
@@ -632,7 +707,9 @@ function renderHome() {
     const cs = chapterStats(t);
     const read = Boolean(S.progress.read[t.id]);
     const isNext = t === next;
-    const sub = isNext ? `Up next · about ${readMinutes(t)} min` : cs.rate !== null ? gradeLabel(cs.rate) : read ? 'Read' : `About ${readMinutes(t)} min to read`;
+    const sub = isNext ? `Up next · about ${readMinutes(t)} min`
+      : cs.rate !== null ? (enough(cs.answered, cs.total) ? `${pct(cs.rate)}% right · ${gradeLabel(cs.rate)}` : `${cs.answered} of ${cs.total} answered`)
+        : read ? 'Read' : `About ${readMinutes(t)} min to read`;
     const node = isNext && cs.rate === null ? ring(0, 50, 3, glyph('plane'))
       : !read && cs.rate === null ? h('span', { class: 'route-dot' }) : chapterRing(t, 50, 3);
     return h('li', { class: `route-row ${i % 2 ? 'left' : 'right'}${isNext ? ' is-next' : ''}`, style: `--x:${xOf(i)}px` },
@@ -651,7 +728,7 @@ function renderHome() {
   const overall = h('article', { class: 'card stat' },
     ring(st.accuracy, 92, 6, st.accuracy === null ? '–' : `${pct(st.accuracy)}%`, st.accuracy === null ? 'good' : scoreTone(st.accuracy)),
     h('div', { class: 'stat-body' }, h('h2', { text: 'Overall score' }),
-      best ? [nameScore('Best', best), worst ? nameScore('Worst', worst) : ''] : h('p', { class: 'stat-note', text: 'Answer at least 3 questions in a chapter to see your best and worst.' })));
+      best ? [nameScore('Best', best), worst ? nameScore('Worst', worst) : ''] : h('p', { class: 'stat-note', text: 'Answer about a third of a chapter\'s questions to see your best and worst chapters.' })));
   const timeCell = (label, min) => h('div', {}, h('small', { text: label }), min === null ? h('span', { class: 'hm none', text: '–' }) : hm(min));
   const time = h('article', { class: 'card times' },
     h('div', {}, h('h2', { text: 'Reading time' }), timeCell('Total', minutes), timeCell('Left', left)),
@@ -663,8 +740,8 @@ function renderHome() {
       h('p', { class: 'stat-line' }, h('span', { class: 'stat-name', text: 'Completed chapters' }), h('b', { text: `${st.read} / ${n}` })),
       h('p', { class: 'stat-line' }, h('span', { class: 'stat-name', text: 'Answered questions' }), h('b', { text: `${st.answered} / ${st.total}` }))));
   const last = st.exams.slice(-2);
-  const examCell = (e, i) => h('div', { class: 'exam-cell' },
-    h('small', { text: `Exam ${st.exams.length - last.length + i + 1}` }),
+  const examCell = (e) => h('div', { class: 'exam-cell' },
+    h('small', { text: new Date(e.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }),
     ring(e.score / 100, 84, 6, `${e.score}%`, e.pass ? 'good' : scoreTone(e.score / 100)), hm(e.min));
   const exams = h('article', { class: 'card exams' }, h('h2', { text: 'Exam mode scores' }),
     last.length ? h('div', { class: 'exam-cells' }, last.map(examCell)) : '',
@@ -685,16 +762,24 @@ function ring(x, size, stroke, content, tone = 'good') {
 }
 const scoreTone = (x) => (x >= S.exam.pass / 100 ? 'good' : x >= .5 ? 'mid' : 'low');
 const gradeLabel = (x) => (x >= .9 ? 'Almost perfect' : x >= S.exam.pass / 100 ? 'Well done' : x >= .5 ? 'Not bad' : 'Need to improve');
-/** Anneau d'un chapitre : % de bonnes réponses, sinon lu, sinon son picto. */
+/** Assez de réponses dans un chapitre pour juger son score (environ 30 %, au moins 3). */
+const enough = (answered, total) => answered >= Math.max(3, Math.ceil(0.3 * total));
+/** Anneau d'un chapitre : questions répondues sur le total (le % de bonnes réponses est écrit à côté), sinon lu, sinon son picto. */
 function chapterRing(t, size, stroke) {
-  const { rate } = chapterStats(t);
-  if (rate !== null) return ring(rate, size, stroke, `${pct(rate)}%`, scoreTone(rate));
+  const { answered, total, rate } = chapterStats(t);
+  if (answered) {
+    const ok = enough(answered, total);
+    const el = ring(answered / total, size, stroke, h('small', { class: 'ring-frac', text: `${answered}/${total}` }), ok ? scoreTone(rate) : 'good');
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', `${answered} of ${total} questions answered${ok ? `, ${pct(rate)}% right` : ''}`);
+    return el;
+  }
   return S.progress.read[t.id] ? ring(1, size, stroke, glyph('check')) : ring(0, size, stroke, glyph(CHAPTER_ICON[t.id]));
 }
-/** Durée en heures : minutes, chiffres alignés. */
+/** Durée en mots : « 48 min », « 1 h 05 min ». */
 function hm(min) {
-  const cell = (v, unit) => h('span', {}, h('b', { text: String(v).padStart(2, '0') }), h('small', { text: unit }));
-  return h('span', { class: 'hm' }, cell(Math.floor(min / 60), 'hrs'), h('i', { text: ':' }), cell(min % 60, 'min'));
+  const text = min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`;
+  return h('span', { class: 'hm', text });
 }
 
 // ----- Étude -----
@@ -842,17 +927,29 @@ function renderGlossary(focus) {
   const search = h('input', { type: 'search', class: 'gl-search', placeholder: 'Search: CTA, QNH, flight plan…', 'aria-label': 'Search the abbreviations', autocomplete: 'off', spellcheck: 'false' });
   const count = h('p', { class: 'gl-count', role: 'status' });
   const list = h('div', { class: 'gloss' });
+  // Recherche : le sigle exact d'abord, puis le début du sigle, le nom complet, la définition ; le mot trouvé est surligné
+  const raw = () => search.value.trim();
+  const mark = (text) => {
+    const r = raw();
+    if (!r) return text;
+    const parts = text.split(new RegExp(`(${escRe(r)})`, 'i'));
+    return parts.map((p, k) => (k % 2 ? h('mark', { text: p }) : p));
+  };
+  const item = ([t, full, def]) => h('div', { class: 'gl-item', id: slug(t) },
+    h('dt', {}, h('span', { class: 'gl-term' }, mark(t)), h('span', { class: 'gl-full' }, mark(full))), h('dd', {}, mark(def)));
   const draw = () => {
-    const q = norm(search.value.trim());
-    let n = 0;
-    list.replaceChildren(...GLOSSARY_GROUPS.map(([title, items]) => {
-      const rows = items.filter(([t, full, def]) => !q || norm(`${t} ${full} ${def}`).includes(q)).sort((a, b) => a[0].localeCompare(b[0]));
-      n += rows.length;
-      return rows.length ? h('section', { class: 'gl-group' }, h('h2', { text: title }),
-        h('dl', {}, rows.map(([t, full, def]) => h('div', { class: 'gl-item', id: slug(t) },
-          h('dt', {}, h('span', { class: 'gl-term', text: t }), h('span', { class: 'gl-full', text: full })), h('dd', { text: def }))))) : '';
-    }));
-    count.textContent = q ? (n ? `${plural(n, 'abbreviation')} found` : 'No abbreviation found.') : `${GLOSSARY.size} abbreviations, by theme`;
+    const q = norm(raw());
+    if (!q) {
+      list.replaceChildren(...GLOSSARY_GROUPS.map(([title, items]) => h('section', { class: 'gl-group' }, h('h2', { text: title }),
+        h('dl', {}, [...items].sort((a, b) => a[0].localeCompare(b[0])).map(item)))));
+      count.textContent = `${GLOSSARY.size} abbreviations, by theme`;
+      return;
+    }
+    const rank = ([t, full, def]) => (norm(t) === q ? 0 : norm(t).startsWith(q) ? 1 : norm(full).includes(q) ? 2 : norm(def).includes(q) ? 3 : 9);
+    const rows = GLOSSARY_GROUPS.flatMap(([, items]) => items).map((x) => [rank(x), x]).filter(([r]) => r < 9)
+      .sort((a, b) => a[0] - b[0] || a[1][0].localeCompare(b[1][0])).map(([, x]) => x);
+    list.replaceChildren(rows.length ? h('section', { class: 'gl-group' }, h('dl', {}, rows.map(item))) : '');
+    count.textContent = rows.length ? `${plural(rows.length, 'abbreviation')} found` : 'No abbreviation found.';
   };
   search.addEventListener('input', draw);
   view().append(
@@ -955,15 +1052,22 @@ function renderChapter(id) {
 
   // Fin du chapitre : lu / pas lu, entraînement, chapitre suivant
   const toggle = h('button', { type: 'button', class: read ? 'ghost' : 'primary' }, glyph(read ? 'rotate' : 'check'), read ? 'Mark as unread' : 'Mark as read');
+  const toggleErr = h('p', { class: 'error-text', role: 'alert', hidden: true });
   toggle.addEventListener('click', async () => {
     toggle.disabled = true;
+    toggleErr.hidden = true;
     try {
       S.progress = (await api('read', { topic: t.id, read: !S.progress.read[t.id] })).progress;
       const y = window.scrollY;
       route();
       window.scrollTo({ top: y, behavior: 'instant' });
       $('.end-actions button')?.focus({ preventScroll: true });
-    } catch (err) { toggle.disabled = false; }
+    } catch (err) {
+      toggle.disabled = false;
+      if (err instanceof GateError) return;
+      toggleErr.textContent = 'Could not save this. Check your connection and try again.';
+      toggleErr.hidden = false;
+    }
   });
   const end = h('footer', { class: 'lesson-end' },
     h('div', { class: `end-card${read ? ' done' : ''}` },
@@ -973,7 +1077,8 @@ function renderChapter(id) {
         h('p', { text: read ? 'Well done. Come back whenever you like, and keep practising its questions until they are all green.'
           : 'Mark it as read to follow your progress, then practise its questions.' })),
       h('div', { class: 'end-actions' }, toggle,
-        t.questions.length ? h('button', { type: 'button', class: 'ghost', onclick: () => startPractice([t.id], 20, false) }, glyph('target'), 'Practise this chapter') : '')),
+        t.questions.length ? h('button', { type: 'button', class: 'ghost', onclick: () => startPractice([t.id], 20, false) }, glyph('target'), 'Practise this chapter') : ''),
+      toggleErr),
     h('nav', { class: 'pager', 'aria-label': 'Chapters' },
       prev ? h('a', { class: 'pager-link prev', href: `#study/${prev.id}` }, h('span', { class: 'pager-dir' }, glyph('arrowLeft'), 'Previous'), h('span', { class: 'pager-title', text: prev.title })) : '',
       next ? h('a', { class: 'pager-link next', href: `#study/${next.id}` }, h('span', { class: 'pager-dir' }, `Next · chapter ${i + 2}`, glyph('arrowRight')), h('span', { class: 'pager-title', text: next.title }))
@@ -987,11 +1092,15 @@ function renderChapter(id) {
     sections.map((s, k) => lessonSection(s, k, qById)), end);
   view().append(h('div', { class: 'chapter' }, tocSide, article));
   fitTables();
-  followToc(article, [facts, ...sections].filter(Boolean), { pctLabel, barCur, sections, openPanel });
+  followToc(article, [facts, ...sections].filter(Boolean), { pctLabel, barCur, sections, openPanel, id: t.id });
+  // Retour sur un chapitre (ou page rechargée) : là où la lecture s'était arrêtée, pendant cette session
+  let y = 0;
+  try { y = Number(sessionStorage.getItem(`sop-scroll-${t.id}`)) || 0; } catch (e) { /* stockage indisponible */ }
+  if (y > 0) requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
 }
 
 /** Sommaire : défilement vers la section (sans changer l'adresse), section courante et avancée de la lecture. */
-function followToc(article, list, { pctLabel, barCur, sections, openPanel }) {
+function followToc(article, list, { pctLabel, barCur, sections, openPanel, id: chapterId }) {
   const links = $$('a[data-target]', view());
   for (const a of links) {
     a.addEventListener('click', (e) => {
@@ -1030,6 +1139,7 @@ function followToc(article, list, { pctLabel, barCur, sections, openPanel }) {
     const side = $('.toc-progress .bar span');
     if (side) side.style.width = `${pct(done)}%`;
     pctLabel.textContent = `${pct(done)}% read`;
+    try { sessionStorage.setItem(`sop-scroll-${chapterId}`, String(Math.round(window.scrollY))); } catch (e) { /* stockage indisponible */ }
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -1039,8 +1149,7 @@ function followToc(article, list, { pctLabel, barCur, sections, openPanel }) {
 }
 
 function factsBox(s) {
-  const items = s.blocks.flatMap((b) => b.items || []);
-  const grid = h('dl', { class: 'facts-grid' }, items.map((f) => h('div', { class: 'fact' }, h('dt', { html: inline(f.label) }), h('dd', { html: capInline(f.value) }))));
+  const grid = block({ t: 'facts', items: s.blocks.flatMap((b) => b.items || []) });
   markAcronyms(grid, new Set());
   return h('section', { class: 'facts', id: `s-${s.id}`, 'aria-labelledby': `h-${s.id}` },
     h('header', { class: 'facts-head' }, glyph('star', 'facts-ico'),
@@ -1081,12 +1190,12 @@ function quickCheck(questions) {
     drawDots();
     if (i >= items.length) { finish(); return; }
     const inst = items[i];
-    const check = h('button', { type: 'button', class: 'primary', text: 'Check', disabled: true });
-    const ctx = { resp: blank(inst), locked: false, onChange: (r) => { check.disabled = !answered(inst, r); } };
+    const ctx = { resp: blank(inst), locked: false, onChange: (r) => { check.disabled = !canCheck(inst, r); } };
+    const check = h('button', { type: 'button', class: 'primary', text: 'Check', disabled: !canCheck(inst, ctx.resp) });
     const card = questionCard(inst, ctx);
     const actions = h('div', { class: 'q-actions' }, check, h('span', { class: 'qc-count', text: `Question ${i + 1} of ${items.length}` }));
     check.addEventListener('click', () => {
-      if (!answered(inst, ctx.resp)) return;
+      if (!canCheck(inst, ctx.resp)) return;
       ctx.locked = true;
       const { box: fb, score } = feedback(inst, ctx.resp, card);
       scores[i] = score;
@@ -1103,6 +1212,7 @@ function quickCheck(questions) {
     if (i > 0) { const p = $('.q-prompt', card); p.setAttribute('tabindex', '-1'); p.focus({ preventScroll: true }); }
   };
   const finish = () => {
+    delete box.dataset.busy;
     const right = scores.filter((s) => s === 1).length;
     const again = h('button', { type: 'button', class: 'ghost small' }, glyph('rotate'), 'Try again');
     again.addEventListener('click', start);
@@ -1112,7 +1222,13 @@ function quickCheck(questions) {
       again));
     again.focus({ preventScroll: true });
   };
-  const start = () => { items = questions.map(instantiate).filter(Boolean); scores = []; i = 0; startBtn.hidden = true; box.classList.add('open'); ask(); };
+  const start = () => {
+    items = questions.map(instantiate).filter(Boolean);
+    scores = []; i = 0; startBtn.hidden = true; box.classList.add('open');
+    if (!items.length) { body.replaceChildren(h('p', { class: 'muted', text: 'These questions are not available right now.' })); return; }
+    box.dataset.busy = '1';
+    ask();
+  };
   startBtn.addEventListener('click', start);
   box.append(h('div', { class: 'qc-head' }, glyph('checkCircle', 'qc-ico'),
     h('div', { class: 'qc-titles' }, h('p', { class: 'qc-label', text: 'Quick check' }), sub), dots, startBtn), body);
@@ -1198,9 +1314,10 @@ function tableRow(r, head, numCol, vc, matrix) {
     if (max === 1) vals.forEach((_, k) => diff.add(k));
     else if (modes.length === 1) vals.forEach((v, k) => { if (v !== modes[0]) diff.add(k); });
   }
+  // Case vide : un tiret (« rien à dire »), pas une ligne vide dans la carte du téléphone
   return h('tr', { class: diff.size ? 'varies' : null }, rowHead, cells.slice(1).map((c, k) => h('td', {
-    class: [numCol[k + 1] ? 'num' : '', diff.has(k) ? 'diff' : '', /^no\b/i.test(plainCell(c)) ? 'none' : ''].filter(Boolean).join(' ') || null,
-    'data-label': plainCell(head[k + 1]) }, h('span', { html: capInline(c) }))));
+    class: [numCol[k + 1] ? 'num' : '', diff.has(k) ? 'diff' : '', /^no\b/i.test(plainCell(c)) || plainCell(c) === '' ? 'none' : ''].filter(Boolean).join(' ') || null,
+    'data-label': plainCell(head[k + 1]) }, plainCell(c) === '' ? h('span', { text: '—' }) : h('span', { html: capInline(c) }))));
 }
 /** Téléphone : un tableau de chiffres trop large pour l'écran passe en cartes (une par ligne). */
 function fitTables() {
@@ -1239,13 +1356,13 @@ const AREA = {
   E: [374.8, 248.4, 'Villasur de Herreros'], E1: [255.9, 279.4, 'Gravera de Espinosa'], TUN: [170.0, 186.5, 'Tunnels'], LEBG: [210, 210, 'LEBG'],
 };
 const LAYERS = {
-  dep04: { legend: ['N', 'W', 'S', 'E'], routes: [
+  dep04: { routes: [
     ['r1', [[218, 201], [226, 192, '3500'], [226, 152, '4500'], 'N']], ['r2', [[218, 201], [226, 192], [226, 152], 'W']],
     ['r3', [[218, 201], [226, 192], [264, 206, '4500'], 'S']], ['r4', [[218, 201], [226, 192], [264, 206], 'E']]] },
-  dep22: { legend: ['N', 'W', 'S', 'E'], routes: [
+  dep22: { routes: [
     ['r1', [[202, 219], [194, 228, '3500'], [154, 231, '4500'], 'N']], ['r2', [[202, 219], [194, 228], [154, 231], 'W']],
     ['r3', [[202, 219], [194, 228], [197, 267, '4500'], 'S']], ['r4', [[202, 219], [194, 228], [197, 267], 'E']]] },
-  arr: { legend: ['N', 'W', 'S', 'E'], routes: [
+  arr: { routes: [
     ['r1', ['N', 'TUN', [204, 207]]], ['r2', ['W', 'TUN', [204, 207]]], ['r3', ['S', 'E1', [214, 216]]], ['r4', ['E', 'E1', [214, 216]]]] },
 };
 const ALTS = { dep04: { N: '5000', W: '5000', S: '5000', E: '5000' }, dep22: { N: '5000', W: '5000', S: '5000', E: '5000' },
@@ -1363,21 +1480,27 @@ function apronSvg(quiz) {
   return s;
 }
 
-/** Figure d'un chapitre, ou carte d'une question ($spots : zones à toucher). */
+/**
+ * Figure d'un chapitre, ou carte d'une question. $spots : true = zones à toucher (sans les noms) ;
+ * { good, bad } = correction sur la carte nommée (bonne réponse en vert, réponse fausse de l'élève en rouge).
+ */
 function mapSvg(id, layer, spots) {
-  const quiz = Boolean(spots);
-  const vb = id === 'apron' ? '0 78 440 238' : '0 0 420 420';
+  const quiz = spots === true;
+  const vb = id === 'apron' ? '-12 54 466 266' : '0 0 420 420';      // piste et étiquettes en retrait du bord
   let inner = id === 'apron' ? apronSvg(quiz) : id === 'cta' ? ctaSvg(quiz) : areaSvg(layer, quiz);
   if (spots) {
     const list = { apron: APRON, cta: CTA_SPOTS }[id] || AREA;
-    for (const k of Object.keys(list)) {
+    Object.keys(list).forEach((k, n) => {
       const [x, y] = list[k];
       const r = k.startsWith('P') ? 10 : id === 'cta' ? 22 : 15;
-      inner += `<g class="spot" data-spot="${k}" tabindex="0" role="button" aria-label="${id === 'cta' ? list[k][2] : `Point ${k}`}"><circle class="hit" cx="${x}" cy="${y}" r="${r + 6}"/><circle class="ring" cx="${x}" cy="${y}" r="${r}"/></g>`;
-    }
+      const ringEl = `<circle class="ring" cx="${x}" cy="${y}" r="${r}"/>`;
+      // Libellé neutre : le nom du point donnerait la réponse aux lecteurs d'écran
+      if (quiz) inner += `<g class="spot" data-spot="${k}" tabindex="0" role="button" aria-label="Point ${n + 1}"><circle class="hit" cx="${x}" cy="${y}" r="${r + 6}"/>${ringEl}</g>`;
+      else if (spots.good.includes(k) || spots.bad.includes(k)) inner += `<g class="spot ${spots.good.includes(k) ? 'good' : 'bad'}">${ringEl}</g>`;
+    });
   }
   const box = h('div');
-  box.innerHTML = `<svg class="map" viewBox="${vb}" role="img" aria-label="${MAP_TITLE[id] || MAP_TITLE.area}">${inner}</svg>`;
+  box.innerHTML = `<svg class="map" viewBox="${vb}" role="${quiz ? 'group' : 'img'}" aria-label="${MAP_TITLE[id] || MAP_TITLE.area}">${inner}</svg>`;
   return box.firstChild;
 }
 const MAP_TITLE = { area: 'LEBG reporting points', apron: 'LEBG apron and taxiways', cta: 'Vitoria CTA sectors around the Burgos FIZ' };
@@ -1448,6 +1571,7 @@ function instantiate(q) {
   const inst = { ...q };
   if (q.type === 'choice') inst.opts = shuffle(q.options.map((t, i) => ({ t, ok: q.answer.includes(i) })));
   if (q.type === 'order') {
+    if (!Array.isArray(q.items) || q.items.length < 2) return null;     // rien à remettre dans l'ordre (sinon boucle sans fin)
     let start;
     do { start = shuffle(q.items.map((_, i) => i)); } while (start.every((v, i) => v === i));
     inst.start = start;
@@ -1457,16 +1581,27 @@ function instantiate(q) {
 const isMulti = (inst) => inst.type === 'choice' && inst.opts.filter((o) => o.ok).length > 1;
 const blank = (inst) => (inst.type === 'order' ? { order: [...inst.start], touched: false } : inst.type === 'choice' || inst.type === 'map' ? [] : '');
 const answered = (inst, r) => (inst.type === 'order' ? r !== null && r.touched === true : Array.isArray(r) ? r.length > 0 : String(r ?? '').trim() !== '');
+// « Check » : un ordre peut être vérifié tel quel (à l'examen, il ne compte comme répondu qu'une fois touché)
+const canCheck = (inst, r) => inst.type === 'order' || answered(inst, r);
+/** Nom d'un point de carte, pour les corrections. */
+const spotName = (inst, k) => (inst.map === 'cta' ? CTA_SPOTS[k]?.[2] || k : k === 'E1' ? 'E-1' : k === 'TUN' ? 'Tunnels'
+  : AREA[k] && k !== 'LEBG' ? `${k} (${AREA[k][2]})` : k.replace(/^P(\d)/, 'Stand $1').replace(/^HP/, 'Holding point ').replace('TWYD', 'Taxiway D'));
+/** Consigne « (select all that apply) » : déjà dite par la ligne d'aide sous la question. */
+const promptText = (inst) => String(inst.prompt).replace(/\s*\(select all that apply\)/i, '');
 
-// Réponse écrite : minuscules, sans accents ni ponctuation, chiffres séparés des lettres (« FBY33A » = « fby 33 a »)
+// Réponse écrite : minuscules, sans accents ni ponctuation, chiffres séparés des lettres (« FBY33A » = « fby 33 a »),
+// groupes de milliers recollés (« 6,500 » = « 6 500 » = « 6500 »)
 const norm = (s) => ` ${String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2').replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  .replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2').replace(/[^a-z0-9]+/g, ' ').trim()
+  .replace(/(\d) (?=\d{3}(?!\d))/g, '$1')} `;
 function hasVariant(answer, variant) {
   const v = norm(variant).trim();
   if (!v) return false;
-  if (norm(answer).includes(` ${v} `)) return true;
+  // « not ready » / « unable ready » ne valent pas « ready »
+  const a = norm(answer).split(` not yet ${v} `).join(' ').split(` not ${v} `).join(' ').split(` unable ${v} `).join(' ');
+  if (a.includes(` ${v} `)) return true;
   const sv = v.replace(/ /g, '');
-  return sv.length >= 6 && norm(answer).replace(/ /g, '').includes(sv);       // « holdingpointc » = « holding point c »
+  return sv.length >= 6 && a.replace(/ /g, '').includes(sv);       // « holdingpointc » = « holding point c »
 }
 function checksOf(inst, text) { return inst.checks.map((c) => ({ label: c.label, ok: c.any.some((v) => hasVariant(text, v)) })); }
 
@@ -1480,7 +1615,7 @@ function grade(inst, r) {
     }
     case 'order': return (r?.order || inst.start).every((v, i) => v === i) ? 1 : 0;
     case 'map': { const a = [...(r || [])].sort(); const b = [...inst.answer].sort(); return a.length === b.length && a.every((v, i) => v === b[i]) ? 1 : 0; }
-    case 'number': { const v = parseFloat(String(r ?? '').replace(',', '.')); return Number.isFinite(v) && Math.abs(v - inst.answer) <= inst.tol + 1e-9 ? 1 : 0; }
+    case 'number': { const v = parseFloat(String(r ?? '').trim().replace(/\b([1-9]\d{0,2})[ ,](\d{3})\b/g, '$1$2').replace(',', '.')); return Number.isFinite(v) && Math.abs(v - inst.answer) <= inst.tol + 1e-9 ? 1 : 0; }
     case 'written': { const c = checksOf(inst, r || ''); return c.filter((x) => x.ok).length / c.length; }
     default: return 0;
   }
@@ -1489,18 +1624,18 @@ const correctText = (inst) => {
   switch (inst.type) {
     case 'choice': return inst.opts.filter((o) => o.ok).map((o) => o.t).join(' · ');
     case 'order': return inst.items.map((t, i) => `${i + 1}. ${t}`).join('  ');
-    case 'map': return inst.answer.map((k) => (inst.map === 'cta' ? CTA_SPOTS[k][2] : k === 'E1' ? 'E-1' : k === 'TUN' ? 'Tunnels' : k.replace(/^P(\d)/, 'Stand $1').replace(/^HP/, 'Holding point ').replace('TWYD', 'Taxiway D'))).join(', ');
+    case 'map': return inst.answer.map((k) => spotName(inst, k)).join(', ');
     case 'number': return `${String(inst.answer).replace(/\.0+$/, '')}${inst.unit ? ` ${inst.unit}` : ''}`;
     case 'written': return inst.model;
     default: return '';
   }
 };
 const yourText = (inst, r) => {
-  if (!answered(inst, r)) return 'No answer';
+  if (!(inst.type === 'order' && r?.order) && !answered(inst, r)) return 'No answer';
   switch (inst.type) {
     case 'choice': return r.map((i) => inst.opts[i].t).join(' · ');
     case 'order': return r.order.map((i, n) => `${n + 1}. ${inst.items[i]}`).join('  ');
-    case 'map': return r.join(', ');
+    case 'map': return r.map((k) => spotName(inst, k)).join(', ');
     default: return String(r);
   }
 };
@@ -1514,22 +1649,24 @@ function questionCard(inst, ctx) {
   const card = h('article', { class: 'card q-card' },
     h('p', { class: 'label q-topic', text: topic ? topic.title : '' }),
     inst.scenario ? h('p', { class: 'q-scenario', text: inst.scenario }) : '',
-    h('p', { class: 'q-prompt', html: inline(inst.prompt) }));
+    h('p', { class: 'q-prompt', html: inline(promptText(inst)) }));
   const help = { choice: isMulti(inst) ? 'Select all that apply.' : 'Select one answer.', order: 'Drag the lines into the right order (or focus a handle and use the arrow keys).',
     map: inst.answer?.length > 1 ? 'Tap all the right places on the map.' : 'Tap the right place on the map.',
-    number: 'Type a number.', written: 'Write your answer as you would say it. It is checked for the key elements.' }[inst.type];
+    number: 'Type a number.', written: 'Write the call as on the radio, each value with its word (squawk 7232, QNH 1020, RWY 04). Digits or words are fine.' }[inst.type];
   card.append(h('p', { class: 'q-help', text: help }));
   const changed = () => ctx.onChange && ctx.onChange(ctx.resp);
   if (inst.type === 'choice') {
     const multi = isMulti(inst);
-    const box = h('div', { class: 'options', role: multi ? 'group' : 'radiogroup' });
+    // Une seule réponse : boutons radio (aria-checked) ; plusieurs : boutons à cocher (aria-pressed)
+    const state = multi ? 'aria-pressed' : 'aria-checked';
+    const box = h('div', { class: 'options', role: multi ? 'group' : 'radiogroup', 'aria-label': 'Answers' });
     inst.opts.forEach((o, i) => {
-      const b = h('button', { type: 'button', class: `opt${multi ? ' multi' : ''}${ctx.resp.includes(i) ? ' sel' : ''}`, 'aria-pressed': String(ctx.resp.includes(i)) },
-        h('span', { class: 'box', 'aria-hidden': 'true' }), h('span', { html: inline(o.t) }));
+      const b = h('button', { type: 'button', class: `opt${multi ? ' multi' : ''}${ctx.resp.includes(i) ? ' sel' : ''}`, role: multi ? null : 'radio', [state]: String(ctx.resp.includes(i)) },
+        h('span', { class: 'box', 'aria-hidden': 'true' }), h('span', { class: 'opt-text', html: inline(o.t) }));
       b.addEventListener('click', () => {
         if (ctx.locked) return;
         ctx.resp = multi ? (ctx.resp.includes(i) ? ctx.resp.filter((x) => x !== i) : [...ctx.resp, i]) : [i];
-        $$('.opt', box).forEach((el, k) => { el.classList.toggle('sel', ctx.resp.includes(k)); el.setAttribute('aria-pressed', String(ctx.resp.includes(k))); });
+        $$('.opt', box).forEach((el, k) => { el.classList.toggle('sel', ctx.resp.includes(k)); el.setAttribute(state, String(ctx.resp.includes(k))); });
         changed();
       });
       box.append(b);
@@ -1557,9 +1694,15 @@ function questionCard(inst, ctx) {
   } else if (inst.type === 'number') {
     const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', value: ctx.resp || '', 'aria-label': 'Your answer', disabled: ctx.locked });
     input.addEventListener('input', () => { ctx.resp = input.value; changed(); });
+    // Touche Entrée (Retour de l'iPad) : comme le bouton principal sous la question (Check, ou Next à l'examen)
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      $('.q-actions button.primary:not(:disabled)', card)?.click();
+    });
     card.append(h('div', { class: 'num-row' }, input, inst.unit ? h('span', { text: inst.unit }) : ''));
   } else if (inst.type === 'written') {
-    const ta = h('textarea', { rows: 3, 'aria-label': 'Your answer', placeholder: 'Write the call…', disabled: ctx.locked, spellcheck: 'false' });
+    const ta = h('textarea', { rows: 3, 'aria-label': 'Your answer', placeholder: 'Write the call…', disabled: ctx.locked, spellcheck: 'false', autocorrect: 'off', autocapitalize: 'none' });
     ta.value = ctx.resp || '';
     ta.addEventListener('input', () => { ctx.resp = ta.value; changed(); });
     card.append(ta);
@@ -1687,19 +1830,39 @@ function orderList(inst, ctx, changed) {
   return list;
 }
 
+/** Éléments clés d'une réponse écrite, trouvés ou non. */
+const checkList = (inst, r) => h('ul', { class: 'checks' }, checksOf(inst, r || '').map((c) => h('li', { class: c.ok ? '' : 'no' },
+  h('span', { class: 'sr-only', text: c.ok ? 'Found: ' : 'Missing: ' }), c.label)));
+/** Explication, sauf si elle ne fait que répéter la réponse modèle. */
+const flat = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+const explainOf = (inst) => (inst.explain && !(inst.type === 'written' && flat(inst.explain) === flat(inst.model)) ? inst.explain : '');
+
 /** Correction affichée sous la question (entraînement et revue de l'examen). */
 function feedback(inst, r, card) {
   const score = grade(inst, r);
   const cls = score === 1 ? '' : score > 0 ? ' part' : ' bad';
   // Marques sur les réponses
+  // Marques lisibles sans les couleurs : picto + mot (et texte pour les lecteurs d'écran)
+  const tag = (ok, text) => h('span', { class: `opt-tag ${ok ? 'ok' : 'no'}` }, glyph(ok ? 'check' : 'cross'), text);
   if (inst.type === 'choice') {
+    const multi = isMulti(inst);
     $$('.opt', card).forEach((el, i) => {
       el.disabled = true;
-      if (inst.opts[i].ok) el.classList.add(r.includes(i) ? 'good' : 'missed');
-      else if (r.includes(i)) el.classList.add('bad');
+      if (inst.opts[i].ok) {
+        el.classList.add(r.includes(i) ? 'good' : 'missed');
+        el.append(tag(true, r.includes(i) ? 'Correct' : multi ? 'Missed' : 'Correct answer'));
+      } else if (r.includes(i)) {
+        el.classList.add('bad');
+        el.append(tag(false, 'Wrong'));
+      }
     });
   } else if (inst.type === 'order') {
-    $$('.order-item', card).forEach((el, pos) => { el.classList.add(r.order[pos] === pos ? 'good' : 'bad'); $$('button', el).forEach((b) => { b.disabled = true; }); });
+    $$('.order-item', card).forEach((el, pos) => {
+      const ok = r.order[pos] === pos;
+      el.classList.add(ok ? 'good' : 'bad');
+      $('.n', el).append(h('span', { class: `ord-mark ${ok ? 'ok' : 'no'}` }, glyph(ok ? 'check' : 'cross'), h('span', { class: 'sr-only', text: ok ? 'right place' : 'wrong place' })));
+      $$('button', el).forEach((b) => { b.disabled = true; });
+    });
   } else if (inst.type === 'map') {
     $$('.spot', card).forEach((g) => {
       const k = g.dataset.spot;
@@ -1711,12 +1874,11 @@ function feedback(inst, r, card) {
   const box = h('div', { class: `feedback${cls}`, role: 'status' },
     h('h3', { text: score === 1 ? 'Correct' : score > 0 ? `Partly right (${pct(score)}%)` : 'Not quite' }));
   if (inst.type === 'written') {
-    box.append(h('ul', { class: 'checks' }, checksOf(inst, r || '').map((c) => h('li', { class: c.ok ? '' : 'no', text: c.label }))),
-      h('p', { text: 'Model answer:' }), h('p', { class: 'model', text: inst.model }));
-  } else if (score < 1 && inst.type !== 'choice') {
+    box.append(checkList(inst, r), h('p', { text: 'Model answer:' }), h('p', { class: 'model', text: inst.model }));
+  } else if (score < 1) {
     box.append(h('p', {}, h('strong', { text: 'Answer: ' }), correctText(inst)));
   }
-  if (inst.explain) box.append(h('p', { html: inline(inst.explain) }));
+  if (explainOf(inst)) box.append(h('p', { html: inline(inst.explain) }));
   box.append(h('p', { class: 'src', text: `Source: ${inst.src}` }));
   return { box, score };
 }
@@ -1731,10 +1893,18 @@ function renderPracticeSetup() {
     h('p', { class: 'label accent', text: 'Practice' }),
     h('h1', { text: 'Practise by topic' }),
     h('p', { class: 'intro', text: 'Tick the topics you want, choose how many questions, and go. You see the answer and its source after each question.' }));
+  // Séance quittée sans la finir (retour, onglet, page rechargée) : on la reprend ou on l'abandonne
+  const z = S.quiz;
+  if (z && z.i < z.items.length) {
+    view().append(h('p', { class: 'gate-msg ok resume' },
+      `You have a practice session in progress: question ${z.i + 1} of ${z.items.length}. `,
+      h('a', { href: '#practice/run', text: 'Resume it' }), ' · ',
+      h('button', { type: 'button', class: 'link', text: 'Discard it', onclick: () => { S.quiz = null; store.del(quizKey()); route(); } })));
+  }
   const list = h('div', { class: 'pick-list' }, S.topics.map((t) => {
     const done = t.questions.filter((x) => q[x.id]).length;
     const cb = h('input', { type: 'checkbox', value: t.id, checked: chosen.has(t.id) });
-    return h('label', { class: 'pick' }, cb, h('span', { text: t.title }), h('small', { text: `${done}/${t.questions.length}` }));
+    return h('label', { class: 'pick' }, cb, h('span', { text: t.title }), h('small', { text: `${done} of ${t.questions.length} answered` }));
   }));
   const chips = h('div', { class: 'chips' });
   const counts = [10, 20, 40, 0];
@@ -1753,14 +1923,14 @@ function renderPracticeSetup() {
   weakOnly.addEventListener('change', refresh);
   startBtn.addEventListener('click', () => startPractice(selected(), count, weakOnly.checked));
   view().append(h('section', { class: 'card' },
-    h('div', { class: 'row between' }, h('h2', { text: 'Topics' }), h('div', { class: 'row' },
+    h('div', { class: 'row between' }, h('h2', { text: 'Topics' }), h('div', { class: 'row pick-all' },
       h('button', { type: 'button', class: 'link', text: 'All', onclick: () => { $$('input[value]', list).forEach((c) => { c.checked = true; }); refresh(); } }),
       h('button', { type: 'button', class: 'link', text: 'None', onclick: () => { $$('input[value]', list).forEach((c) => { c.checked = false; }); refresh(); } }))),
     list,
     h('div', { class: 'setup-row' },
       h('div', {}, h('span', { class: 'label', text: 'Number of questions' }), chips),
       h('label', { class: 'check' }, weakOnly, h('span', { text: 'Only the questions I have not mastered yet' }))),
-    h('div', { class: 'row' }, startBtn, info)));
+    h('div', { class: 'row start-row' }, startBtn, info)));
   refresh();
 }
 function pool(topicIds, weakOnly) {
@@ -1773,33 +1943,53 @@ function startPractice(topicIds, count, weakOnly) {
   const list = shuffle(pool(topicIds, weakOnly));
   const items = (count ? list.slice(0, count) : list).map(instantiate).filter(Boolean);
   if (!items.length) return;
-  S.quiz = { items, i: 0, scores: [], resp: null, checked: false };
+  newQuiz(items);
+}
+function newQuiz(items) {
+  S.quiz = { items, i: 0, scores: [], resps: [], resp: null, checked: false };
+  keepQuiz();
   go('#practice/run');
+}
+// Séance d'entraînement gardée dans localStorage (par élève) : reprise et résultats après un rechargement
+const quizKey = () => `sop-quiz-${S.student}`;
+const keepQuiz = () => store.set(quizKey(), S.quiz);
+function restoreQuiz() {
+  const z = store.get(quizKey());
+  return z && Array.isArray(z.items) && z.items.length && Array.isArray(z.scores) ? { resps: [], ...z } : null;
 }
 function renderQuiz() {
   const z = S.quiz;
   if (z.i >= z.items.length) { renderQuizEnd(); return; }
   const inst = z.items[z.i];
   if (!z.checked) z.resp = blank(inst);
-  const bar = h('div', { class: 'bar' }, h('span', { style: `width:${pct(z.i / z.items.length)}%` }));
-  const ctx = { resp: z.resp, locked: z.checked, onChange: (r) => { z.resp = r; check.disabled = !answered(inst, r); } };
+  const fill = h('span', { style: `width:${pct((z.i + (z.checked ? 1 : 0)) / z.items.length)}%` });
+  const bar = h('div', { class: 'bar' }, fill);
+  const ctx = { resp: z.resp, locked: z.checked, onChange: (r) => { z.resp = r; check.disabled = !canCheck(inst, r); } };
   const card = questionCard(inst, ctx);
-  const check = h('button', { type: 'button', class: 'primary', text: 'Check', disabled: !answered(inst, ctx.resp) });
+  const check = h('button', { type: 'button', class: 'primary', text: 'Check', disabled: !canCheck(inst, ctx.resp) });
   const next = h('button', { type: 'button', class: 'primary', text: z.i + 1 < z.items.length ? 'Next question →' : 'See my results' });
-  const actions = h('div', { class: 'q-actions' }, check, h('button', { type: 'button', class: 'ghost', text: 'Stop', onclick: () => { z.i = z.items.length; renderQuizNow(); } }));
-  check.addEventListener('click', () => {
-    if (!answered(inst, ctx.resp)) return;
-    z.checked = true;
-    z.resp = ctx.resp;
-    const { box, score } = feedback(inst, ctx.resp, card);
-    z.scores[z.i] = score;
+  const actions = h('div', { class: 'q-actions' }, check, h('button', { type: 'button', class: 'ghost', text: 'Stop', onclick: () => { z.i = z.items.length; keepQuiz(); renderQuizNow(); } }));
+  const showFeedback = () => {
+    const { box, score } = feedback(inst, z.resp, card);
     actions.before(box);
     actions.replaceChildren(next);
+    fill.style.width = `${pct((z.i + 1) / z.items.length)}%`;      // la barre compte la réponse qu'on vient de donner
+    return score;
+  };
+  check.addEventListener('click', () => {
+    if (!canCheck(inst, ctx.resp)) return;
+    z.checked = true;
+    z.resp = ctx.resp;
+    const score = showFeedback();
+    z.scores[z.i] = score;
+    z.resps[z.i] = z.resp;
+    keepQuiz();
     next.focus();
     save('answers', { results: [{ id: inst.id, score }] });
   });
-  next.addEventListener('click', () => { z.i++; z.checked = false; renderQuizNow(); });
+  next.addEventListener('click', () => { z.i++; z.checked = false; keepQuiz(); renderQuizNow(); });
   card.append(actions);
+  if (z.checked) showFeedback();                       // page rechargée après « Check » : la correction revient, sans nouvel envoi
   view().replaceChildren(
     h('div', { class: 'quiz-top' }, h('a', { href: '#practice', class: 'link', text: '← Topics' }), bar, h('span', { class: 'quiz-count', text: `${z.i + 1} / ${z.items.length}` })),
     card);
@@ -1807,22 +1997,34 @@ function renderQuiz() {
 function renderQuizNow() { view().replaceChildren(); renderQuiz(); window.scrollTo({ top: 0, behavior: 'instant' }); }
 function renderQuizEnd() {
   const z = S.quiz;
-  const done = z.scores.filter((s) => s !== undefined);
+  const done = z.scores.filter((s) => s !== undefined && s !== null);
   const total = done.reduce((a, b) => a + b, 0);
   const rate = done.length ? total / done.length : 0;
-  const missed = z.items.map((inst, i) => ({ inst, s: z.scores[i] })).filter((x) => x.s !== undefined && x.s < 1);
+  const missed = z.items.map((inst, i) => ({ inst, s: z.scores[i], r: z.resps?.[i] })).filter((x) => typeof x.s === 'number' && x.s < 1);
+  // Nouvelle séance avec les questions manquées, tirées à neuf (options remélangées, valeurs régénérées)
+  const retry = () => {
+    const byId = new Map(allQuestions().map((q) => [q.id, q]));
+    const items = missed.map(({ inst }) => byId.get(inst.id)).filter(Boolean).map(instantiate).filter(Boolean);
+    if (items.length) newQuiz(items);
+  };
   view().replaceChildren(
     h('p', { class: 'label accent', text: 'Practice' }),
     h('h1', { text: done.length ? `${pct(rate)}% correct` : 'Session stopped' }),
     h('p', { class: 'intro', text: done.length ? `${plural(done.length, 'question')} answered, ${missed.length} to review.` : 'No answer this time.' }),
-    missed.length ? h('section', { class: 'card' }, h('h2', { text: 'To review' }), h('div', { class: 'review-list' }, missed.map(({ inst, s }) => h('div', { class: `review-item ${s > 0 ? 'part' : 'bad'}` },
-      h('p', { html: `<strong>${inline(inst.scenario ? `${inst.scenario} ${inst.prompt}` : inst.prompt)}</strong>` }),
-      h('p', {}, h('strong', { text: 'Answer: ' }), correctText(inst)),
-      inst.explain ? h('p', { class: 'muted', html: inline(inst.explain) }) : '', h('p', { class: 'src', text: `Source: ${inst.src}` }))))) : '',
+    missed.length ? h('section', { class: 'card' }, h('h2', { text: 'To review' }), h('div', { class: 'review-list' }, missed.map(({ inst, s, r }) => h('div', { class: `review-item ${s > 0 ? 'part' : 'bad'}` },
+      statusLabel(s),
+      h('p', { html: `<strong>${inline(inst.scenario ? `${inst.scenario} ${promptText(inst)}` : promptText(inst))}</strong>` }),
+      r !== undefined && r !== null ? h('p', { class: 'your' }, h('strong', { text: 'Your answer: ' }), yourText(inst, r)) : '',
+      h('p', {}, h('strong', { text: inst.type === 'written' ? 'Model answer: ' : 'Answer: ' }), correctText(inst)),
+      explainOf(inst) ? h('p', { class: 'muted', html: inline(inst.explain) }) : '', h('p', { class: 'src', text: `Source: ${inst.src}` }))))) : '',
     h('div', { class: 'row' },
-      h('button', { type: 'button', class: 'primary', text: 'Practise again', onclick: () => go('#practice') }),
+      missed.length ? h('button', { type: 'button', class: 'primary', onclick: retry }, glyph('rotate'), 'Retry the ones I missed') : '',
+      h('button', { type: 'button', class: missed.length ? 'ghost' : 'primary', text: 'Practise again', onclick: () => go('#practice') }),
       h('a', { class: 'button', href: '#home', text: 'Home', style: 'background:transparent;color:var(--ink);border-color:var(--line-strong)' })));
 }
+/** Résultat d'une question en mots et en picto (pas seulement la couleur du bord). */
+const statusLabel = (s, extra = '') => h('p', { class: `label status ${s === 1 ? 'ok' : s > 0 ? 'part' : 'no'}` },
+  glyph(s === 1 ? 'check' : s > 0 ? 'half' : 'cross'), `${s === 1 ? 'Right' : s > 0 ? 'Partly right' : 'Wrong'}${extra}`);
 
 // ----- Examen blanc -----
 const runKey = () => `sop-exam-${S.student}`;
@@ -1830,7 +2032,28 @@ function restoreRun() {
   const r = store.get(runKey());
   return r && Array.isArray(r.items) ? r : null;
 }
-const keepRun = () => store.set(runKey(), S.run);
+/** Garde l'examen en cours ; jamais par-dessus le même examen déjà fini dans un autre onglet. */
+function keepRun() {
+  clearTimeout(S.keepTimer);
+  const old = store.get(runKey());
+  if (old?.done && S.run && old.started === S.run.started && !S.run.done) return;
+  store.set(runKey(), S.run);
+}
+window.addEventListener('pagehide', () => { if (S.run && !S.run.done) keepRun(); });
+
+/** Fenêtre dans la page (à la place de confirm()) : renvoie la valeur du bouton touché, null pour Échap. */
+function askDialog(title, text, buttons) {
+  return new Promise((resolve) => {
+    const dlg = h('dialog', { class: 'dlg', 'aria-labelledby': 'dlgTitle' },
+      h('h2', { id: 'dlgTitle', text: title }), text ? h('p', { text }) : '',
+      h('div', { class: 'row dlg-actions' }, buttons.map(([label, value, cls]) => h('button', { type: 'button', class: cls || 'ghost', text: label,
+        onclick: () => { dlg.close(); resolve(value); } }))));
+    dlg.addEventListener('cancel', () => resolve(null));
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+  });
+}
 
 /** Tirage pondéré : chaque chapitre pèse son nombre de questions (plus forts restes). */
 function examPick(n) {
@@ -1856,7 +2079,9 @@ function renderExamIntro() {
   );
   if (S.run && !S.run.done) {
     view().append(h('div', { class: 'row' }, h('a', { class: 'button', href: '#exam/run', text: 'Resume the exam in progress' }),
-      h('button', { type: 'button', class: 'ghost', text: 'Abandon it', onclick: () => { if (confirm('Abandon this exam? It will not be counted.')) { store.del(runKey()); S.run = null; route(); } } })));
+      h('button', { type: 'button', class: 'ghost', text: 'Abandon it', onclick: async () => {
+        if (await askDialog('Abandon this exam?', 'It will not be counted or saved.', [['Keep it', false], ['Abandon it', true, 'primary']])) quitExam();
+      } })));
   } else {
     view().append(h('button', { type: 'button', class: 'primary', text: 'Start the exam', onclick: startExam }));
   }
@@ -1866,7 +2091,7 @@ function renderExamIntro() {
       h('thead', {}, h('tr', {}, h('th', { text: 'Date' }), h('th', { text: 'Score' }), h('th', { text: 'Result' }), h('th', { text: 'Time' }))),
       h('tbody', {}, exams.slice(0, 15).map((e) => h('tr', {},
         h('td', { text: new Date(e.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }),
-        h('td', { text: `${e.score}%` }), h('td', { class: e.pass ? 'pass' : 'fail', text: e.pass ? 'Passed' : 'Not passed' }), h('td', { text: `${e.min} min` }))))))));
+        h('td', { text: `${e.score}%` }), h('td', { class: e.pass ? 'pass' : 'fail', text: e.pass ? 'Passed' : 'Not passed' }), h('td', {}, hm(e.min)))))))));
   }
 }
 function startExam() {
@@ -1888,26 +2113,56 @@ function renderExamRun() {
   tick();
   if (R.done) return;                                   // temps écoulé pendant l'absence : résultats
   S.timer = setInterval(tick, 1000);
-  const grid = h('div', { class: 'qgrid', 'aria-label': 'Questions' });
-  const drawGrid = () => grid.replaceChildren(...R.items.map((it, k) => h('button', { type: 'button',
-    class: `${answered(it, R.resp[k]) ? 'done' : ''}${k === R.i ? ' cur' : ''}`, text: k + 1, 'aria-label': `Question ${k + 1}`,
-    onclick: () => { R.i = k; keepRun(); rerun(); } })));
-  drawGrid();
-  const ctx = { resp: R.resp[R.i], locked: false, onChange: (r) => { R.resp[R.i] = r; keepRun(); drawGrid(); } };
+  const gridLabel = (k) => `Question ${k + 1}${answered(R.items[k], R.resp[k]) ? ', answered' : ''}${k === R.i ? ', current' : ''}`;
+  const grid = h('nav', { class: 'qgrid', 'aria-label': 'Questions' }, R.items.map((it, k) => h('button', { type: 'button',
+    class: `${answered(it, R.resp[k]) ? 'done' : ''}${k === R.i ? ' cur' : ''}`, text: k + 1, 'aria-label': gridLabel(k),
+    'aria-current': k === R.i ? 'step' : null, onclick: () => { R.i = k; keepRun(); rerun(); } })));
+  const fill = h('span');
+  const drawProgress = () => { fill.style.width = `${pct(R.resp.filter((r, k) => answered(R.items[k], r)).length / R.items.length)}%`; };
+  drawProgress();
+  // Réponse modifiée : seul le bouton de la question en cours change ; sauvegarde regroupée pendant la frappe
+  const ctx = { resp: R.resp[R.i], locked: false, onChange: (r) => {
+    R.resp[R.i] = r;
+    const b = grid.children[R.i];
+    b.classList.toggle('done', answered(inst, r));
+    b.setAttribute('aria-label', gridLabel(R.i));
+    drawProgress();
+    clearTimeout(S.keepTimer);
+    S.keepTimer = setTimeout(keepRun, 400);
+  } };
   const card = questionCard(inst, ctx);
   card.append(h('div', { class: 'q-actions' },
     h('button', { type: 'button', class: 'ghost', text: '← Previous', disabled: R.i === 0, onclick: () => { R.i--; keepRun(); rerun(); } }),
     R.i + 1 < R.items.length ? h('button', { type: 'button', class: 'primary', text: 'Next →', onclick: () => { R.i++; keepRun(); rerun(); } }) : '',
-    h('button', { type: 'button', class: R.i + 1 < R.items.length ? 'ghost' : 'accent', text: 'Finish the exam', onclick: () => {
+    h('button', { type: 'button', class: R.i + 1 < R.items.length ? 'ghost' : 'accent', text: 'Finish the exam', onclick: async () => {
+      keepRun();
       const missing = R.items.filter((it, k) => !answered(it, R.resp[k])).length;
-      if (missing && !confirm(`${plural(missing, 'question')} without an answer. Finish anyway?`)) return;
-      finishExam(false);
+      const choice = await askDialog('Finish the exam?',
+        missing ? `${plural(missing, 'question')} without an answer: ${missing === 1 ? 'it counts' : 'they count'} as wrong.` : 'All questions have an answer. You get your score and the corrections.',
+        [['Keep going', null], ['Quit without saving', 'quit'], ['Finish', 'finish', 'primary']]);
+      if (S.run !== R || R.done) return;                // temps écoulé pendant la question
+      if (choice === 'finish') finishExam(false);
+      else if (choice === 'quit' && await askDialog('Quit without saving?', 'This exam is not scored and not added to your history.', [['Keep going', false], ['Quit', true, 'primary']])) quitExam();
     } })));
   view().replaceChildren(
     h('div', { class: 'quiz-top' }, h('span', { class: 'label accent', text: 'Exam mode' }),
-      h('div', { class: 'bar' }, h('span', { style: `width:${pct(R.resp.filter((r, k) => answered(R.items[k], r)).length / R.items.length)}%` })),
+      h('div', { class: 'bar' }, fill),
       h('span', { class: 'quiz-count', text: `${R.i + 1} / ${R.items.length}` }), timer),
     card, grid);
+}
+/** Score d'un examen par chapitre : { chapitre: [points, questions] }. */
+function examTopics(R) {
+  const topics = {};
+  R.items.forEach((it, k) => { topics[it.topic] ??= [0, 0]; topics[it.topic][0] += R.scores[k]; topics[it.topic][1]++; });
+  return topics;
+}
+/** Examen abandonné : ni noté, ni envoyé. */
+function quitExam() {
+  clearInterval(S.timer);
+  clearTimeout(S.keepTimer);
+  store.del(runKey());
+  S.run = null;
+  go('#exam');
 }
 function rerun() { clearInterval(S.timer); view().replaceChildren(); renderExamRun(); window.scrollTo({ top: 0, behavior: 'instant' }); }
 
@@ -1915,17 +2170,19 @@ function finishExam(timeUp) {
   clearInterval(S.timer);
   const R = S.run;
   if (!R || R.done) return;
+  const old = store.get(runKey());
+  if (old?.done && old.started === R.started) { S.run = old; go('#exam/result'); return; }   // déjà fini dans un autre onglet
   R.scores = R.items.map((it, k) => (answered(it, R.resp[k]) ? grade(it, R.resp[k]) : 0));
   const points = R.scores.reduce((a, b) => a + b, 0);
   R.score = Math.round((100 * points) / R.items.length);
   R.pass = R.score >= S.exam.pass;
   R.minutes = Math.max(1, Math.round((Math.min(Date.now(), R.deadline) - R.started) / 60000));
   R.timeUp = timeUp;
+  R.topics = examTopics(R);
   R.done = true;
   keepRun();
-  const topics = {};
-  R.items.forEach((it, k) => { topics[it.topic] ??= [0, 0]; topics[it.topic][0] += R.scores[k]; topics[it.topic][1]++; });
-  save('exam', { score: R.score, pass: R.pass, n: R.items.length, min: R.minutes, topics });
+  // Dans la file, l'examen part avant ses réponses ; « started » (heure de début, ms) : le serveur ignore un examen déjà reçu
+  save('exam', { score: R.score, pass: R.pass, n: R.items.length, min: R.minutes, topics: R.topics, started: R.started });
   save('answers', { results: R.items.map((it, k) => ({ id: it.id, score: R.scores[k] })).filter((x, k) => answered(R.items[k], R.resp[k])) });
   go('#exam/result');
 }
@@ -1933,8 +2190,7 @@ function finishExam(timeUp) {
 function renderExamResult() {
   const R = S.run;
   const ring = h('div', { class: `score-ring ${R.pass ? 'pass' : 'fail'}`, style: `--p:${R.score}` }, h('span', { text: `${R.score}%` }));
-  const topics = {};
-  R.items.forEach((it, k) => { topics[it.topic] ??= [0, 0]; topics[it.topic][0] += R.scores[k]; topics[it.topic][1]++; });
+  const topics = R.topics || examTopics(R);           // examen fini avant cette version : pas encore de R.topics
   view().append(
     h('p', { class: 'label accent', text: 'Exam mode' }),
     h('section', { class: 'card score-hero' }, ring, h('div', {},
@@ -1944,18 +2200,24 @@ function renderExamResult() {
     h('section', { class: 'card' }, h('h2', { text: 'By topic' }), h('ul', { class: 'topic-scores' },
       Object.entries(topics).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([id, [p, n]]) => {
         const b = h('div', { class: `bar${p / n >= S.exam.pass / 100 ? ' ok' : ''}` }, h('span', { style: `width:${pct(p / n)}%` }));
-        return h('li', {}, h('span', { text: topicById(id)?.title || id }), b, h('span', { class: 'pct', text: `${Math.round(p * 10) / 10}/${n}` }));
+        return h('li', {}, h('span', { text: `${topicById(id)?.title || id} (${n})` }), b, h('span', { class: 'pct', text: `${pct(p / n)}%` }));
       }))),
     h('h2', { text: 'Corrections', style: 'margin-top:1.6rem' }),
     h('div', { class: 'review-list' }, R.items.map((it, k) => ({ it, k })).sort((a, b) => R.scores[a.k] - R.scores[b.k]).map(({ it, k }) => {
       const s = R.scores[k];
+      const r = R.resp[k];
+      // Carte : le point touché (rouge s'il est faux) et le bon point (vert), sur la carte avec les noms
+      const bad = it.type === 'map' && Array.isArray(r) ? r.filter((x) => !it.answer.includes(x)) : [];
+      const map = it.type === 'map' ? h('figure', { class: 'figure review-map' }, mapSvg(it.map, it.layer, { good: it.answer, bad }),
+        h('figcaption', { class: 'fig-note', text: `Green ring: the right place.${bad.length ? ' Red ring: where you tapped.' : ''}` })) : '';
       return h('div', { class: `review-item ${s === 1 ? '' : s > 0 ? 'part' : 'bad'}` },
-        h('p', { class: 'label', text: `Question ${k + 1} · ${topicById(it.topic)?.title || ''}` }),
-        h('p', { html: `<strong>${inline(it.scenario ? `${it.scenario} ${it.prompt}` : it.prompt)}</strong>` }),
-        h('p', { class: 'your' }, h('strong', { text: 'Your answer: ' }), yourText(it, R.resp[k])),
-        it.type === 'written' && answered(it, R.resp[k]) ? h('ul', { class: 'checks' }, checksOf(it, R.resp[k]).map((c) => h('li', { class: c.ok ? '' : 'no', text: c.label }))) : '',
+        statusLabel(s, ` · Question ${k + 1} · ${topicById(it.topic)?.title || ''}`),
+        h('p', { html: `<strong>${inline(it.scenario ? `${it.scenario} ${promptText(it)}` : promptText(it))}</strong>` }),
+        h('p', { class: 'your' }, h('strong', { text: 'Your answer: ' }), yourText(it, r)),
+        it.type === 'written' && answered(it, r) ? checkList(it, r) : '',
         s < 1 ? h('p', {}, h('strong', { text: it.type === 'written' ? 'Model answer: ' : 'Answer: ' }), correctText(it)) : '',
-        it.explain ? h('p', { class: 'muted', html: inline(it.explain) }) : '',
+        map,
+        explainOf(it) ? h('p', { class: 'muted', html: inline(it.explain) }) : '',
         h('p', { class: 'src', text: `Source: ${it.src}` }));
     })));
 }
@@ -1966,9 +2228,15 @@ async function checkVersion() {
   if (!mine || mine === 'dev') return;
   try {
     const v = await (await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' })).json();
-    if (v.version && v.version !== mine && !(S.run && !S.run.done)) location.reload();
+    if (!v.version || v.version === mine) return;
+    // Rien à perdre : on recharge. Sinon (entraînement, vérification rapide, examen, texte tapé) : bandeau à toucher
+    const typed = $$('input:not([type=checkbox]):not([type=hidden]), textarea').some((el) => el.value.trim() !== '');
+    const busy = (S.quiz && S.quiz.i < S.quiz.items.length) || $('.qc[data-busy]') || (S.run && !S.run.done) || typed || $('dialog[open]');
+    if (!busy) location.reload();
+    else $('#newVersion').hidden = false;
   } catch (e) { /* hors ligne */ }
 }
+$('#newVersion button').addEventListener('click', () => { if (S.run && !S.run.done) keepRun(); location.reload(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
 
 // Démarrage : prix de l'achat, puis retour de PayPal (?paypal=return|cancel) ou page normale

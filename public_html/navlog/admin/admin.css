@@ -85,7 +85,7 @@ td.actions > * + * { margin-left: .4rem; }
 .sop-item.fix { border-left-color: var(--accent); }
 .sop-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; }
 .sop-kind { font: 600 .7rem var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: .1rem .45rem; border-radius: 4px; background: var(--panel-2); }
-.sop-kind.section { color: var(--accent); }
+.sop-kind.section, .sop-kind.intro { color: var(--accent); }
 .sop-changed { font: 600 .75rem var(--mono); color: var(--danger); }
 .sop-src { font: 500 .78rem var(--mono); color: var(--ink-soft); margin: .25rem 0 .5rem; }
 .sop-body { font-size: .93rem; max-width: 52rem; }

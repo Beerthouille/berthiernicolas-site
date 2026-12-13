@@ -18,7 +18,9 @@
 //   GET  ?action=progress  progression de l'élève
 //   POST ?action=read      { topic, read }              chapitre lu / plus lu
 //   POST ?action=answers   { results: [{id, score}] }   réponses d'entraînement (score 0..1)
-//   POST ?action=exam      { score, pass, n, min, topics: {chapitre: [points, total]} }
+//   POST ?action=exam      { score, n, min, started, topics: {chapitre: [points, total]} } ; réussite calculée ici
+//                          (note de _config.json) ; même « started » (ms) déjà reçu : ignoré, 200 + progression
+//   read, answers, exam : 1200 envois par heure et par élève au plus (429 too_many_attempts)
 // Mot de passe oublié, abonnement : sur Navlog Maker (api/index.php).
 // =====================================================================
 declare(strict_types=1);
@@ -174,6 +176,16 @@ try {
         reply(200, ['token' => $accounts->token($student, null, $days)]);
     }
 
+    $progress = new Progress($varDir);
+    if ($action === 'progress' && $method === 'GET') {
+        reply(200, ['progress' => $progress->get($student)]);
+    }
+    // Le contenu (11 fichiers Markdown + relecture) n'est lu que pour les actions qui s'en servent
+    if (!in_array($action, ['content', 'read', 'answers', 'exam'], true)) reply(404, ['error' => 'action']);
+    // Envois de progression : bornés (sinon un jeton suffit pour gonfler sans fin le journal du mois) ;
+    // 1200 par heure : un élève très rapide (une réponse toutes les 3 s pendant une heure) n'est jamais freiné
+    if ($method === 'POST' && !$access->allowed('sopwrite', $student, 1200, 3600)) reply(429, ['error' => 'too_many_attempts']);
+
     $content = new Content($appDir . '/data/sop');
     $review = new Review($varDir);
     // Aperçu : tout le contenu visible, relu ou non, pour le compte de l'administrateur (essais en ligne avant
@@ -181,7 +193,6 @@ try {
     $preview = in_array($student, SOP_PREVIEW, true) || ($local && getenv('SOP_SHOW_ALL') === '1');
     $approved = $preview ? static fn(): bool => true : $review->approver();
     $topics = $content->published($approved);
-    $progress = new Progress($varDir);
     $log = UsageLog::sop($varDir . '/logs');                   // activité pour l'admin (12 mois, sans adresse IP)
 
     if ($action === 'content' && $method === 'GET') {
@@ -193,14 +204,11 @@ try {
             'preview' => $preview,
             'codeCheck' => StudentAccounts::codeCheck($account),
             'exam' => $content->exam(),
-            'topics' => array_map(static fn($t) => array_diff_key($t, ['file' => 1]) + [
+            'topics' => array_map(static fn($t) => array_diff_key($t, ['file' => 1, 'hash' => 1]) + [
                 'sections' => array_map($clean, $t['sections']),
                 'questions' => array_map($clean, $t['questions']),
             ], $topics),
         ]);
-    }
-    if ($action === 'progress' && $method === 'GET') {
-        reply(200, ['progress' => $progress->get($student)]);
     }
     $knownTopics = array_flip(array_column($topics, 'id'));
     if ($action === 'read' && $method === 'POST') {
@@ -226,7 +234,9 @@ try {
         reply(200, ['progress' => $p]);
     }
     if ($action === 'exam' && $method === 'POST') {
-        $p = $progress->exam($student, body(20_000), $knownTopics);
+        $p = $progress->exam($student, body(20_000), $knownTopics, $content->exam()['pass']);
+        // Examen déjà reçu (même « started », page qui renvoie) : rien de plus, ni au journal
+        if ($p === null) reply(200, ['progress' => $progress->get($student)]);
         $e = end($p['exams']);
         if (is_array($e)) $log->add($student, 'exam', ['score' => $e['score'], 'pass' => $e['pass'], 'n' => $e['n'], 'min' => $e['min']]);
         reply(200, ['progress' => $p]);

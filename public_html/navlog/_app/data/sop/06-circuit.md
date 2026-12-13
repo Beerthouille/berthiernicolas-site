@@ -16,7 +16,7 @@ key: Go around if | too high or too low, speed above **VREF +10 kt** or below **
 key: Go-around | pitch up and full power together, "Flaps" to T/O, **60 kt**
 
 ## Take-off and callouts
-src: Phase 1 TM p.34, p.43 · P2008 SOP p.36 · PS28/P2002 SOP p.38
+src: Phase 1 TM p.34, p.43, p.77 · P2008 SOP p.36 · PS28/P2002 SOP p.38
 Line up on the centreline, feet on the floor, steer with the rudder pedals only, and apply power smoothly without delay.
 
 Keep **right rudder** during the whole take-off (the propeller turns to the right).
@@ -28,6 +28,7 @@ Keep **right rudder** during the whole take-off (the propeller turns to the righ
 | Positive VS, altimeter climbing | "Positive climb" | |
 !> At **40 kt** check the engine instruments: any of them out of limits means **take-off rejected** ("STOP").
 Normal take-off: rotate at **55 kt**, trim for **60 kt**. A common mistake is to stop climbing when you lower the nose.
+> Simulated engine failure after Vr (training): it starts at least **60 ft** above the runway, with enough runway left to land back (or touch-and-go). Never train two simulated emergencies at the same time: each one is trained separately.
 check: circ-callouts, circ-reject, circ-trim
 
 ## The legs of the circuit
@@ -48,7 +49,7 @@ Key ingredients for a smooth touchdown: proper speed on final, stable approach, 
 check: circ-balloon, circ-flare-look
 
 ## Unstable approach and go-around
-src: Phase 1 TM p.62 · P2008 SOP p.54, p.57–58, p.74 · PS28/P2002 SOP p.56, p.59–60, p.75
+src: P2008 SOP p.54, p.57–58, p.74 · PS28/P2002 SOP p.56, p.59–60, p.75 · Phase 1 TM p.62–63
 A go-around must be started when **one or more** of these criteria exist:
 - too **high** on final
 - too **low** on final
@@ -57,6 +58,8 @@ A go-around must be started when **one or more** of these criteria exist:
 - sink rate above **500 ft/min**
 - excessive **centreline deviation**
 A go-around is also flown when the runway is not suitable for landing (for example, runway occupied).
+
+Being high on final may look easy to solve by landing long on a long runway. But it can end in a hard landing, because your references change and the speed may become unstable.
 ### When anyone calls "Go around"
 1. Call **"GO AROUND!"**, pitch up and apply **full power** together
 2. Call **"Flaps"** and set the **T/O position** (P2008 T.O., PS28 12°, P2002 15°)
@@ -78,11 +81,11 @@ During the take-off run, what do you check at 40 kt?
 
 ? circ-reject | choice | Phase 1 TM p.43
 At 40 kt one engine instrument is out of limits. What do you do?
-+ Reject the take-off: call "STOP" and follow the aircraft SOP
++ Reject the take-off: call "STOP"
 - Continue and climb straight ahead
 - Continue to rotation and decide in the air
 - Reduce power to half and continue
-= Any instrument out of limits means take-off rejected: "STOP".
+= Any instrument out of limits means take-off rejected: call "STOP" and follow the steps in the aircraft SOP.
 
 ? circ-callouts | order | Phase 1 TM p.34 · P2008 SOP p.35–36
 Put the take-off callouts in order.
@@ -98,7 +101,7 @@ During the take-off run, which rudder do you need, and why?
 + Right rudder, because the propeller turns to the right
 - Left rudder, because the propeller turns to the right
 - No rudder, the nosewheel steers
-- Brakes rather than rudder
+- Differential brakes rather than rudder, to stay straight
 = Right rudder during the whole take-off; never brakes.
 
 ? circ-trim | choice | Phase 1 TM p.43
@@ -128,7 +131,7 @@ Up to what height do you keep the runway track on upwind?
 
 ? circ-crosswind | choice | Phase 1 TM p.57
 What do you do on the crosswind leg?
-+ Keep climbing to circuit altitude, at 90° to the runway, correcting for the wind
++ Keep climbing to circuit altitude
 - Level off at 500 ft AGL and configure
 - Descend to 1000 ft AGL
 - Call "crosswind" to AFIS
@@ -149,6 +152,8 @@ Abeam the threshold on downwind, what do you do? (select all that apply)
 + Fuel pump ON
 + Carburettor heat as required
 - Flaps full
+- Fuel pump OFF
+- Turn base
 = Abeam the threshold: reduce speed, flaps T/O, fuel pump on, carb heat as required.
 
 ? circ-base-turn | choice | Phase 1 TM p.58
@@ -164,7 +169,7 @@ On final, what is the rule for speed and altitude?
 + Pitch for speed, power for altitude
 - Power for speed, pitch for altitude
 - Trim for altitude, flaps for speed
-- Rudder for speed, ailerons for altitude
+- Pitch for speed, flaps for altitude
 = Pitch for speed, power for altitude.
 
 ? circ-flaps-std | choice | Phase 1 TM p.59
@@ -173,7 +178,7 @@ What is the standard landing configuration?
 - Flaps T/O
 + Flaps full
 - Flaps as the instructor decides
-= Standard landing is with full flaps.
+= Standard landing is with full flaps. Set them once established on final, and expect the change in pitch and power.
 
 ? circ-legs | order | Phase 1 TM p.57–59
 Put the legs of the circuit in order after take-off.
@@ -189,8 +194,11 @@ Which of these are unstable approach criteria? (select all that apply)
 + Speed above VREF +10 kt
 + Speed below VREF
 + Excessive centreline deviation
-+ Too low on final
++ Too high on final
++ Sink rate 700 ft/min
 - Speed at VREF +5 kt
+- Sink rate 400 ft/min
+- Light crosswind within the limits
 = High or low on final, speed above VREF +10 kt or below VREF, sink rate above 500 ft/min, excessive centreline deviation.
 
 ? circ-unstable-speed | choice | P2008 SOP p.54, p.74 · PS28/P2002 SOP p.56, p.75
@@ -203,11 +211,11 @@ Full flaps, VREF 60 kt. On final your speed drops to 58 kt. What do you do?
 
 ? circ-high-final | choice | Phase 1 TM p.62
 You are high on final on a long runway. Why should you still go around?
-+ Landing long can lead to a hard landing with changed references or an unstable speed
++ Landing long can end in a hard landing
 - You shouldn't: on a long runway it is fine to land long
 - Because AFIS will ask you to
 - Because you will exceed the flap speed
-= Being high may seem solvable on a long runway, but it can result in a hard landing: go around.
+= Being high on final is an unstable approach. Landing long may look fine on a long runway, but your references change and the speed may become unstable: you risk a hard landing, so go around.
 
 ? circ-ga-steps | order | P2008 SOP p.57–58 · PS28/P2002 SOP p.59–60
 Someone calls "Go around". Put the actions in order.
@@ -220,18 +228,18 @@ Someone calls "Go around". Put the actions in order.
 ? circ-ga-flaps | choice | P2008 SOP p.57 · PS28/P2002 SOP p.59
 During a go-around from full flaps, when do you first move the flaps, and to which position?
 - Immediately, flaps up
-+ On the "Flaps" call, as soon as power and pitch are set, to the T/O position
-- At 400 ft AGL, directly to flaps up
++ On the "Flaps" call, to the T/O position
+- At 400 ft AGL, directly from full to flaps up
 - Leave them at full until downwind
-= On the "Flaps" call, to T/O: P2008 T.O., PS28 12°, P2002 15°.
+= On the "Flaps" call, as soon as power and pitch are set, to T/O: P2008 T.O., PS28 12°, P2002 15°.
 
 ? circ-ga-runway | choice | Phase 1 TM p.62
 Apart from an unstable approach, when must you go around?
-+ When the runway is not suitable for landing, for example occupied
++ When the runway is not suitable for landing
 - When AFIS has not given you the wind
-- When the instructor is talking
+- When there is a light crosswind within the limits
 - Only when the stall warning sounds
-= A go-around must be flown whenever the runway is not suitable for landing (e.g. runway engaged).
+= A go-around must be flown whenever the runway is not suitable for landing, for example when it is occupied.
 
 ? circ-balloon | choice | Phase 1 TM p.84–85
 You balloon heavily during the flare. What is the best action?
@@ -243,24 +251,24 @@ You balloon heavily during the flare. What is the best action?
 
 ? circ-balloon-cause | choice | Phase 1 TM p.84
 What causes ballooning?
-+ Increasing the pitch attitude too fast during the flare
++ Pulling up too fast in the flare
 - Too low a speed on final
-- Landing with full flaps
+- Landing with full flaps in calm wind
 - A tailwind on final
 = Thinking the aircraft sinks too fast, the pilot pulls too quickly: the aircraft climbs, close to the stall.
 
 ? circ-flare-look | choice | Phase 1 TM p.61
 During the flare, where do you look?
 - At the airspeed indicator
-+ At the nose of the aircraft and the end of the runway
-- Straight down at the runway numbers
++ At the nose and the end of the runway
+- Straight down at the runway just ahead of the nose
 - At the altimeter
 = Transition to looking at the nose and the end of the runway; small, soft and precise inputs.
 
 ? circ-all-flaps | choice | Phase 1 TM p.85, p.89
 During the touch-and-go missions and the solo check, which landings must you practise?
-+ Landings with all flap settings and their go-arounds
-- Only full-flap landings
++ All flap settings, with their go-arounds
+- Only full-flap landings, the standard configuration
 - Only flapless landings
 - Only short-field landings
 = All flap settings and their corresponding go-arounds; failing to do so in mission 14 fails the solo check.
@@ -268,15 +276,23 @@ During the touch-and-go missions and the solo check, which landings must you pra
 ? circ-simeng-60 | choice | Phase 1 TM p.77
 For a simulated engine failure after Vr, what is the minimum height above the runway to start the manoeuvre?
 - 30 ft
-+ 60 ft, with enough runway to land back
++ 60 ft
 - 200 ft
 - 500 ft
-= At least 60 ft above the runway and sufficient runway length to land back (or touch-and-go).
+= At least 60 ft above the runway, and with enough runway left to land back (or touch-and-go).
 
 ? circ-concurrent | choice | Phase 1 TM p.77
 Can two simulated emergencies be trained at the same time?
-- Yes, it is more realistic
+- Yes, once each one has been trained separately
 + No, concurrent emergencies are prohibited
 - Only with the instructor's approval
 - Only outside AFIS hours
 = Concurrent emergencies are prohibited; each one must be trained separately.
+
+? circ-ga-noflap | choice | P2008 SOP p.57 · PS28/P2002 SOP p.59
+You fly an approach with flaps 0° and someone calls "Go around". What do you do with the flaps?
++ Leave them at 0°
+- Set T/O flaps on the "Flaps" call
+- Set full flaps for more lift
+- Set T/O flaps at 400 ft AGL
+= If the approach was flown with T/O flaps or flaps 0°, that flap setting stays unchanged during the go-around.

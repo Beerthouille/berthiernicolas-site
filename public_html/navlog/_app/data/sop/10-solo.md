@@ -40,10 +40,10 @@ With the approval of the FI SUP and the FI you went with: **LEBB**, and **LEAS**
 | Destination | Limitation |
 | LEVD Valladolid | do **not use the NE point**; max **1 solo** at a time in the CTR; **no touch-and-go**, full stop only |
 | LEXJ Santander | winds 120°–180° above **15 kt**: FI discretion; climb **FL085** or above for radio contact or relay with LEVT |
-| LEBB Bilbao | approval of FI SUP + FI; **no triangular**; winds 120°–180° above 10 kt: FI discretion |
-| LESO San Sebastián | winds 120°–180° above 10 kt: FI discretion |
+| LEBB Bilbao | approval of FI SUP + FI; **no triangular**; solo: **not approved** with winds 120°–180° above **8 kt** (with an FI: above 10 kt, FI discretion) |
+| LESO San Sebastián | solo: **not approved** with winds 120°–180° above **8 kt** (with an FI: above 10 kt, FI discretion) |
 | LEVT Vitoria | possible cross-country in the **last period** |
-> Solo flight manual: solo flights to **LESO and LEBB are not approved with winds 120°–180° above 8 kt**.
+> The 10 kt limit (FI discretion) comes from the Phase 3 TM and applies with an instructor. For **solo** flights to LESO and LEBB, the Solo flight manual limit is **8 kt**.
 - Last period cross-countries may be limited to LEVT or LERJ (if open). LELN and LEVD require a **full stop landing**: think about the time.
 check: solo-ph2-dest, solo-levd-rules, solo-lebb-wind
 
@@ -88,11 +88,11 @@ check: solo-first-callsign, solo-first-content
 
 ? solo-arrive | choice | Solo FM p.19, p.22
 Before a solo flight, where do you go when you arrive?
-+ To the FI SUP room, waiting outside to brief the flight
-- Straight to the aircraft
++ Outside the FI SUP room
+- Straight to the aircraft, to start the walk-around
 - To the AFIS office
 - To dispatch, to collect the keys
-= Go to the FI SUP room and wait outside to brief the details of your flight.
+= Go to the FI SUP room and wait outside to brief the details of your flight with the FI SUP.
 
 ? solo-navlogs-local | choice | Solo FM p.10
 How many nav logs for a solo local navigation?
@@ -108,7 +108,7 @@ How many nav logs for a cross-country?
 - 3
 + 4
 - 6
-= 4: one per leg, for two planned airports.
+= 2 legs (out and back) × 2 planned airports (your destination and a reserve one) = 4 nav logs.
 
 ? solo-mb-xc | choice | Solo FM p.10
 How many M&B sheets for a cross-country?
@@ -144,14 +144,14 @@ To fly an aircraft type solo, when must your last flight on that type have been?
 
 ? solo-dest-visited | choice | Solo FM p.20, p.31
 In phase 3, which airports may you fly to solo?
-+ Only airports you have already visited with an instructor
-- Any airport in the SOP list
++ Airports you visited with an instructor
+- Any airport in the phase 3 destination list
 - Any airport within 100 NM
 - Only LEVT and LERJ
-= Only airports you have been to with an instructor (checked by the FI SUP).
+= Only airports from the list that you have already been to with an instructor (the FI SUP checks it).
 
 ? solo-ph2-dest | choice | Phase 2 TM p.64
-In phase 2, which airports must LEBG students visit on the dual cross-countries? (select all that apply)
+In phase 2, which airports must LEBG students visit on the cross-countries (missions 21–22, 24–25, 29–30)? (select all that apply)
 + LEVT
 + LEVD
 + LERJ
@@ -165,7 +165,7 @@ Can a phase 2 cross-country destination be repeated?
 + No, each one is visited once
 - Only LEVT
 - Only with FI SUP approval
-= It is not possible to repeat the destination.
+= It is not possible to repeat the destination: the three cross-countries take you to three different aerodromes.
 
 ? solo-ph3-list | choice | Solo FM p.31
 Which of these is not a standard phase 3 solo destination?
@@ -189,7 +189,7 @@ Solo flights to LESO and LEBB are not approved with winds between 120° and 180�
 + 8 kt
 - 12 kt
 - 15 kt
-= Solo flight manual: not approved above 8 kt from 120°–180°.
+= Solo flight manual: not approved above 8 kt from 120°–180°. The 10 kt limit (FI discretion) applies only with an instructor.
 
 ? solo-levd-ne | choice | Solo FM p.32 · SoP2026 A268–A269
 At LEVD, which reporting point must you not use?
@@ -204,6 +204,7 @@ Which rules apply at LEVD? (select all that apply)
 + No more than 1 solo at a time in the CTR
 + No touch-and-go, full stop only
 + Do not use the NE point
+- Up to 2 solos at a time in the CTR
 - Use the NE point for arrivals only
 = Max 1 solo at a time in the CTR, full stop only (no touch-and-go), and never the NE point.
 
@@ -213,7 +214,7 @@ At LEXJ, above what wind from 120°–180° is the flight at FI discretion?
 - 10 kt
 + 15 kt
 - 20 kt
-= 15 kt for LEXJ (10 kt for LESO and LEBB).
+= 15 kt for LEXJ. LESO and LEBB: 10 kt at FI discretion with an instructor, and not approved solo above 8 kt.
 
 ? solo-lexj-fl | choice | Phase 3 TM p.16
 On the way to LEXJ, why climb to FL085 or above?
@@ -229,38 +230,46 @@ Which destinations require a full stop landing (important for last period flight
 - LEVT and LERJ
 - LEXJ and LESO
 - LEBB and LEAS
-= LELN and LEVD require a full stop landing.
+= LELN and LEVD require a full stop landing, which takes more time: think about it for a last period flight.
 
 ? solo-last | choice | Solo FM p.32 · SoP2026 E273–E274
 In the last period, cross-country solos may be limited to which destinations?
 + LEVT, or LERJ if open
 - LEXJ and LELN
 - LEBB only
-- Local flights only
+- Local flights around LEBG only
 = LEVT or LERJ (if open), for scheduling reasons.
 
 ? solo-tri-nm | number | Solo FM p.33
 How many NM must the triangular cover in total?
 answer: 300
 unit: NM
-= 300 NM.
+= 300 NM in total, through two airports plus the base: plan the latest departure time (aerodrome closing, sunset).
 
 ? solo-tri-rules | choice | Solo FM p.33
 Which rules apply to the triangular? (select all that apply)
 + Two airports plus the base
 + Two different trips prepared
 + Destinations already visited with an instructor
-+ Latest departure time considered (closing, sunset)
-- At least one airport abroad
+- One airport plus the base
+- 200 NM in total
 = 300 NM, two airports + base, two trips prepared, visited destinations, latest departure time.
 
 ? solo-divert-ctl | choice | Phase 3 TM p.33
 You divert to your alternate while in controlled airspace. What do you do?
-+ Tell ATC, with the new destination and the new estimated time
-- Divert first and call when you land
++ Tell ATC the new destination and estimated time
+- Divert first, then phone the FI SUP once you land
 - Squawk 7600
 - Nothing, the FPL updates itself
-= Contact ATC and inform them of the diversion with the updated destination and EET.
+= Contact ATC and inform them of the diversion with the updated destination and EET, so your FPL is updated.
+
+? solo-divert-unc | choice | Phase 3 TM p.33
+You divert to your alternate while in uncontrolled airspace. What do you do?
++ Divert, then tell the nearest ATC as soon as possible
+- Wait for an ATC clearance before you turn
+- Divert, and update the flight plan by phone after landing
+- Nothing: the flight plan updates itself
+= In uncontrolled airspace you may start the diversion first. Then give the new destination and EET to the nearest ATC as soon as possible, so the FPL is updated.
 
 ? solo-sar | choice | Phase 3 TM p.33
 If you don't communicate or land within how long of your estimate is the SAR uncertainty phase activated?
@@ -276,7 +285,7 @@ You landed at an uncontrolled aerodrome without being able to contact ATC. What 
 - Nothing, it closes automatically
 - File a new flight plan
 - Call AFIS Burgos on the radio
-= Close your FPL by phone once landed.
+= Close your FPL by phone once landed. If nobody hears from you within 30 minutes of your estimate, the SAR uncertainty phase starts.
 
 ? solo-defect | order | Solo FM p.34
 You find a defect on the aircraft at your destination. Put the steps in order.
@@ -292,15 +301,15 @@ Away from base, can you decide alone that the aircraft is airworthy after a defe
 + No, ask the FI SUP or another FI
 - Yes, if the local mechanic agrees
 - Yes, if the defect is not on the engine
-= Do not assess the airworthiness of the aircraft on your own.
+= Do not assess the airworthiness of the aircraft on your own: park, call Operations and wait for instructions, help or maintenance.
 
-? solo-first-missions | choice | SoP2026 E312–F315 · Phase 1 TM p.5
-Which missions lead to the first solo?
-+ 13 pre-solo check, 14 solo check, 15 first solo
-- 10, 11 and 12
-- 12 solo check, 13 first solo
-- 14 pre-solo check, 15 solo check, 16 first solo
-= Mission 13 pre-solo check, 14 solo check, 15 first solo (touch-and-goes).
+? solo-first-missions | choice | SoP2026 E312–F315 · Phase 1 TM p.5, p.91
+Which mission is the solo check, flown just before the first solo?
+- Mission 12
+- Mission 13
++ Mission 14
+- Mission 15
+= Mission 13 pre-solo check, 14 solo check, 15 first solo. Your first solo callsign is the mission 14 callsign + "S".
 
 ? solo-first-callsign | choice | Phase 1 TM p.91
 Your mission 14 callsign was FBY16A. What is your callsign on the first solo?
@@ -313,10 +322,10 @@ Your mission 14 callsign was FBY16A. What is your callsign on the first solo?
 ? solo-first-content | choice | Phase 1 TM p.91
 What do you fly on the first solo?
 + 2 touch-and-goes and a full stop landing
-- 3 touch-and-goes
+- 3 touch-and-goes and a full stop landing
 - A local navigation to N and back
 - 1 circuit with a full stop
-= Two touch-and-goes and a full stop landing, solo.
+= After a successful solo check, the instructor leaves the aircraft and you fly two touch-and-goes and a full stop landing, solo.
 
 ? solo-first-pic | choice | Phase 1 TM p.91
 Who is the PIC in the flight plan of your first solo?
@@ -324,12 +333,12 @@ Who is the PIC in the flight plan of your first solo?
 - Your instructor
 - The FI SUP
 - Nobody, it is a training flight
-= You are the PIC in the FPL of this flight.
+= You are the PIC in the FPL of this flight: you fly it alone. On the dual flights before, the instructor was the PIC.
 
 ? solo-fuel-brief | choice | Solo FM p.24
 Who decides with you the fuel to carry on a solo cross-country?
 + The FI SUP, during the briefing
 - Dispatch
-- You alone
+- You alone, from your nav log figures
 - The destination airport
 = Brief with the FI SUP the fuel to carry: some airports have no refuelling for general aviation.

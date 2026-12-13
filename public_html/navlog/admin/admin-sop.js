@@ -23,9 +23,10 @@ function acceptSop(data) {
   renderSopReview();
 }
 
-/** Tous les éléments à relire, dans l'ordre des chapitres. */
+/** Tous les éléments à relire, dans l'ordre des chapitres ; en tête, l'en-tête du chapitre (id Content::INTRO + chapitre). */
 function sopItems() {
   return sop.topics.flatMap((t) => [
+    { kind: 'intro', topic: t, item: { id: `intro:${t.id}`, title: t.title, summary: t.summary, src: '' } },
     ...t.sections.map((s) => ({ kind: 'section', topic: t, item: s })),
     ...t.questions.map((q) => ({ kind: 'question', topic: t, item: q })),
   ]).map((x) => ({ ...x, st: sop.state[x.item.id] || { status: 'todo', note: '' } }));
@@ -42,7 +43,9 @@ function renderSopReview() {
   const status = $('#sopStatus').value;
   const kind = $('#sopKind').value;
   const q = $('#sopSearch').value.trim().toLowerCase();
-  const shown = all.filter((x) => (!topic || x.topic.id === topic) && (!status || x.st.status === status) && (!kind || x.kind === kind)
+  // « Study sections » montre aussi les en-têtes de chapitre (texte d'étude, eux aussi)
+  const shown = all.filter((x) => (!topic || x.topic.id === topic) && (!status || x.st.status === status)
+    && (!kind || x.kind === kind || (kind === 'section' && x.kind === 'intro'))
     && (!q || JSON.stringify(x.item).toLowerCase().includes(q)));
   sop.shown = shown;
   $('#sopItems').replaceChildren(...(shown.length ? shown.slice(0, 300).map(sopCard)
@@ -53,6 +56,12 @@ function renderSopReview() {
 const sopText = (s) => String(s ?? '').replace(/\*\*(.+?)\*\*/g, '$1');
 function sopBody(kind, item) {
   const box = el('div', { className: 'sop-body' });
+  if (kind === 'intro') {
+    box.append(el('p', {}, el('strong', { textContent: 'Chapter title: ' }), sopText(item.title)),
+      el('p', {}, el('strong', { textContent: 'Summary: ' }), sopText(item.summary) || '(none)'),
+      el('p', { className: 'hint', textContent: 'Shown on the chapter card and at the top of the chapter. Students see none of this chapter until this is OK.' }));
+    return box;
+  }
   if (kind === 'section') {
     for (const b of item.blocks) {
       if (b.t === 'p') box.append(el('p', { textContent: sopText(b.text) }));
@@ -91,11 +100,11 @@ function sopCard(x) {
   reset.hidden = st.status === 'todo';
   const card = el('article', { className: `sop-item ${st.status}` },
     el('div', { className: 'sop-head' },
-      el('span', { className: `sop-kind ${kind}`, textContent: kind === 'section' ? 'Study' : `Q · ${item.type}` }),
-      el('strong', { textContent: kind === 'section' ? item.title : item.id }),
+      el('span', { className: `sop-kind ${kind}`, textContent: kind === 'intro' ? 'Chapter' : kind === 'section' ? 'Study' : `Q · ${item.type}` }),
+      el('strong', { textContent: kind === 'question' ? item.id : kind === 'intro' ? 'Title and summary' : item.title }),
       el('span', { className: 'hint', textContent: topic.title }),
       st.changed ? el('span', { className: 'sop-changed', textContent: 'Changed since your review' }) : ''),
-    el('p', { className: 'sop-src', textContent: `Source: ${item.src}` }),
+    item.src ? el('p', { className: 'sop-src', textContent: `Source: ${item.src}` }) : '',
     sopBody(kind, item),
     note,
     el('div', { className: 'row' }, ok, fix, reset));
@@ -142,7 +151,7 @@ $('#sopApproveShown').addEventListener('click', async () => {
 $('#sopCopy').addEventListener('click', async () => {
   const fixes = sopItems().filter((x) => x.st.status === 'fix');
   const text = fixes.length
-    ? fixes.map((x) => `[${x.item.id}] (${x.topic.title}, source: ${x.item.src})\n${x.st.note || '(no note)'}`).join('\n\n')
+    ? fixes.map((x) => `[${x.item.id}] (${x.topic.title}, ${x.kind === 'intro' ? `chapter title and summary in ${x.topic.file}` : `source: ${x.item.src}`})\n${x.st.note || '(no note)'}`).join('\n\n')
     : 'No item to fix.';
   try {
     await navigator.clipboard.writeText(text);

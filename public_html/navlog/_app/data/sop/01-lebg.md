@@ -13,8 +13,8 @@ key: Burgos FIZ | about **10 NM**, SFC to **5500 ft** AMSL, active during AFIS h
 key: Vitoria CTA around the FIZ | up to **FL095**; base **5500 ft** above the FIZ, **4000 ft** north to east and south-west, **5000 ft** north-west, **6000 ft** south, none south-east
 key: Circuit | **4000 ft** AMSL, north of the runway only
 key: Touch-and-goes at once | **1** during AFIS hours, **2** outside (max 1 solo)
-key: IFR traffic | no FIZ entry from **30 min** before the ETA; no taxi from **15 min** before the EOBT to **5 min** after
-key: Cartuja Monastery | avoid overflying it **15:00–16:00** LT
+key: IFR traffic | from **30 min** before the ETA until landed, and from **15 min** before the EOBT until **5 min** after departure: no VFR enters the FIZ, no VFR starts taxiing
+key: Cartuja Monastery | avoid overflying it, especially **15:00–16:00** LT
 
 ## Runway, elevation and frequencies
 src: SoP2026 A9–I12, K14–M15 · AIP LEBG ADC and VAC
@@ -55,7 +55,7 @@ check: lebg-afis-hours, lebg-callsign-afis, lebg-afis-gen
 
 ## The Burgos FIZ
 src: SoP2026 A266 · VAC LEBG
-The Burgos FIZ (also RMZ and FPMZ) is a circle of about **10 NM** radius around the aerodrome, from the surface to **5500 ft AMSL**. It is active during AFIS hours.
+The Burgos FIZ (also RMZ and FPMZ) is roughly circular, with a radius of about **10 NM** around the aerodrome, from the surface to **5500 ft AMSL**. The FIZ is active during AFIS hours. The RMZ and FPMZ stay active during the aerodrome's public and restricted use hours, so also outside AFIS hours.
 
 Above it lies the **Vitoria CTA** (Vitoria Tower, 118.450). Around it, the CTA starts lower: see the next section.
 
@@ -96,18 +96,18 @@ src: SoP2026 D36–D46 · LEBG Airport Briefing p.5, p.11 · Phase 1 TM p.57–5
 check: lebg-circuit-alt, lebg-circuit-04, lebg-tg-noafis
 
 ## IFR traffic in the FIZ
-src: SoP2026 A31–G34
+src: SoP2026 A31–G34 · LEBG Airport Briefing p.5
 When an IFR aircraft of code letter **B, C or D** is expected to enter or leave the FIZ, no inbound VFR traffic enters the FIZ and no outbound traffic starts taxiing:
 - **Arrival:** from **30 min before the IFR ETA** until the IFR traffic has landed.
 - **Departure:** from **15 min before the IFR EOBT** until **5 min after** it has departed.
 - During that period **all VFR traffic stays outside 15 NM** from VOR/DME BUR.
-> Example: IFR EOBT 1100 → no taxi from 1045 to 1105.
+> Example: IFR EOBT 1100 → no taxi from 1045 until 5 min after the IFR departure (1105 if it leaves on time).
 check: lebg-ifr-arr, lebg-ifr-dep, lebg-ifr-15nm
 
 ## Local rules around the aerodrome
 src: SoP2026 A320–C328, E320–F322, A243–C248 · LEBG Airport Briefing p.6, p.18, p.23
-- **Cartuja Monastery (noise abatement):** avoid overflying it between **15:00 and 16:00 LT**. It is 2.15 NM from the BUR VOR, on the extended base leg of RWY 04. Departing RWY 22, try not to overfly the monastery and the city of Burgos until passing **4000 ft**, provided safety is maintained.
-- **Fire department runway checks:** at **13:00 LT** and **16:30 LT**, in addition to the regular inspections.
+- **Cartuja Monastery (noise abatement):** avoid overflying it, especially between **15:00 and 16:00 LT**. Whenever possible, turn before reaching it. It is 2.15 NM from the BUR VOR, on the extended base leg of RWY 04. Departing RWY 22, try not to overfly the monastery and the city of Burgos until passing **4000 ft**, provided safety is maintained.
+- **Fire department runway checks:** around **13:00 LT** and **16:30 LT**, in addition to the regular inspections.
 - **Without AFIS**, the airport vehicle (PMA) may call in **Spanish** before entering the runway. If you see a vehicle on the runway: **go around immediately**, then fill in a **safety report**.
 - The FIZ is **class G** airspace, with AFIS during AFIS hours and air-to-air coordination outside them. FlyBy aircraft may be **inside the FIZ at 5000 ft over the BUR VOR** for simulated IFR exercises: coordinate with them.
 - **Outside AFIS hours**, give your departure and arrival notifications to the dispatcher or supervisor on **130.705** and make sure they acknowledge (they update ICARO): the departure before the flight plan expires, the arrival **no later than 30 min after landing**.
@@ -274,7 +274,7 @@ When are ground movements permitted around the aerodrome opening hours?
 + From 15 min before opening until 20 min after closing, unless otherwise stated
 - From 30 min before opening until 30 min after closing
 - From 20 min before opening until 15 min after closing
-= 15 min before the start and 20 min after closing, unless otherwise stated.
+= 15 min before opening and 20 min after closing, unless otherwise stated.
 
 ? lebg-twilight | choice | SoP2026 A26
 Why can the closing time of LEBG be irrelevant for a winter VFR day flight?
@@ -487,10 +487,10 @@ With the circuit north of the runway, which circuit do you fly on RWY 04?
 
 ? lebg-circuit-south | choice | SoP2026 D40–D41 · LEBG Airport Briefing p.11
 You arrive from S or E. How do you join the circuit?
-- Join a south circuit, the mirror of the north one
-+ Proceed to E-1, then to the field, cross the runway at 4000 ft and join the downwind of the north circuit
-- Overfly the field at 5000 ft and join any downwind
-- Hold at S until AFIS clears you
+- Via E-1, then join a south downwind, the mirror of the north one
++ Via E-1, cross the runway at 4000 ft, join the north downwind
+- Via the Tunnels, then join the north downwind at 4000 ft
+- Overhead the field at 5000 ft, then join any downwind
 = From S or E you go to E-1, then to the field: you cross the runway at 4000 ft and join the downwind of the north circuit (left-hand for RWY 04, right-hand for RWY 22).
 
 ? lebg-tg-afis | choice | SoP2026 D43–D45 · Solo FM p.29
@@ -519,19 +519,19 @@ The FIZ restriction for IFR traffic applies to IFR aircraft of which code letter
 
 ? lebg-ifr-arr | choice | SoP2026 A32
 An IFR aircraft (code C) has an ETA of 1215. From when may inbound VFR traffic not enter the FIZ?
-- 1200
+- 1200, until the IFR traffic has landed
 + 1145, until the IFR traffic has landed
-- 1130, until 1220
-- 1215, until 1230
-= From 30 min before the IFR ETA until it has landed.
+- 1145, until 5 min after it has landed
+- 1130, until the IFR traffic has landed
+= From 30 min before the IFR ETA until it has landed: 1215 − 30 min = 1145. The "5 min after" applies only to IFR departures.
 
 ? lebg-ifr-dep | choice | SoP2026 A33, G33
-IFR traffic has an EOBT of 1100. When may you not start taxiing?
+IFR traffic has an EOBT of 1100 and departs on time. When may you not start taxiing?
 - 1030 to 1100
 + 1045 to 1105
 - 1045 to 1115
 - 1050 to 1110
-= From 15 min before the EOBT until 5 min after the departure: 1045 to 1105.
+= From 15 min before the EOBT until 5 min after the departure: 1045 to 1105, because it leaves on time. In the same window, no VFR enters the FIZ.
 
 ? lebg-ifr-15nm | choice | SoP2026 A34
 During the IFR traffic window, where must all VFR traffic stay?
@@ -545,15 +545,15 @@ During the IFR traffic window, where must all VFR traffic stay?
 data: {"arrBefore": 30, "depBefore": 15, "depAfter": 5}
 gen: ifr
 Work out the restriction window.
-= Arrival: no FIZ entry from ETA − 30 min until landed. Departure: no taxi from EOBT − 15 min until 5 min after departure.
+= In both windows, no VFR enters the FIZ and no VFR starts taxiing. Arrival: from ETA − 30 min until landed. Departure: from EOBT − 15 min until 5 min after departure.
 
-? lebg-cartuja-time | choice | SoP2026 A320–C322
-Between which local times should you avoid overflying the Cartuja Monastery?
+? lebg-cartuja-time | choice | LEBG Airport Briefing p.18 · SoP2026 A320–C322
+Between which local times is it most important to avoid overflying the Cartuja Monastery?
 - 13:00 and 14:00
 + 15:00 and 16:00
 - 13:00 and 16:30
 - 16:00 and 18:00
-= Noise abatement: avoid overflying it between 15:00 and 16:00 LT.
+= Noise abatement: avoid overflying it, especially between 15:00 and 16:00 LT. Whenever possible, turn before reaching it.
 
 ? lebg-cartuja-where | choice | SoP2026 A323–A324
 Where is the Cartuja Monastery?
@@ -571,13 +571,13 @@ Departing RWY 22, until when should you try not to overfly the monastery and the
 - Until 5000 ft, in all cases
 = Until passing 4000 ft, provided that safety is maintained.
 
-? lebg-fire-checks | choice | SoP2026 E320–F322
-At what local times does the fire department check the runway?
+? lebg-fire-checks | choice | LEBG Airport Briefing p.6 · SoP2026 E320–F322
+At about what local times does the fire department check the runway?
 + 13:00 and 16:30
 - 12:00 and 16:00
 - 10:30 and 18:00
 - 15:00 and 16:00
-= 13:00 LT and 16:30 LT.
+= Around 13:00 LT and 16:30 LT, in addition to the regular inspections.
 
 ? lebg-rwy-occupied | choice | SoP2026 A243–C245
 When is the runway considered occupied? (select all that apply)
@@ -586,7 +586,8 @@ When is the runway considered occupied? (select all that apply)
 + An aircraft is on base
 + A vehicle is on the runway
 - An aircraft is on downwind
-= Aircraft on the runway, on final or on base, or a vehicle on the runway. Downwind does not count.
+- An aircraft is waiting at the holding point
+= Aircraft on the runway, on final or on base, or a vehicle on the runway. An aircraft on downwind or at the holding point does not make the runway occupied.
 
 ? lebg-pma-vehicle | choice | LEBG Airport Briefing p.6
 Outside AFIS hours, on short final, you see the airport vehicle on the runway. What do you do?

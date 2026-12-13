@@ -37,8 +37,9 @@ src: Phase 2 TM p.17–20, p.31
 check: nav-mag-west, nav-obstacle, nav-tas-4500
 
 ## Climb, descent, wind and time
-src: Phase 2 TM p.22–35
+src: Phase 2 TM p.8, p.22–35
 - **TOC / TOD**: altitude change ÷ **500 ft/min** gives the time; the distance comes from the groundspeed. Example: 4500 ft to FL085 ≈ 4000 ft → 8 min.
+- Weather must be above VFR minima for the route **±1 h** around your departure and arrival times.
 - Wind: from Windy or AEMET, for each leg.
 - **Crosswind** = sin(wind angle) × wind speed. Example: 19° and 25 kt → about 8 kt.
 - **Head/tailwind** = cos(wind angle) × wind speed (positive = headwind). GS = TAS − headwind, or TAS + tailwind.
@@ -67,8 +68,7 @@ src: Phase 2 TM p.50–51
 - Features that **align with the route** confirm your track.
 - Prominent man-made structures: airports, factories, power plants, dams (careful with obstacles).
 - **Reliable checkpoints at the turning points.**
-Weather must be above VFR minima for the route **±1 h** around your departure and arrival times.
-check: nav-refs, nav-weather-window
+check: nav-refs
 
 ## In flight: 5Ts, checklists, times
 src: Phase 2 TM p.53–58
@@ -100,16 +100,16 @@ What does HATs stand for on the navigation map?
 - Height, Airspeed, Track
 - Heading, Airspeed, Time
 - Height, Altitude, Track
-= Heading – Altitude – Time.
+= Heading – Altitude – Time: what you need to fly each leg, written on the map.
 
 ? nav-map | choice | Phase 2 TM p.15
 What must the map include? (select all that apply)
 + A circle around each waypoint
 + A straight line between waypoints
 + 2-minute markings along each leg
-+ The HATs
-- The frequencies of every aerodrome
-= Circles, straight lines, 2-minute markings and HATs.
+- 5-minute markings along each leg
+- Route lines drawn over town names, to keep them straight
+= Circles, straight lines, 2-minute markings and the HATs. Avoid drawing over important features such as town names, junctions and rivers.
 
 ? nav-mag-west | choice | Phase 2 TM p.18
 True heading 090°, variation 2° W. What is the magnetic heading?
@@ -139,17 +139,17 @@ Course 331° with a wind correction of 5° right. What is the heading?
 What minimum clearance above the highest obstacle do you plan?
 + 1000 ft, 2000 ft over mountainous areas
 - 500 ft everywhere
-- 1500 ft, 3000 ft over mountains
+- 1500 ft, 3000 ft over mountainous areas
 - 2000 ft everywhere
-= At least 1000 ft above the highest obstacle and 2000 ft over mountain areas.
+= At least 1000 ft above the highest obstacle on the route, and 2000 ft over mountainous areas.
 
 ? nav-ta | choice | Phase 2 TM p.19
 Above the transition altitude, which altimeter setting do you use?
 - Local QNH
-+ Standard 1013 hPa (flight levels)
++ 1013 hPa
 - QFE
 - Regional QNH
-= Above the TA: flight levels with 1013. Below the TA: altitudes with the local QNH.
+= Above the TA: flight levels with the standard 1013 hPa. Below the TA: altitudes with the local QNH.
 
 ? nav-tas-sl | choice | Phase 2 TM p.20
 What TAS do you use at sea level for cruise, in climb and in descent?
@@ -185,11 +185,11 @@ unit: min
 = 4000 ÷ 500 = 8 min.
 
 ? nav-tod | number | Phase 2 TM p.23
-You descend from FL085 to 2000 ft (about 6500 ft) at 500 ft/min. How many minutes does the descent take (rounded)?
-answer: 13
-tol: 0.5
+You descend from FL085 to 4000 ft, the LEBG circuit altitude (a descent of about 4500 ft), at 500 ft/min. How many minutes does the descent take?
+answer: 9
+tol: 0
 unit: min
-= 6500 ÷ 500 = 13 min.
+= FL085 ≈ 8500 ft; 8500 − 4000 = 4500 ft; 4500 ÷ 500 = 9 min.
 
 ? nav-xwind | choice | Phase 2 TM p.32
 Which formula gives the crosswind component?
@@ -235,7 +235,7 @@ What standard time do you plan for the arrival leg?
 + 15 min
 - 20 min
 - 25 min
-= Arrivals 15 min.
+= Arrivals 15 min, departures 20 min: standard times for the first and last legs.
 
 ? nav-2min | choice | Phase 2 TM p.36
 A leg of 30 NM takes 20 minutes. How far apart are the 2-minute marks?
@@ -246,35 +246,33 @@ A leg of 30 NM takes 20 minutes. How far apart are the 2-minute marks?
 = 30 ÷ 20 × 2 = 3 NM.
 
 ? nav-fuel-rates | choice | Phase 2 TM p.38
-What are the general fuel flows for cruise, climb and descent?
-+ 18, 23 and 12 L/h
-- 19, 19 and 19 L/h
-- 18, 25 and 10 L/h
-- 20, 23 and 15 L/h
-= Cruise 18 L/h (0.3/min), climb 23 L/h (0.4/min), descent 12 L/h (0.2/min). Check the POH.
+With the general fuel flows, how much fuel do you plan for a 20-minute cruise leg?
+- 4 L
++ 6 L
+- 8 L
+- 18 L
+= Cruise 18 L/h = 0.3 L/min, so 20 × 0.3 = 6 L. 4 L would use the descent flow (0.2 L/min), 8 L the climb flow (0.4 L/min). Check the POH.
 
-? nav-fuel-order | order | Phase 2 TM p.39
-Put the fuel components in the usual order of the fuel calculation.
-1. Taxi
-2. Trip (climb, cruise, descent)
-3. Alternate
-4. Contingency
-5. Final reserve
-6. Extra
-= Taxi, trip, alternate, contingency, final reserve, extra.
+? nav-fuel-order | choice | Phase 2 TM p.39 · P2008 SOP p.12 · PS28/P2002 SOP p.13
+Which list is the Phase 2 TM order of the fuel calculation?
++ Taxi, trip, alternate, contingency, final reserve, extra
+- Taxi, trip, contingency, alternate, final reserve, extra
+- Trip, taxi, alternate, final reserve, contingency, extra
+- Taxi, trip, final reserve, alternate, contingency, extra
+= Taxi, trip, alternate, contingency (5 % of the trip fuel), final reserve (45 min holding), extra. The aircraft SOPs use the same order.
 
 ? nav-contingency | choice | Phase 2 TM p.39 · P2008 SOP p.12 · PS28/P2002 SOP p.13
-What is the contingency fuel?
+According to the Phase 2 TM, what is the contingency fuel?
 + 5 % of the trip fuel
-- 5 minutes of cruise fuel
+- 5 % of the fuel on board
 - 10 % of the trip fuel
 - 15 minutes of cruise
-= 5 % of the trip fuel.
+= 5 % of the trip fuel, as in the aircraft SOPs. Navlog Maker keeps the larger of that and 5 minutes of cruise fuel.
 
 ? nav-final-reserve | choice | Phase 2 TM p.39
 How is the final reserve defined?
-+ 45 min holding at 1500 ft above the alternate (or destination), ISA
-- 30 min at cruise power
++ 45 min holding at 1500 ft
+- 30 min at cruise power above the destination
 - 10 % of the trip fuel
 - 20 L whatever the aircraft
 = 45 min holding at 1500 ft above the alternate aerodrome, or the destination if no alternate is required, in ISA.
@@ -285,7 +283,7 @@ Must the route to the alternate be on the map and the nav log?
 - Only on the nav log
 - Only on the map
 - No, it is planned in flight
-= Both the map and the nav log must include the route to the alternate.
+= Both the map and the nav log must include the route to the alternate: a diversion can happen at any time.
 
 ? nav-5t | order | Phase 2 TM p.53
 Put the 5Ts in order.
@@ -298,51 +296,51 @@ Put the 5Ts in order.
 
 ? nav-5t-when | choice | Phase 2 TM p.53–54
 When do you apply the 5Ts?
-+ Whenever you reach one of the points of the navigation
-- Only at the first point
++ At every point of the navigation
+- Only at the first point of the navigation
 - Every 10 minutes
 - Only before descending
-= At every point of the navigation.
+= At every point. Throttle, Talk and Tanks may not always be needed, but the 5Ts are a standard way to remember them.
 
 ? nav-heading-bug | choice | Phase 2 TM p.53
-What should you do a few miles before reaching the visual notification point?
-+ Check the next heading and preselect it on the heading bug
-- Start the descent
+What should you do a few miles before reaching the next point of the navigation?
++ Set the next heading on the heading bug
+- Start the descent to the next altitude
 - Call the destination
 - Change tanks
-= Anticipate: check the next heading and set the bug; at the point, turn and start the chrono.
+= Anticipate: many tasks come together at the point. Check the next heading and set the bug; at the point, turn and start the chrono.
 
 ? nav-ldg-light | choice | Phase 2 TM p.55–56
 When is the landing light ON during a VFR navigation?
-+ Inside the FIZ/CTR: OFF after leaving it, ON again when entering
++ Inside the FIZ/CTR only
 - During the whole flight
 - Only on final
-- Only at night
+- Only at night, from take-off to landing
 = Landing light ON until leaving the FIZ/CTR, OFF after, ON again when entering the FIZ/CTR.
 
 ? nav-after-to | choice | Phase 2 TM p.55
-How is the after take-off checklist done?
-+ By memory, then read after 400 ft AGL whenever possible
-- Read and do on the runway
-- At the first navigation point
-- It is not used on navigation flights
-= Memory items, read after 400 ft AGL whenever possible.
+When do you read the after take-off checklist?
++ After 400 ft AGL, whenever possible
+- Before take-off, at the holding point
+- Before 200 ft AGL, while still over the runway
+- It is not read, only done by memory
+= Do the items by memory, then read the checklist after 400 ft AGL whenever possible. It is a "do and read" checklist.
 
 ? nav-class-d | choice | Phase 2 TM p.56
 In class D airspace, does a VFR flight need a clearance to descend?
 - Yes, always
 + No, it only notifies it
-- Only below 3000 ft
+- Only when below 3000 ft AGL
 - Only at night
 = In class D, VFR flights don't need a clearance to descend but must notify it.
 
 ? nav-approach-cl | choice | Phase 2 TM p.56
 When do you do the approach checklist?
-+ After passing the visual notification point, before joining the circuit
-- On downwind
-- Before the descent
++ After the visual point, before joining the circuit
+- On downwind, after the final checklist
+- Before the descent, with the before descent checklist
 - On short final
-= After the visual point and before joining the traffic pattern.
+= After the visual point and before joining the traffic pattern. The final checklist comes later, in the circuit.
 
 ? nav-eta | choice | Phase 2 TM p.57
 Estimated take-off 09:50, ETE to the first point 3 min. ATA at the first point 09:55; next ETE 10 min. What is the next ETA?
@@ -356,11 +354,10 @@ Estimated take-off 09:50, ETE to the first point 3 min. ATA at the first point 0
 Re-routing to a new point. Put the steps in order.
 1. Estimate the new heading
 2. Turn to that heading
-3. Once established, find the precise heading with the plotter
-4. Measure the distance
-5. Estimate the time with the wind
-6. Crosscheck with intermediate references
-= Estimate, turn, plotter heading, distance, time, crosscheck.
+3. Once established, find the precise heading and distance with the plotter
+4. Estimate the time with the wind
+5. Crosscheck with intermediate references
+= Estimate, turn, then the plotter for heading and distance, time, crosscheck. Turn first on an estimate; the precise work with the plotter comes once you are established.
 
 ? nav-refs | choice | Phase 2 TM p.50–51
 Which features make good VFR references? (select all that apply)
@@ -372,17 +369,17 @@ Which features make good VFR references? (select all that apply)
 = Large, distinctive, unambiguous features, aligned with the route, and reliable checkpoints at turning points.
 
 ? nav-weather-window | choice | Phase 2 TM p.8
-For which period must the weather be above VFR minima?
-+ ±1 h around your departure and arrival times
-- At departure only
-- ±30 min around the arrival
-- The whole day
-= Including a period of ±1 h around departure and arrival times.
+You plan to depart at 10:00 and arrive at 11:30. For which period must the route weather be above VFR minima?
++ 09:00 to 12:30
+- 10:00 to 11:30
+- 09:30 to 12:00
+- 10:00 only
+= ±1 h around departure and arrival: from 10:00 − 1 h = 09:00 to 11:30 + 1 h = 12:30.
 
 ? nav-wrong-log | choice | Phase 2 TM p.13
 Your nav log contains incorrect data. What can happen?
 + Flight cancelled for lack of knowledge
 - Nothing, the instructor corrects it
 - You fly but get a warning
-- You must fly the reserve nav log
-= Navigation logs with incorrect data may mean cancellation for lack of knowledge.
+- You must fly with the reserve nav log instead
+= The nav log must be correct and represent the real flight: incorrect data may mean cancellation for lack of knowledge.

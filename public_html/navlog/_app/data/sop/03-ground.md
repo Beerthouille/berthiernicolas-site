@@ -49,7 +49,7 @@ src: SoP2026 H88–J97, apron map, hangar map · LEBG Airport Briefing p.7–10
 - On B (RWY 22), hold slightly to the **left** of the centreline. On A (RWY 04), hold slightly to the **right** of the centreline.
 - Ready for departure behind another aircraft? You may pass it on the other side of the centreline to enter the runway, **coordinating on 130.705**.
 - At the hangars, the ground check can be done in front of the hangar if the area behind the aircraft is clear; otherwise use **taxiway D** as the ground check spot. Do not block TWY C or holding point C with a ground check. If you are the only aircraft moving at the hangars, you may do it at holding point C.
-- Moving the aircraft before the oil is warm: do not exceed **1200 RPM** (green arc on the PS28).
+- Departing from the hangars, you may wait at the parking spot until the oil is warm. If you must move the aircraft before that, do not exceed **1200 RPM** on the P2008/P2002, or the green arc on the PS28.
 - Several aircraft may use TWY C at the same time **only if they go in the same direction**: **never in opposite directions**, and nobody vacates via C while an aircraft is holding on C or taxiing the other way.
 check: ground-hp-22, ground-gnd-check-wind, ground-hp-b-max
 
@@ -82,8 +82,8 @@ src: LEBG Airport Briefing p.6, p.8
 - Adjust your circuit so that aircraft at the holding point can depart quickly.
 - Limit the engine running time on the ground: do the taxi, departure and emergency briefings **before engine start**, and delay the start if you expect a wait.
 - Above **30 °C** OAT, use the **full length of the runway** for take-off.
-- RWY 22 in use: if the first two aircraft at the holding point are ready, they can **backtrack together**; one vacates via C and holds short of C.
-check: ground-hangar-two, ground-hot-30
+- RWY 22 in use: if the first two aircraft at the holding point are ready, they can **backtrack together**. One of them vacates via C and holds short of C. This shortens the time on the runway and keeps the engines cooler.
+check: ground-hangar-two, ground-hot-30, ground-hangar-start
 
 ## Callsign or registration?
 src: SoP2026 H51–H52
@@ -97,8 +97,8 @@ src: Phase 1 TM p.29
 Before taxiing, brief:
 1. Parking stand
 2. Runway in use
-3. Expected taxi routing
-4. Runway crossings
+3. Expected taxiway routing
+4. Runway crossing
 5. Threats
 > "We are on stand 9, runway in use 04, we expect to taxi to holding point A via A. If any traffic is vacating the runway via B to the apron we will give way before entering the taxiway. There is 15 kt of wind from 090° so we will apply aileron into the wind while taxiing."
 check: ground-taxi-brief
@@ -135,7 +135,7 @@ Holding point B is full. What do you do?
 + Wait on the apron
 - Line up and wait on the runway
 - Taxi to holding point C
-= Wait on the apron.
+= Wait on the apron. A fourth aircraft on B would block taxiway A.
 
 ? ground-gnd-check-where | choice | SoP2026 H91–K92, apron map
 Departing from the apron, where do you do the ground check (run-up)?
@@ -200,8 +200,9 @@ How must aircraft be left parked? (select all that apply)
 + Parking brake on
 + Chocks on
 + Pitot cover, if applicable
-- Engine cowling open
-= Parking brake on, chocks on and pitot cover if applicable.
+- Parking brake released, as the chocks hold the aircraft
+- No chocks, as the parking brake holds the aircraft
+= Parking brake on, chocks on and pitot cover if applicable. You need both the parking brake and the chocks.
 
 ? ground-vacate-22 | choice | SoP2026 H105
 You land on RWY 22 and taxiway B is occupied. How do you vacate?
@@ -231,7 +232,7 @@ You are alone and going to fly. Which identification do you use on the radio?
 You only move an aircraft on the ground (not going to fly). Which identification do you use?
 - Your mission callsign
 + The aircraft registration
-- "Flyby Formation"
+- "FlyBy" and your student code
 - No call is needed
 = Not going to fly: use the registration.
 
@@ -241,15 +242,15 @@ At what RPM should you taxi a P2008 or P2002?
 + 1000 RPM
 - 1200 RPM
 - 1500 RPM
-= 1000 RPM, taxi lights on, on the centreline. The PS28 uses 2000–2500 RPM.
+= 1000 RPM, taxi lights on, on the centreline. Avoid high power and the brakes at the same time; idle helps the aircraft turn.
 
-? ground-taxi-lights | choice | Phase 1 TM p.40
+? ground-taxi-lights | choice | Phase 1 TM p.40 · P2008 SOP p.30
 Which light must be ON while taxiing?
 - Landing light
 + Taxi light
 - Strobe only
 - None during the day
-= Taxi lights on while taxiing.
+= Taxi lights on while taxiing: the light tells others that you are moving or about to move.
 
 ? ground-clear | choice | Phase 1 TM p.40
 What callout do you make before starting to taxi?
@@ -264,7 +265,7 @@ One aircraft is joining the apron, another is leaving it. Who has the right of w
 + The aircraft joining the apron
 - The aircraft leaving the apron
 - The one on the right
-- The heavier one
+- The one that started taxiing first
 = Aircraft joining the apron have the right of way over those leaving.
 
 ? ground-brake-test | choice | Phase 1 TM p.40
@@ -302,11 +303,11 @@ When may you park on stand 3?
 
 ? ground-c-opposite | choice | LEBG Airport Briefing p.10
 An aircraft is holding on C. May you vacate the runway via C?
-- Yes, if you call it on 125.430
-- Yes, if you are in formation
-+ No: never via C while an aircraft is holding on C or taxiing the other way
-- Yes, TWY C is two-way
-= TWY C is never used in opposite directions, and nobody vacates via C while an aircraft holds on C or taxis the other way.
+- Yes, if you announce it on 125.430 first
+- Yes, if you are in formation with it
++ No, not while an aircraft is holding on C
+- Yes, TWY C is two-way when traffic is light
+= Nobody vacates via C while an aircraft holds on C or taxis the other way. That would put two aircraft on TWY C in opposite directions, which is never allowed.
 
 ? ground-hangar-two | choice | LEBG Airport Briefing p.8
 How many people must move an aircraft in or out of the hangar?
@@ -315,6 +316,22 @@ How many people must move an aircraft in or out of the hangar?
 - Three, one on each wingtip and one at the tail
 - Only a mechanic
 = Always two people, at slow speed, with a clear view of the tail and the wingtips. Any contact is reported with a safety report.
+
+? ground-hangar-start | choice | LEBG Airport Briefing p.8
+You are about to start the engine at the Aeroclub hangars. What does the SOP require?
++ Nobody and nothing behind it; start away from the hangar
+- Start inside the hangar with the doors open, then taxi out slowly
+- Only check that the area in front of the propeller is clear
+- Nothing special: the ramp in front of the hangar is a parking area
+= Before starting the engine or moving the aircraft, check that no people, vehicles or objects are behind it. Start the engine at a safe distance from the hangar, with a clear area behind the aircraft.
+
+? ground-hold-side | choice | LEBG Airport Briefing p.9
+RWY 22 in use, you hold at B for your ground check. Where on the taxiway do you hold?
++ Slightly to the left of the centreline
+- Slightly to the right of the centreline
+- On the centreline, so nobody can pass you
+- On the apron, until the runway is free
+= On B, hold slightly left of the centreline; on A, slightly right. The other side stays free, so an aircraft ready to go can pass you, coordinating on 130.705.
 
 ? ground-hot-30 | choice | LEBG Airport Briefing p.6
 Above which outside air temperature must you use the full length of the runway for take-off?
@@ -340,13 +357,13 @@ At the hangars, what is the rule for the red hatched areas?
 - Refuelling area
 = The red hatched areas must be clear of aircraft at all times.
 
-? ground-hangar-check | choice | SoP2026 hangar map
-Departing from the hangars, where can you do the ground check?
-- Only at holding point A
-+ In a parking area if nothing is close behind the aircraft, otherwise on taxiway D
-- On the runway
-- Anywhere on D
-= In any parking area if no object or aircraft is close behind; otherwise use taxiway D as the ground check spot, so that TWY C and holding point C are not blocked.
+? ground-hangar-check | choice | LEBG Airport Briefing p.7 · SoP2026 hangar map
+Departing from the hangars, with other aircraft moving, where do you do the ground check?
+- On TWY C, stopping on the way to holding point C
++ In front of the hangar if clear behind; else on TWY D
+- At holding point C, while the others wait behind you
+- On the runway after backtracking, facing into the wind
+= In the parking area in front of the hangar if nothing is close behind the aircraft; otherwise use TWY D. This keeps TWY C and holding point C free. Only if you are the only aircraft moving may you do it at holding point C.
 
 ? ground-map-hpb | map | SoP2026 H88 · AIP LEBG PDC
 map: apron

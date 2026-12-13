@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
-// SOP Trainer : relecture du contenu dans l'admin. Chaque élément (section
-// ou question) est « ok » ou « fix » (+ note) pour une empreinte donnée :
+// SOP Trainer : relecture du contenu dans l'admin. Chaque élément (en-tête de
+// chapitre « intro:<id> », section ou question) est « ok » ou « fix » (+ note) pour une empreinte donnée :
 // s'il change dans data/sop, il repasse à relire. Les élèves ne voient que
 // les éléments « ok » dont l'empreinte est la bonne.
 // Fichier : _app/var/data/sop/review.json.
@@ -45,7 +45,7 @@ final class Review
     public function set(array $changes, array $items, ?\DateTimeImmutable $now = null): void
     {
         foreach ($changes as $c) {
-            if (!is_array($c) || !isset($items[$c['id'] ?? ''])) throw new \InvalidArgumentException('Unknown item.');
+            if (!is_array($c) || !is_string($c['id'] ?? null) || !isset($items[$c['id']])) throw new \InvalidArgumentException('Unknown item.');
             if (!in_array($c['status'] ?? '', self::STATUSES, true)) throw new \InvalidArgumentException('Unknown status.');
             if (!is_string($c['note'] ?? '') || mb_strlen($c['note'] ?? '') > 2000) throw new \InvalidArgumentException('Note too long.');
         }
